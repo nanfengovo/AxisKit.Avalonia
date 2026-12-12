@@ -63,6 +63,7 @@ public sealed class NavMenu : ListBox
             if (_rows != Model?.Visible)
                 ItemsSource = _rows = Model?.Visible;
             SelectedItem = _rows?.FirstOrDefault(row => row.Item.Key == Model?.SelectedKey);
+            if (_attached && SelectedIndex >= 0) ScrollIntoView(SelectedIndex);
         }
         finally { _refreshing = false; }
     }

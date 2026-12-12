@@ -1,10 +1,10 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>AxisKit 0.3 · 明暗验收</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>AxisKit 0.4 · 明暗验收</title>
 <style>
 body{background:#e8e8ea;color:#191919;font:14px system-ui;margin:0 auto;padding:24px;max-width:1560px}h1{font-size:22px}nav{margin:12px 0}nav a{color:inherit;margin-right:18px;text-decoration:none;padding:4px;border-radius:6px}nav a[aria-current]{font-weight:700;text-decoration:underline}
 section{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 h2{font-size:15px;margin:14px 0 5px}img{display:block;width:100%;background:#fff;border-radius:9px;box-shadow:0 1px 4px #0001}a{color:#393939}
 </style>
-<h1>AxisKit · 0.3.0　明暗主题对照</h1>
+<h1>AxisKit · 0.4.0　明暗主题对照</h1>
 <nav></nav><main></main>
 <script>
 const pages=[
@@ -14,8 +14,9 @@ const pages=[
 [['table','表格与分页'],['table-filter','多字段筛选'],['status','状态与指标'],['flow','步骤与日志']],
 [['overlay','对话框与抽屉'],['overlay-modal','确认'],['overlay-drawer','编辑'],['message','提示与空态'],['message-toast','消息叠放']],
 [['all','组件总览'],['design','设计规范'],['layout','卡片与布局'],['nav','导航']],
-[['chat','Agent 对话'],['agent','Agent 工具'],['agent-stream','流式加载'],['agent-review','回放修订 · 22 秒'],['scene','三维视口'],['scene-top','俯视与标签避让']]];
-const names=['工作台','基础组件','表单','数据展示','反馈','设计与布局','空间与 Agent'];
+[['chat','Agent 对话'],['agent','Agent 工具'],['agent-stream','流式加载'],['agent-review','回放修订 · 22 秒'],['scene','三维视口'],['scene-top','俯视与标签避让']],
+[['messages','消息与附件'],['tools','工具管理'],['team','多助手协作'],['spatial','空间协作'],['diagnostics','运行检查'],['prompts','提示词编辑']]];
+const names=['工作台','基础组件','表单','数据展示','反馈','设计与布局','空间与 Agent','Agent 组件'];
 function draw(){
 const k=Number(location.hash.slice(1)) || 0;
 document.querySelector("nav").innerHTML=names.map((n,i)=>'<a href="#'+i+'" '+(k===i?'aria-current="page"':'')+'>'+n+'</a>').join('');

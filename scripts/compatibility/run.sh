@@ -44,11 +44,14 @@ link_packages() (
     assembly="${file##*/}"
     actions+=(--action skip "${assembly%.dll}")
   done
+  # Match the .NET 8 SDK's Microsoft.NET.ILLink.targets for the shared framework.
+  # Its legacy type forwarders reference optional desktop assemblies absent on macOS.
+  if [[ "$major" == 8 ]]; then actions+=(--skip-unresolved true); fi
   for kind in entrypoint libraries; do
     output="$work/linked-$kind"
     roots=(-a CompatibilityProbe.dll entrypoint)
     if [[ "$kind" == libraries ]]; then
-      roots+=(-a AxisKit.Core.dll all -a AxisKit.Avalonia.dll all)
+      roots+=(-a AxisKit.Core.dll all -a AxisKit.Avalonia.dll all -a AxisKit.Hosting.dll all)
     fi
     echo "ILLink $kind"
     dotnet "$(dirname "$linker")/illink.dll" "${roots[@]}" -d . -d "$runtime" \
@@ -62,7 +65,7 @@ select_sdk 10 "$scratch"
 cd "$scratch"
 export ProbeVersion="$(dotnet msbuild "$root/src/AxisKit.Core" -getProperty:Version)"
 export AvaloniaVersion="$(dotnet msbuild "$root/src/AxisKit.Avalonia" -getProperty:AvaloniaVersion)"
-for name in AxisKit.Core AxisKit.Avalonia; do
+for name in AxisKit.Core AxisKit.Avalonia AxisKit.Hosting; do
   dotnet pack "$root/src/$name" --configuration Release --artifacts-path "$scratch/build" --output "$feed"
   for target in net8.0 net10.0; do
     unzip -p "$feed/$name.$ProbeVersion.nupkg" "lib/$target/$name.dll" > /dev/null
@@ -70,7 +73,7 @@ for name in AxisKit.Core AxisKit.Avalonia; do
 done
 
 # Give consumers their own package directory. The source mapping prevents previously cached
-# packages with the same version from shadowing the two packages just built.
+# packages with the same version from shadowing the packages just built.
 cache_location="$(dotnet nuget locals global-packages --list)"
 export ProbeCache="${cache_location#*: }"
 export ProbeFeed="$feed"

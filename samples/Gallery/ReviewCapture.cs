@@ -41,7 +41,9 @@ internal static class ReviewCapture
         var feedback = view.FindControl<FeedbackHost>("Feedback")!;
         var states = new (string Route, string State)[]
         {
-            ("home", ""), ("all", ""), ("agent", ""), ("agent", "stream"), ("agent", "review"), ("chat", ""), ("scene", ""), ("scene", "top"), ("table", ""), ("table", "filter"),
+            ("home", ""), ("all", ""), ("agent", ""), ("agent", "stream"), ("agent", "review"), ("chat", ""),
+            ("messages", ""), ("tools", ""), ("team", ""), ("spatial", ""), ("diagnostics", ""), ("prompts", ""),
+            ("scene", ""), ("scene", "top"), ("table", ""), ("table", "filter"),
             ("button", ""), ("button", "busy"), ("button", "code"), ("icon", ""), ("design", ""),
             ("layout", ""), ("nav", ""), ("input", ""), ("select", ""), ("form", ""), ("form", "error"),
             ("status", ""), ("flow", ""), ("message", ""), ("message", "toast"), ("overlay", ""),

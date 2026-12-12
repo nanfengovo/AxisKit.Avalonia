@@ -7,7 +7,7 @@ namespace AxisKit.Core.Agents.Hosting;
 /// Single active turn per conversation, retaining the most recent 64 turns. Invoke SendAsync and
 /// Stop on the owning context. Changed follows that context. A stopped stream cannot update a new turn.
 /// </summary>
-public sealed class AgentConversation
+public sealed partial class AgentConversation
 {
     private readonly IAgentHost _host;
     private CancellationTokenSource? _active;

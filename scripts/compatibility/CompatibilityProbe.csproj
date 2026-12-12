@@ -14,13 +14,15 @@
     <ILLinkTreatWarningsAsErrors>true</ILLinkTreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
-    <!-- Core deliberately arrives as a transitive dependency of the Avalonia package. -->
+    <!-- Core deliberately arrives as a transitive dependency of the packages. -->
     <PackageReference Include="AxisKit.Avalonia" Version="[$(ProbeVersion)]" />
+    <PackageReference Include="AxisKit.Hosting" Version="[$(ProbeVersion)]" />
     <PackageReference Include="Avalonia.Headless" Version="$(AvaloniaVersion)" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="$(AvaloniaVersion)" />
   </ItemGroup>
   <ItemGroup Condition="'$(RootLibraries)' == 'true'">
     <TrimmerRootAssembly Include="AxisKit.Core" />
+    <TrimmerRootAssembly Include="AxisKit.Hosting" />
     <TrimmerRootAssembly Include="AxisKit.Avalonia" />
   </ItemGroup>
 </Project>

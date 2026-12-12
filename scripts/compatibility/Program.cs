@@ -27,6 +27,14 @@ public sealed partial class ProbeApp : Application
 
         AppBuilder.Configure<ProbeApp>().UseHeadless(new AvaloniaHeadlessPlatformOptions()).SetupWithoutStarting();
 
+        using var http = new HttpClient();
+        var chat = new AxisKit.Hosting.Chat.OpenAiCompatibleChatHost(http, new Uri("https://example.invalid/chat"), "demo");
+        var conversation = new AxisKit.Core.Agents.Hosting.AgentConversation("sample", new([]), chat);
+        if (conversation.Turns.Count != 0) throw new InvalidOperationException("New conversation must be empty.");
+        var prompt = new AxisKit.Core.Agents.Diagnostics.PromptWorkspace { Template = "Hello {{name}}" };
+        prompt.Values["name"] = "world";
+        if (prompt.Render().Text != "Hello world") throw new InvalidOperationException("Prompt expansion failed.");
+
         var session = new AgentSession();
         session.Apply("""{"type":"RUN_STARTED","threadId":"t","runId":"r"}""");
         session.Apply("""{"type":"TOOL_CALL_START","toolCallId":"c","toolCallName":"preview"}""");

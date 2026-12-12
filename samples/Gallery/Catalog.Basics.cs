@@ -60,6 +60,17 @@ public partial class CatalogView
         Tile("chat", Center(Mini(Stack(false, Stack(true, new LineIcon { NameKey = Glyph.Chat },
             new TextBlock { Text = "空间助手", FontWeight = FontWeight.SemiBold }, Badge("Skill", Tone.Success)),
             new TextBlock { Text = "建议路线预计节省 15 秒。" }, Muted("MCP  ·  A2A  ·  AG-UI")))));
+        Tile("messages", Center(Mini(Stack(false, Stack(true, new LineIcon { NameKey = Glyph.Chat }, Muted("置顶 · 今天")),
+            new TextBlock { Text = "对比路线耗时" }, Muted("review.md   ·   2 KB")))));
+        Tile("tools", Center(Mini(Stack(false, Stack(true, new LineIcon { NameKey = Glyph.Settings },
+            new TextBlock { Text = "Atlas" }, Badge("可用", Tone.Success)), Muted("MCP   /   3 个工具")))));
+        Tile("team", Center(Mini(Stack(false, Stack(true, new Avatar { Content = "A" }, new LineIcon { NameKey = Glyph.ArrowRight },
+            new Avatar { Content = "B" }), Muted("已委派   ·   路线复核")))));
+        Tile("spatial", new SceneViewport { Scene = SceneSamples.Workshop(), Height = 122 });
+        Tile("diagnostics", Center(Mini(Stack(false, Stack(true, new LineIcon { NameKey = Glyph.Pulse },
+            new TextBlock { Text = "run-042" }, Badge("完成", Tone.Success)), Muted("8 个事件   ·   6.1 s")))));
+        Tile("prompts", Center(Mini(Stack(false, Muted("模板    /    版本 2"), new TextBlock { Text = "请核对 {{对象}} 的路线" },
+            Badge("对象   V-01", Tone.Neutral)))));
         Tile("scene", new SceneViewport { Scene = SceneSamples.Workshop() });
         Tile("overlay", Center(Mini(Stack(false, new TextBlock { Text = "保存这次修改？", FontWeight = FontWeight.SemiBold },
             Stack(true, Action("取消"), Action("保存", null, ButtonKind.Primary, Glyph.Check))))));

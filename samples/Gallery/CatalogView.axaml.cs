@@ -40,7 +40,13 @@ public partial class CatalogView : UserControl
             new("overlay","对话框与抽屉","Overlay","反馈","在当前窗口中确认决定或编辑少量信息。按 Esc 取消。",Overlays),
             new("scene","三维视口","3D","扩展","切换图层，拖动旋转，比较实线路线与虚线建议。点击对象即可将其加入对话。",Scene),
             new("agent","Agent 工具","AG-UI · A2UI","扩展","从空间对象发起指令，查看过程、核对参数变更，再沿引用回到原始事件。",Agents),
-            new("chat","Agent 对话","Skills · MCP · A2A","扩展","选择能力后发起对话，观察 AG-UI 文本流。示例使用本地合成事件，不连接外部服务。",Chat)
+            new("chat","Agent 对话","Skills · MCP · A2A","扩展","选择能力后发起对话，观察 AG-UI 文本流。示例使用本地合成事件，不连接外部服务。",Chat),
+            new("messages","消息与附件","Messaging","Agent 组件","切换会话、查看富文本与代码，编辑消息并管理附件。",Messaging),
+            new("tools","工具管理","Skills · MCP","Agent 组件","管理本地技能和模拟服务。修改参数后校验工具调用，核对权限再运行。",AgentTools),
+            new("team","多助手协作","A2A","Agent 组件","选择可用助手并委派任务。选中子任务可查看产出物，等待补充信息的任务可继续或取消。",Team),
+            new("spatial","空间协作","Spatial","Agent 组件","为三维对象添加批注，在对话中引用，并同步对比两份方案。",SpatialAgents),
+            new("diagnostics","运行检查","Inspector","Agent 组件","拖动时间轴或选择事件查看报文。回放只更新视图，工具不会再次执行。",Diagnostics),
+            new("prompts","提示词编辑","Prompt","Agent 组件","用双花括号声明变量，检查展开结果，保存和还原模板。",Prompts)
         ];
         _state = new(_pages.Select(p => new NavItem(p.Key, p.Name, p.Group, p.Alias)), "home");
         Navigation.ItemTemplate = new FuncDataTemplate<NavRow>((row, _) => row == null ? null : MenuRow(row));
@@ -112,7 +118,8 @@ public partial class CatalogView : UserControl
             "nav" => Glyph.Compass, "input" => Glyph.Input, "select" => Glyph.List,
             "form" => Glyph.Edit, "table" => Glyph.Table, "status" => Glyph.Bars,
             "flow" => Glyph.Pulse, "message" => Glyph.Bell, "overlay" => Glyph.Chat,
-            "scene" => Glyph.Cube, "agent" => Glyph.Spark, "chat" => Glyph.Chat, _ => Glyph.Grid
+            "scene" => Glyph.Cube, "agent" => Glyph.Spark, "chat" => Glyph.Chat, "team" => Glyph.Route, "messages" => Glyph.List,
+            "spatial" => Glyph.Cube, "tools" => Glyph.Settings, "diagnostics" => Glyph.Pulse, "prompts" => Glyph.Code, _ => Glyph.Grid
         };
         var label = new TextBlock { Text = row.Title, VerticalAlignment = VerticalAlignment.Center };
         var icon = new LineIcon { NameKey = glyph, Width = 16, Height = 16 };

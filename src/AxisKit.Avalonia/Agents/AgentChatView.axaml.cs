@@ -11,7 +11,7 @@ using AxisKit.Core.Agents.Hosting;
 
 namespace AxisKit.Avalonia.Agents;
 
-/// <summary>Plain-text conversation surface. The host owns the conversation and its lifetime.</summary>
+/// <summary>Conversation surface with native Markdown rendering. The host owns the conversation and its lifetime.</summary>
 public sealed partial class AgentChatView : UserControl
 {
     public static readonly StyledProperty<AgentConversation?> ConversationProperty =
@@ -23,6 +23,8 @@ public sealed partial class AgentChatView : UserControl
     public AgentCapability? Capability { get => GetValue(CapabilityProperty); set => SetValue(CapabilityProperty, value); }
     public AgentComposer Composer => Editor;
     public SpatialPrompts Prompts => Suggestions;
+    /// <summary>Optional host actions replace the built-in copy-only footer.</summary>
+    public event EventHandler<TurnActionRequest>? ActionRequested;
 
     private AgentConversation? _observed;
     private bool _follow = true;
@@ -128,7 +130,7 @@ public sealed partial class AgentChatView : UserControl
         {
             foreach (var turn in turns.Skip(Rows.Children.Count))
             {
-                _row = new TurnRow(turn);
+                _row = new TurnRow(turn, this);
                 Rows.Children.Add(_row);
                 _last = turn.RunId;
             }
@@ -150,11 +152,12 @@ public sealed partial class AgentChatView : UserControl
 
     private sealed class TurnRow : StackPanel
     {
-        private readonly SelectableTextBlock _reply = Message("");
+        private readonly MarkdownMessage _reply = new();
+        private readonly MessageActions? _actions;
         private readonly TextBlock _status = AgentLayout.Label("", true);
         private readonly ActionButton _copy = AgentLayout.Action("复制", ButtonKind.Text, Glyph.Copy);
 
-        public TurnRow(AgentTurn turn)
+        public TurnRow(AgentTurn turn, AgentChatView owner)
         {
             Spacing = 12;
             var body = new StackPanel { Spacing = 4 };
@@ -180,21 +183,17 @@ public sealed partial class AgentChatView : UserControl
             AutomationProperties.SetLiveSetting(_status, global::Avalonia.Automation.AutomationLiveSetting.Polite);
             Children.Add(_reply);
             Children.Add(_status);
-            _copy.Click += async (_, _) =>
+            _copy.Click += async (_, _) => await CodeBlock.CopyAsync(_copy, _reply.Text);
+            if (owner.ActionRequested != null)
             {
-                try
+                _actions = new MessageActions { MessageId = turn.RunId };
+                _actions.Requested += (_, request) =>
                 {
-                    var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
-                    if (clipboard == null) throw new InvalidOperationException();
-                    await clipboard.SetTextAsync(_reply.Text);
-                    _copy.Icon = Glyph.Check;
-                    _copy.Content = "已复制";
-                }
-                catch (Exception) { _copy.Content = "复制失败"; }
-                await Task.Delay(1200);
-                _copy.Icon = Glyph.Copy;
-                _copy.Content = "复制";
-            };
+                    var current = owner._observed?.Turns.Find(t => t.RunId == request.MessageId);
+                    if (current != null) owner.ActionRequested?.Invoke(owner, new(current, request));
+                };
+                Children.Add(_actions);
+            }
             Update(turn);
         }
 
@@ -203,9 +202,16 @@ public sealed partial class AgentChatView : UserControl
 
         public void Update(AgentTurn turn)
         {
+            _reply.IsStreaming = turn.Status == AgentTurnStatus.Running;
             _reply.Text = turn.Text;
             _reply.IsVisible = turn.Text.Length > 0;
-            _copy.IsVisible = _reply.IsVisible && turn.Status != AgentTurnStatus.Running;
+            var ready = _reply.IsVisible && turn.Status != AgentTurnStatus.Running;
+            _copy.IsVisible = ready && _actions == null;
+            if (_actions != null)
+            {
+                _actions.IsVisible = ready;
+                _actions.Text = turn.Text;
+            }
             _status.Text = turn.Status switch
             {
                 AgentTurnStatus.Running => turn.Steps.LastOrDefault()?.Name ?? "正在生成…",

@@ -8,6 +8,16 @@ A native Avalonia component library with a headless .NET core, themeable primiti
 
 [设计规范](docs/design.md) · [产品调研与取舍](docs/research.md) · [兼容性与 NativeAOT](docs/compatibility.md) · [表单](docs/forms.md) · [数据展示](docs/data.md) · [反馈](docs/feedback.md) · [3D 与趋势图](docs/scene.md) · [Agent 对话与能力目录](docs/agent-ecosystem.md) · [AG-UI 与 A2UI](docs/agents.md) · [展厅源码](samples/Gallery) · [MIT](LICENSE)
 
+## Agent 工作台 · v0.4.0
+
+[22 个控件的交互清单与源码](docs/agent-workbench.md)覆盖六个页面。试试搜索「空间协作」，在三维视口点选对象，给它添加批注，带着引用提问，再拖动双视图的时间轴核对方案差异。打开「运行检查」，选择一条异常事件，按帧回看发生了什么。
+
+[消息与附件](docs/messaging.md) · [工具管理与授权](docs/agent-tools.md) · [多助手协作](samples/Gallery/Catalog.Team.cs) · [空间协作](docs/spatial-agents.md) · [运行检查与提示词编辑](samples/Gallery/Catalog.Diagnostics.cs)
+
+![空间批注、实体引用与同步回放](docs/spatial.png)
+
+可选包 **AxisKit.Hosting** 为应用提供[文本流和本地会话](docs/chat-host.md)、[本地技能目录](docs/agent-tools.md)、[MCP 客户端](docs/mcp-client.md)和 [A2A 文本任务客户端](docs/a2a-client.md)。UI 包和在线展厅均不依赖它。应用持有连接配置与凭据，负责鉴权和执行。
+
 在展厅搜索 `MCP` 可进入「Agent 对话」。选择「估算耗时」，点击建议并发送，随后可停止接收或继续提问。演示使用合成目录和本地事件流。[查看宿主接入示例](samples/Gallery/Catalog.Chat.cs)。
 
 ![深色工作台，三维选择和人工核对](docs/dark.png)
@@ -22,6 +32,8 @@ A native Avalonia component library with a headless .NET core, themeable primiti
 ![三维视口与预测路线](docs/scene.png)
 
 ![Agent 对话与能力选择](docs/chat.png)
+
+![多助手委派与报告差异](docs/team.png)
 
 ![Agent 工具](docs/agent.png)
 
@@ -81,7 +93,7 @@ Core 不依赖 Avalonia。宿主负责传输、持久化、状态来源和操作
 </ItemGroup>
 ```
 
-**使用本地 NuGet 包**　在仓库根目录打包。两个库会一起输出到 `artifacts`，示例和测试项目不参与打包。
+**使用本地 NuGet 包**　在仓库根目录打包。三个库会一起输出到 `artifacts`，示例和测试项目不参与打包。
 
 ```sh
 dotnet pack AxisKit.sln -c Release -o artifacts
@@ -94,9 +106,11 @@ dotnet pack AxisKit.sln -c Release -o artifacts
   <RestoreAdditionalProjectSources>$(RestoreAdditionalProjectSources);$(MSBuildProjectDirectory)/../AxisKit.Avalonia/artifacts</RestoreAdditionalProjectSources>
 </PropertyGroup>
 <ItemGroup>
-  <PackageReference Include="AxisKit.Avalonia" Version="0.3.0" />
+  <PackageReference Include="AxisKit.Avalonia" Version="0.4.0" />
 </ItemGroup>
 ```
+
+需要宿主适配器时再添加同版本的 `AxisKit.Hosting` 包。它和 UI 包分别依赖 Core，可以独立引入。
 
 ### 加载主题
 

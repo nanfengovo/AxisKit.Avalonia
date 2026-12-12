@@ -1,11 +1,11 @@
 <Project>
   <PropertyGroup>
-    <TargetFramework Condition="'$(MSBuildProjectName)' != 'AxisKit.Core' and '$(MSBuildProjectName)' != 'AxisKit.Avalonia'">net10.0</TargetFramework>
+    <TargetFramework Condition="'$(MSBuildProjectName)' != 'AxisKit.Core' and '$(MSBuildProjectName)' != 'AxisKit.Avalonia' and '$(MSBuildProjectName)' != 'AxisKit.Hosting'">net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
-    <Version>0.3.0</Version>
+    <Version>0.4.0</Version>
     <AvaloniaVersion>11.3.23</AvaloniaVersion>
     <Authors>AxisKit contributors</Authors>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>

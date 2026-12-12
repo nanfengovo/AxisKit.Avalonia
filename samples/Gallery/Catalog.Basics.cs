@@ -12,7 +12,7 @@ using AxisKit.Core.Scene;
 
 namespace Gallery;
 
-public partial class CatalogWindow
+public partial class CatalogView
 {
     private static readonly double[] Curve = [12, 16, 13, 22, 29, 25, 16, 12, 14, 28, 34, 26, 24, 20, 23, 18];
 

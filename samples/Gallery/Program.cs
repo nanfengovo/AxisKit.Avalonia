@@ -1,33 +1,16 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
-using Avalonia.Markup.Xaml.Styling;
 using Avalonia.Media.Imaging;
 using Avalonia.Styling;
-using Avalonia.Themes.Fluent;
 using Avalonia.Threading;
 
 namespace Gallery;
 
-public sealed class App : Application
+public sealed partial class App
 {
     [STAThread]
     public static int Main(string[] args) =>
         AppBuilder.Configure<App>().UsePlatformDetect().StartWithClassicDesktopLifetime(args);
-
-    public override void Initialize()
-    {
-        Styles.Add(new FluentTheme
-        {
-            Palettes =
-            {
-                [ThemeVariant.Light] = new ColorPaletteResources { Accent = Avalonia.Media.Color.Parse("#202020") },
-                [ThemeVariant.Dark] = new ColorPaletteResources { Accent = Avalonia.Media.Color.Parse("#E5E5E5") }
-            }
-        });
-        var theme = new Uri("avares://AxisKit.Avalonia/Themes/AxisTheme.axaml");
-        Styles.Add(new StyleInclude(theme) { Source = theme });
-        RequestedThemeVariant = ThemeVariant.Dark;
-    }
 
     public override void OnFrameworkInitializationCompleted()
     {

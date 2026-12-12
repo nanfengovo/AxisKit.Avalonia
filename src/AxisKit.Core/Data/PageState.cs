@@ -27,7 +27,7 @@ public sealed class PageState
         set
         {
             if (_managed)
-                throw new InvalidOperationException("The table owns its row count. Replace its items instead.");
+                throw new InvalidOperationException("The table owns its row count. Update its data source instead.");
             ArgumentOutOfRangeException.ThrowIfNegative(value);
             SetCount(value, false);
         }

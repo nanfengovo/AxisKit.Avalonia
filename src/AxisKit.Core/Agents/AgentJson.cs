@@ -10,12 +10,51 @@ internal static class AgentJson
         if (json.Length > 65536)
             throw new JsonException("Agent message exceeds 64 Ki UTF-16 code units.");
 
+#if NET10_0_OR_GREATER
         return JsonDocument.Parse(json, new JsonDocumentOptions
         {
             MaxDepth = 16,
             AllowDuplicateProperties = false
         });
+#else
+        var document = JsonDocument.Parse(json, new JsonDocumentOptions { MaxDepth = 16 });
+        try
+        {
+            RejectDuplicates(document.RootElement);
+            return document;
+        }
+        catch
+        {
+            document.Dispose();
+            throw;
+        }
+#endif
     }
+
+#if !NET10_0_OR_GREATER
+    // System.Text.Json in .NET 8 accepts duplicate keys. Check nested objects too,
+    // including objects inside arrays. The parser limits recursion to 16 levels.
+    private static void RejectDuplicates(JsonElement item)
+    {
+        if (item.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var child in item.EnumerateArray())
+                RejectDuplicates(child);
+        }
+        else if (item.ValueKind == JsonValueKind.Object)
+        {
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var property in item.EnumerateObject())
+            {
+                if (!seen.Add(property.Name))
+                    throw new JsonException("Duplicate property in agent message.");
+                RejectDuplicates(property.Value);
+            }
+        }
+    }
+
+    public static int GetPropertyCount(this JsonElement item) => item.EnumerateObject().Count();
+#endif
 
     public static JsonElement Required(this JsonElement item, string key)
     {
@@ -24,7 +63,7 @@ internal static class AgentJson
         return field;
     }
 
-    public static void Only(this JsonElement item, params ReadOnlySpan<string> names)
+    public static void Only(this JsonElement item, params string[] names)
     {
         if (item.ValueKind != JsonValueKind.Object)
             throw new JsonException("Expected a JSON object.");

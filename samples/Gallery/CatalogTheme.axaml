@@ -1,0 +1,12 @@
+<Application xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Gallery.App" RequestedThemeVariant="Dark">
+  <Application.Styles>
+    <FluentTheme>
+      <FluentTheme.Palettes>
+        <ColorPaletteResources x:Key="Light" Accent="#202020"/>
+        <ColorPaletteResources x:Key="Dark" Accent="#E5E5E5"/>
+      </FluentTheme.Palettes>
+    </FluentTheme>
+    <StyleInclude Source="avares://AxisKit.Avalonia/Themes/AxisTheme.axaml"/>
+  </Application.Styles>
+</Application>

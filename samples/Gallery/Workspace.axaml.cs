@@ -1,7 +1,6 @@
 using System.Text.Json;
-using System.Text.Encodings.Web;
-using System.Text.Unicode;
 using Avalonia.Controls;
+using AxisKit.Avalonia.Scene;
 using AxisKit.Core;
 using AxisKit.Core.Agents;
 using AxisKit.Core.Scene;
@@ -13,7 +12,7 @@ public partial class Workspace : UserControl
 {
     private static readonly JsonSerializerOptions EventJson = new()
     {
-        Encoder = JavaScriptEncoder.Create(UnicodeRanges.All)
+        Encoder = System.Text.Encodings.Web.JavaScriptEncoder.Create(System.Text.Unicode.UnicodeRanges.All)
     };
     private static readonly SceneTarget Candidate = new(SceneObjectKind.Vehicle, "V-01");
     private readonly TraceJournal _journal = new();
@@ -22,8 +21,9 @@ public partial class Workspace : UserControl
     private int _iteration;
     private bool _cancelled;
     private bool Ended => _cancelled || _run.Status == AgUiStatus.Completed;
-    private bool Matches => Viewport.SelectedTarget == Candidate && Viewport.SuggestedTarget == Candidate
+    private bool Available => !Ended && Viewport.SuggestedTarget == Candidate
         && Viewport.Scene?.GetTargets().Contains(Candidate) == true;
+    private bool Matches => Available && Viewport.SelectedTarget == Candidate;
 
     public Workspace()
     {
@@ -36,14 +36,26 @@ public partial class Workspace : UserControl
         _surface.Apply("""
             {"version":"1.0","createSurface":{"surfaceId":"review",
              "catalogId":"https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
-             "dataModel":{"label":"选择 V-01"},"components":[
-             {"id":"root","component":"Button","child":"label","variant":"primary","action":{"event":{"name":"review"}}},
-             {"id":"label","component":"Text","text":{"@path":"/label"}}]}}
+             "components":[
+             {"id":"root","component":"Button","child":"label","action":{"event":{"name":"select"}}},
+             {"id":"label","component":"Text","text":"选中建议"}]}}
             """);
         AgentView.Surface = _surface;
         AgentView.ActionRequested += (_, e) =>
         {
-            if (e.Name == "review") Respond();
+            if (e is not { SurfaceId: "review", SourceComponentId: "root", Name: "select" } || !Available || Matches)
+                return;
+            Viewport.SelectedTarget = Candidate;
+            Pick(Candidate);
+        };
+        Confirm.Click += (_, _) => ConfirmReview();
+        Restart.Click += (_, _) => { if (Ended) Start(); };
+        Viewport.PropertyChanged += (_, e) =>
+        {
+            if (!Ended && _run.Status == AgUiStatus.Running &&
+                (e.Property == SceneViewport.SelectedTargetProperty || e.Property == SceneViewport.SuggestedTargetProperty ||
+                 e.Property == SceneViewport.SceneProperty && (Matches != Confirm.IsEnabled || Available != (AgentView.IsEnabled || Confirm.IsEnabled))))
+                RefreshReview();
         };
         Cancel.Click += (_, _) =>
         {
@@ -83,22 +95,15 @@ public partial class Workspace : UserControl
 
     private void Pick(SceneTarget? target)
     {
-        Trace("用户", target == null ? "清空选择" : $"选中 {target.Id}", JsonSerializer.Serialize(target), Tone.Info);
+        Trace("用户", target == null ? "清空选择" : $"选中 {target.Id}", target?.Id ?? "未选择", Tone.Info);
         RefreshReview();
     }
 
-    private void Respond()
+    private void ConfirmReview()
     {
-        if (Ended) { Start(); return; }
-        if (!Matches)
-        {
-            // The local shortcut is a user action. It never also confirms the review.
-            if (Viewport.Scene?.GetTargets().Contains(Candidate) != true) return;
-            Viewport.SelectedTarget = Candidate;
-            Pick(Candidate);
-            return;
-        }
-        Trace("A2UI", "确认对象 V-01", "仅记录本地核对结果。", Tone.Success);
+        // A declarative surface can suggest a pick. Only this separate host control may commit.
+        if (!Matches) return;
+        Trace("用户", "确认对象 V-01", "仅记录本地核对结果。", Tone.Success);
         Apply("STEP_FINISHED", "人工核对");
         Apply("RUN_FINISHED", "核对结束");
         RefreshReview();
@@ -114,22 +119,27 @@ public partial class Workspace : UserControl
         Timeline.ItemsSource = _run.Steps.Select(s => s.Status == AgUiStatus.Completed
             ? new FlowStep(s.Name, "完成", Tone.Success) : new FlowStep(s.Name, status, State.Tone)).ToList();
         if (Ended) Viewport.SuggestedTarget = null;
-        Current.Text = Ended ? status : $"建议 V-01    /    {Viewport.SelectedTarget?.Id ?? "未选择"}";
-        Hint.Text = _cancelled ? "未提交确认，可重新核对。" : done ? "已核对 V-01，未执行外部操作。"
-            : Matches ? "对象一致，请确认本次核对。" : Viewport.SelectedTarget == null
-            ? "点击场景中的车辆，或用下方按钮选择。" : "对象不一致，请重新选择。";
+        Current.Text = Ended ? status : "建议 V-01";
+        Hint.Text = _cancelled ? "未确认，可重新核对。" : done ? "已核对 V-01，未执行外部操作。"
+            : !Available ? "建议对象已失效，请取消本次核对。"
+            : Matches ? "已选 V-01，对象一致。" : Viewport.SelectedTarget == null
+            ? "未选择。请在场景中点选车辆。" : $"已选 {Viewport.SelectedTarget.Id}，对象不一致。";
+        AgentView.IsEnabled = Available && !Matches;
+        AgentView.IsVisible = !Ended;
+        Confirm.IsEnabled = Matches;
         Cancel.IsVisible = !Ended;
-        var label = Ended ? "重新核对" : Matches ? "确认核对" : "选择 V-01";
-        _surface.Apply(JsonSerializer.Serialize(new
-        {
-            version = "1.0", updateDataModel = new { surfaceId = "review", path = "/label", value = label }
-        }));
+        Restart.IsVisible = Ended;
     }
 
     private void Apply(string type, string description)
     {
         var stepName = type.StartsWith("STEP_", StringComparison.Ordinal) ? description : null;
-        var json = JsonSerializer.Serialize(new { type, threadId = "gallery", runId = $"demo-{_iteration}", stepName }, EventJson);
+        var payload = new System.Text.Json.Nodes.JsonObject
+        {
+            ["type"] = type, ["threadId"] = "gallery", ["runId"] = $"demo-{_iteration}"
+        };
+        if (stepName != null) payload["stepName"] = stepName;
+        var json = payload.ToJsonString(EventJson);
         _run.Apply(json);
         var finished = type.EndsWith("FINISHED", StringComparison.Ordinal);
         var summary = stepName == null ? description : $"{description} · {(finished ? "完成" : "开始")}";

@@ -14,7 +14,7 @@ using AxisKit.Avalonia.Agents;
 
 namespace Gallery;
 
-public partial class CatalogWindow
+public partial class CatalogView
 {
     private void Inputs()
     {
@@ -81,6 +81,7 @@ public partial class CatalogWindow
             var table = new DataTable { Source = data, Toolbar = filters };
             """);
         Example("独立翻页", new Pagination { Model = new PageState(86, 10) }, """var pager = new Pagination { Model = new PageState(86, 10) };""");
+        RemoteTable();
     }
 
     private void Display()
@@ -138,7 +139,11 @@ public partial class CatalogWindow
             SuggestedTarget = new(SceneObjectKind.Vehicle, "V-01") };
         var picked = Muted("建议 V-01，点击对象查看选择。按 Esc 清空。");
         scene.TargetPicked += (_, e) => picked.Text = e.Target is { } target ? $"已选 {target.Kind}   /   {target.Id}" : "已清空选择";
-        Example("正交投影", Stack(false, scene, Stack(true, Action("俯视", scene.TopView), Action("复位", scene.ResetView), picked)),
+        var plan = Action("俯视", scene.TopView);
+        var reset = Action("复位", scene.ResetView);
+        ToolTip.SetTip(plan, "视口内按 T 俯视");
+        ToolTip.SetTip(reset, "视口内按 Home 复位");
+        Example("正交投影", Stack(false, scene, Stack(true, plan, reset, picked)),
             """var scene = new SceneViewport { Scene = SceneSamples.Workshop(0.35) };""");
     }
 
@@ -158,7 +163,7 @@ public partial class CatalogWindow
         var view = new A2UiView { Surface = surface };
         view.ActionRequested += (_, e) => { if (e.Name == "confirm") Feedback.ShowMessage("宿主收到 confirm", Tone.Success); };
         Example("A2UI · 原生渲染", view, json);
-        Example("AG-UI · 运行事件", Action("打开组合示例", () => new GalleryWindow().Show(this), ButtonKind.Primary, Glyph.Play),
+        Example("AG-UI · 运行事件", Action("打开组合示例", OpenPreview, ButtonKind.Primary, Glyph.Play),
             """{"type":"RUN_STARTED","threadId":"gallery","runId":"demo"}""");
     }
 }

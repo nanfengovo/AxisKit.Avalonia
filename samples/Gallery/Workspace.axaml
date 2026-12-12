@@ -44,12 +44,14 @@
         <Grid RowDefinitions="Auto,*,Auto" RowSpacing="8">
           <Grid ColumnDefinitions="*,Auto,Auto">
             <TextBlock Classes="axis-heading" Text="空间视图" VerticalAlignment="Center"/>
-            <c:ActionButton x:Name="Plan" Grid.Column="1" Size="Small" Content="俯视" Icon="Grid"/>
-            <c:ActionButton x:Name="Fit" Grid.Column="2" Size="Small" Content="复位" Icon="Reset" Margin="6,0,0,0"/>
+            <c:ActionButton x:Name="Plan" ToolTip.Tip="视口内按 T 俯视" Grid.Column="1" Size="Small" Content="俯视" Icon="Grid"/>
+            <c:ActionButton x:Name="Fit" ToolTip.Tip="视口内按 Home 复位" Grid.Column="2" Size="Small" Content="复位" Icon="Reset" Margin="6,0,0,0"/>
           </Grid>
-          <Border Grid.Row="1" CornerRadius="8" ClipToBounds="True">
-            <s:SceneViewport x:Name="Viewport" MinHeight="226" AutomationProperties.Name="示例场景，方向键旋转，PageDown 切换对象，Esc 清空"/>
-          </Border>
+          <Grid Grid.Row="1" RowDefinitions="*,Auto">
+            <s:SceneViewport x:Name="Viewport" MinHeight="210" AutomationProperties.Name="示例场景，方向键旋转，PageDown 切换对象，Esc 清空"/>
+            <TextBlock Grid.Row="1" Classes="axis-muted" FontSize="11" HorizontalAlignment="Right" Margin="0,4,0,0"
+                       Text="T 俯视    Home 复位    PgUp / PgDn 选对象" IsHitTestVisible="False"/>
+          </Grid>
           <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto">
             <TextBlock Classes="axis-muted" VerticalAlignment="Center" Text="路径回放"/>
             <Slider x:Name="Distance" Grid.Column="1" Minimum="0" Maximum="100" Value="47" Margin="14,0" AutomationProperties.Name="沿路线移动"/>
@@ -68,19 +70,23 @@
           <c:FlowTimeline Grid.Row="2" x:Name="Timeline"/>
           <Border Grid.Row="3" Background="{DynamicResource AxisSubtle}" CornerRadius="8" Padding="12" MinHeight="70">
             <StackPanel Spacing="6" VerticalAlignment="Center">
-              <TextBlock x:Name="Current" FontWeight="Medium" TextWrapping="Wrap"/>
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+                <TextBlock x:Name="Current" FontWeight="Medium" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                <a:A2UiView x:Name="AgentView" Grid.Column="1" ToolTip.Tip="只在视口中选择建议对象"/>
+              </Grid>
               <TextBlock x:Name="Hint" Classes="axis-muted" TextWrapping="Wrap" LineHeight="18" AutomationProperties.LiveSetting="Polite"/>
             </StackPanel>
           </Border>
           <Grid Grid.Row="4" ColumnDefinitions="*,Auto">
-            <a:A2UiView x:Name="AgentView"/>
+            <c:ActionButton x:Name="Confirm" Kind="Primary" Content="确认核对" Icon="Check" IsEnabled="False"/>
             <c:ActionButton Grid.Column="1" x:Name="Cancel" Kind="Text" Content="取消"/>
+            <c:ActionButton Grid.Column="1" x:Name="Restart" Kind="Text" Content="重新核对" IsVisible="False"/>
           </Grid>
         </Grid>
       </Border>
     </Grid>
     <Border Grid.Row="2" Classes="axis-panel">
-      <c:TraceViewer x:Name="Viewer" Height="164" FollowLatest="True"/>
+      <c:TraceViewer x:Name="Viewer" Height="176" FollowLatest="True"/>
     </Border>
   </Grid>
 </UserControl>

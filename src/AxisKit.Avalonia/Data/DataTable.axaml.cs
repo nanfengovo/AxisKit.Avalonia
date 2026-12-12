@@ -9,7 +9,7 @@ using AxisKit.Core.Data;
 
 namespace AxisKit.Avalonia.Data;
 
-/// <summary>A local, single-selection table. The source owns search, sorting, pagination and selection.</summary>
+/// <summary>A single-selection table for local or host-supplied pages. The source owns search, sorting, pagination and selection.</summary>
 public partial class DataTable : UserControl
 {
     public static readonly StyledProperty<object?> ToolbarProperty =
@@ -174,7 +174,12 @@ public partial class DataTable : UserControl
             Body.ItemsSource = source?.Rows;
             Body.SelectedIndex = source?.SelectedIndex ?? -1;
             Empty.IsVisible = source is null || source.Rows.Count == 0;
-            Empty.Text = string.IsNullOrWhiteSpace(query) ? "暂无数据" : "没有匹配的记录";
+            Empty.Text = source switch
+            {
+                IRemoteTableState { IsLoading: true } => "正在加载…",
+                IRemoteTableState { Error: { } message } => message,
+                _ => string.IsNullOrWhiteSpace(query) ? "暂无数据" : "没有匹配的记录"
+            };
             if (source is null)
                 return;
 

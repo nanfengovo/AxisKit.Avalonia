@@ -10,16 +10,17 @@ using AxisKit.Core;
 
 namespace Gallery;
 
-public partial class CatalogWindow : Window
+public partial class CatalogView : UserControl
 {
     private sealed record Page(string Key, string Name, string Alias, string Group, string Description, Action Render);
     private readonly Page[] _pages;
     private readonly NavigationState _state;
     private string? _shown;
 
-    public CatalogWindow()
+    public CatalogView()
     {
         InitializeComponent();
+        SearchKey.Text = OperatingSystem.IsMacOS() ? "⌘ K" : "Ctrl K";
         Release.Text = "v" + typeof(ActionButton).Assembly.GetName().Version?.ToString(3);
         _pages = [
             new("home","工作台","Dashboard","","在场景里核对 Agent 建议的对象，查看每次选择产生的事件。",Dashboard),
@@ -47,7 +48,10 @@ public partial class CatalogWindow : Window
         Explore.Click += (_, _) => Navigate("all");
         KeyDown += (_, e) =>
         {
-            if (e.Key != Key.K || e.KeyModifiers is not (KeyModifiers.Meta or KeyModifiers.Control)) return;
+            bool desktopKey = e.Key == Key.K && e.KeyModifiers is KeyModifiers.Meta or KeyModifiers.Control;
+            bool browserKey = OperatingSystem.IsBrowser() && e.Key == Key.OemQuestion
+                && e.KeyModifiers == KeyModifiers.None && e.Source is not TextBox;
+            if (!desktopKey && !browserKey) return;
             Rail.IsVisible = true;
             Filter.Focus();
             Filter.SelectAll();
@@ -56,6 +60,7 @@ public partial class CatalogWindow : Window
         _state.Changed += (_, _) => ShowPage(_state.SelectedKey!);
         Filter.TextChanged += (_, _) =>
         {
+            KeyCap.IsVisible = string.IsNullOrEmpty(Filter.Text);
             _state.Filter(Filter.Text);
             NoMatch.IsVisible = _state.Visible.Count == 0;
         };
@@ -67,12 +72,29 @@ public partial class CatalogWindow : Window
         };
         Home.Click += (_, _) => Navigate("all");
         Rules.Click += (_, _) => Navigate("design");
-        Demo.Click += (_, _) => new GalleryWindow().Show(this);
+        if (OperatingSystem.IsBrowser())
+        {
+            Demo.Content = "工作台";
+            Demo.Icon = Glyph.Cube;
+            SearchKey.Text = "/";
+            ToolTip.SetTip(Filter, "按 / 搜索组件");
+        }
+        Demo.Click += (_, _) => OpenPreview();
         ThemeSwitch.Click += (_, _) => Application.Current!.RequestedThemeVariant =
             ActualThemeVariant == ThemeVariant.Dark ? ThemeVariant.Light : ThemeVariant.Dark;
         ActualThemeVariantChanged += (_, _) => ThemeSwitch.Icon = ActualThemeVariant == ThemeVariant.Dark ? Glyph.Sun : Glyph.Moon;
         ShowPage("home");
     }
+
+    public event EventHandler? PreviewRequested;
+
+    private void OpenPreview()
+    {
+        if (PreviewRequested == null) Navigate("home");
+        else PreviewRequested.Invoke(this, EventArgs.Empty);
+    }
+
+    private void Dashboard() => Examples.Children.Add(new Workspace());
 
     private static StackPanel MenuRow(NavRow row)
     {
@@ -141,8 +163,9 @@ public partial class CatalogWindow : Window
     {
         try
         {
-            if (Clipboard == null) throw new InvalidOperationException();
-            await Clipboard.SetTextAsync(text);
+            var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
+            if (clipboard == null) throw new InvalidOperationException();
+            await clipboard.SetTextAsync(text);
             Feedback.ShowMessage("已复制示例代码", Tone.Success);
         }
         catch (Exception) { Feedback.ShowMessage("剪贴板当前不可用", Tone.Warning); }

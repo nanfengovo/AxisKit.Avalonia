@@ -61,7 +61,7 @@
     </ResourceDictionary>
   </Styles.Resources>
 
-  <Style Selector="Window.axis">
+  <Style Selector="Window.axis, UserControl.axis">
     <Setter Property="Background" Value="{DynamicResource AxisCanvas}"/>
     <Setter Property="Foreground" Value="{DynamicResource AxisText}"/>
     <Setter Property="FontSize" Value="13"/>
@@ -81,7 +81,7 @@
     <Setter Property="Foreground" Value="{DynamicResource AxisMuted}"/>
     <Setter Property="FontSize" Value="12"/>
   </Style>
-  <Style Selector="Window.axis Button">
+  <Style Selector=".axis Button">
     <Setter Property="Background" Value="{DynamicResource AxisSubtle}"/>
     <Setter Property="BorderBrush" Value="{DynamicResource AxisStroke}"/>
     <Setter Property="Foreground" Value="{DynamicResource AxisText}"/>
@@ -89,26 +89,26 @@
     <Setter Property="Padding" Value="12,6"/>
     <Setter Property="MinHeight" Value="32"/>
   </Style>
-  <Style Selector="Window.axis TextBox, Window.axis ComboBox">
+  <Style Selector=".axis TextBox, .axis ComboBox">
     <Setter Property="Foreground" Value="{DynamicResource AxisText}"/>
     <Setter Property="Background" Value="{DynamicResource AxisField}"/>
     <Setter Property="BorderBrush" Value="{DynamicResource AxisFieldStroke}"/>
     <Setter Property="CornerRadius" Value="6"/>
   </Style>
   <!-- Fluent's default check foreground is white in both themes. Pair it with the local action. -->
-  <Style Selector="Window.axis CheckBox:checked /template/ Border#NormalRectangle, Window.axis CheckBox:indeterminate /template/ Border#NormalRectangle, Window.axis ToggleSwitch:checked /template/ Border#SwitchKnobBounds">
+  <Style Selector=".axis CheckBox:checked /template/ Border#NormalRectangle, .axis CheckBox:indeterminate /template/ Border#NormalRectangle, .axis ToggleSwitch:checked /template/ Border#SwitchKnobBounds">
     <Setter Property="Background" Value="{DynamicResource AxisAction}"/>
     <Setter Property="BorderBrush" Value="{DynamicResource AxisAction}"/>
   </Style>
-  <Style Selector="Window.axis RadioButton:checked /template/ Ellipse#CheckOuterEllipse">
+  <Style Selector=".axis RadioButton:checked /template/ Ellipse#CheckOuterEllipse">
     <Setter Property="Fill" Value="{DynamicResource AxisAction}"/>
     <Setter Property="Stroke" Value="{DynamicResource AxisAction}"/>
   </Style>
-  <Style Selector="Window.axis CheckBox:checked /template/ Path#CheckGlyph, Window.axis CheckBox:indeterminate /template/ Path#CheckGlyph,
-                   Window.axis RadioButton:checked /template/ Ellipse#CheckGlyph, Window.axis ToggleSwitch:checked /template/ Ellipse#SwitchKnobOn">
+  <Style Selector=".axis CheckBox:checked /template/ Path#CheckGlyph, .axis CheckBox:indeterminate /template/ Path#CheckGlyph,
+                   .axis RadioButton:checked /template/ Ellipse#CheckGlyph, .axis ToggleSwitch:checked /template/ Ellipse#SwitchKnobOn">
     <Setter Property="Fill" Value="{DynamicResource AxisOnAction}"/>
   </Style>
-  <Style Selector="Window.axis ListBoxItem:selected /template/ ContentPresenter">
+  <Style Selector=".axis ListBoxItem:selected /template/ ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource AxisInfoFill}"/>
     <Setter Property="Foreground" Value="{DynamicResource AxisText}"/>
     <Setter Property="CornerRadius" Value="4"/>

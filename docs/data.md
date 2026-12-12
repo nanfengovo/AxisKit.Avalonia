@@ -1,4 +1,4 @@
-# 表格、分页和统计值
+# 表格、分页、日志和统计值
 
 `AxisKit.Core.Data` 管理筛选、排序、分页和单选。它不引用 UI 类型，可以在单元测试或命令行程序中单独使用。`AxisKit.Avalonia.Data` 将快照呈现为可键盘操作的原生控件。加载 [AxisTheme](../src/AxisKit.Avalonia/Themes/AxisTheme.axaml) 后即可使用。
 
@@ -43,7 +43,7 @@ public sealed record Sample(int Id, string Name, int Duration, bool Ready);
 
 也可在 XAML 中使用 `xmlns:d="using:AxisKit.Avalonia.Data"`，再设置 `<d:DataTable Source="{Binding Table}" />`，其中 Table 为视图模型上的 `TableState<Sample>` 属性。自定义单元格时，先设置 `CellFactory` 再提供 `Source`。工厂每次返回新的控件，返回 null 时展示默认纯文本。
 
-### 状态和交互
+### 本地数据的状态和交互
 
 | 操作 | 结果 |
 | --- | --- |
@@ -55,7 +55,65 @@ public sealed record Sample(int Id, string Name, int Duration, bool Ready);
 | 调用 `Replace(items)` | 替换数据并保留搜索、排序及仍有效的页码。提供唯一且非空的 `rowKey` 时按键保留选择，否则清除。重复键会被拒绝 |
 | 将 `ShowSearch` 或 `ShowPagination` 设为 false | 仅隐藏内置界面，状态仍可由外部控件驱动 |
 
-每列的 `Width` 以 DIP 为单位，0 表示平分剩余空间。每个弹性列为横向滚动保留至少 96 DIP。数据和列定义在传入时复制为快照。重新读取可变行对象时应调用 `Replace`。模型事件在调用线程同步发出，关联界面后请在 UI 线程修改模型。
+每列的 `Width` 以 DIP 为单位，0 表示平分剩余空间。每个弹性列为横向滚动保留至少 96 DIP。表格复制输入集合与列定义，行对象本身仍由宿主管理。建议使用不可变的行对象。若更改行属性，请调用 `Replace` 更新本地数据。模型事件在调用线程同步发出，关联界面后请在 UI 线程修改模型。
+
+### 行虚拟化
+
+表体使用 Avalonia `ListBox` 默认的 `VirtualizingStackPanel`。给表格设置 `Height` 或放入高度受限的 Grid 星号行。若父级在垂直方向按无限高度测量，例如未限制高度的 `StackPanel`，虚拟化无法得到有效视口。隐藏分页器只会隐藏页码，页大小仍由 `Pages.PageSize` 决定。
+
+`Rows` 提供可按索引读取的只读快照。首次读取某一行时才执行该行的列格式化函数，后续读取复用该行。翻页、替换数据或重新排序会产生新快照。`CellFactory` 仅在呈现行时运行，滚动后可能再次为同一行创建控件。请让格式化函数和工厂保持无副作用。
+
+[十万行 Headless 测试](../tests/AxisKit.Tests/Data/DataTableVirtualizationTests.cs) 将 100,000 行放在**同一页**，在 520 × 360 的窗口内检查真实行容器、模板创建次数和格式化次数。Avalonia 11.3.23、.NET 10 的一次测量如下，具体行数会随字体和布局变化。
+
+| 位置 | 当前已生成的行容器 | 累计创建模板 | 累计格式化行 |
+| --- | ---: | ---: | ---: |
+| 首屏 | 6 | 6 | 6 |
+| 跳到第 100,000 行 | 6 | 12 | 12 |
+| 返回首行 | 6 | 18 | 12 |
+
+虚拟化减少了视口之外的控件创建与预先格式化。`TableState<T>` 仍会保存完整输入和索引。本地搜索需要遍历可搜索列的显示文本，排序作用于全部匹配行，枚举整个 `Rows` 也会格式化完整页面。数据量大、检索开销高或仅能按页读取时，请使用下面的宿主查询接口。
+
+## RemoteTableState
+
+[远程表格状态](../src/AxisKit.Core/Data/RemoteTableState.cs) 与本地状态共用 `ITableState`，可直接赋给 `DataTable.Source`。宿主订阅 `QueryRequested` 后调用 `Refresh()` 启动首个查询。组件不打开网络连接，也不要求特定后端。下面用合成数据模拟按页读取。需要为不同列映射排序字段和添加刷新按钮时，可查看[展厅示例](../samples/Gallery/Catalog.Remote.cs)。
+
+```csharp
+using AxisKit.Avalonia.Data;
+using AxisKit.Core.Data;
+
+var names = Enumerable.Range(1, 47).Select(i => $"资源 {i:00}").ToArray();
+var state = new RemoteTableState<string>([new("名称", name => name)], pageSize: 4);
+var table = new DataTable { Source = state, Height = 306 };
+
+state.QueryRequested += async (_, q) =>
+{
+    await Task.Delay(q.Version % 2 == 0 ? 380 : 100);
+    var matches = names.Where(name => name.Contains(q.Search, StringComparison.OrdinalIgnoreCase)).ToArray();
+    var ordered = q.Direction switch
+    {
+        SortDirection.Ascending => matches.Order(),
+        SortDirection.Descending => matches.OrderDescending(),
+        _ => matches.AsEnumerable()
+    };
+    state.TryApply(q, ordered.Skip(q.Offset).Take(q.PageSize), matches.Length);
+};
+state.Refresh();
+```
+
+快速连续输入两个关键词时，后发的查询可能先完成。保留每个事件传入的 `TableQuery` 对象，在对应异步操作结束时原样传给 `TryApply` 或 `TryFail`。不要用届时的 `PendingQuery` 替换原请求，这会把旧数据关联到新请求。
+
+| 请求字段 | 约定 |
+| --- | --- |
+| `Version` | 在同一状态对象内递增，便于记录请求次序。响应按原请求对象匹配，跨表同版本也会失效 |
+| `Page`、`PageSize`、`Offset` | 页码从 1 开始，偏移从 0 开始。先筛选、排序，再按偏移取一页 |
+| `Search` | 去除两端空白的搜索词。可搜索字段、大小写规则和匹配方式由宿主决定 |
+| `SortColumn`、`Direction` | 列下标从 0 开始。无排序时为 -1 和 `None`。宿主将列下标映射到允许排序的字段，并为同值行提供稳定的次级排序键 |
+
+- 修改页码、页大小、搜索词或排序都会发起查询。搜索和排序回到第 1 页。设置 `Sortable: false` 禁止列头排序。宿主负责实际搜索与排序，组件按收到的顺序展示当前页。
+- 发起请求会清空当前行、选择与旧错误，`IsLoading` 变为 true。分页器保留最近一次成功的总数。`TryApply(q, items, totalCount)` 接收**当前页**和**筛选后的总条数**。总数必须非负，返回行不能为 null，数量不可超过请求页大小或剩余总条数。
+- 当数据删除导致原页越界，返回空页和新总数。组件将页码收回到新的末页并自动请求一次。总数为 0 时直接显示空态。
+- 失败时调用 `TryFail(q, "读取失败，请重试")` 提供可展示的错误，调用 `Refresh()` 重试。过期、重复或来自另一张表的回填返回 false，保留当前页面和加载状态。
+- 所有状态变化均同步通知。接入 Avalonia 后，在 UI 线程回填。宿主可自行防抖或取消耗时请求。即使底层服务无法取消，过期结果仍会被拒绝。离开页面时由宿主管理订阅和未完成的任务。
 
 ## Pagination
 
@@ -67,6 +125,14 @@ pages.Current = 3;
 ```
 
 页码从 1 开始，空集合保留一个空页。修改 `PageSize` 会保留原页面的首条数据在新页中。独立分页器由宿主设置 `TotalCount`。绑定 `table.Source.Pages` 时总数由表格管理。聚焦分页按钮后可用左右键翻页，用 Home 或 End 到达首页或末页。窄容器自动切换到紧凑页码。
+
+## TraceJournal 与 TraceViewer
+
+`TraceJournal` 默认保留最近 500 条，容量可在构造时指定。`Add` 允许并发写入，按写入顺序将新记录放在最前面，超过容量时淘汰最早一条。批量写入后在 UI 线程调用 `TraceViewer.Refresh()`。开启「跟随最新」会选中首条，手动选择较早的行会暂停跟随。选中的记录被筛选排除或淘汰后，视图回到首条匹配记录。
+
+- **读取与写入。** 日志采用不可变列表，新增和淘汰各需 O(log n) 的时间和树节点分配。无筛选的 `Snapshot()` 在短锁内读取当前列表引用，成本为 O(1)。连续读取复用同一快照。旧快照的内容不会因后续写入改变，长期保留它会延长已淘汰记录的生命周期。
+- **搜索。** 级别和关键词筛选在锁外遍历快照，先检查级别，再按忽略大小写的子串匹配摘要、详情、来源、关联标识、级别或 `HH:mm:ss.fff`。时间匹配使用栈上缓冲。筛选会扫描记录及相关文本，并为 k 条结果保留 O(k) 个引用。视图更换快照后恢复旧选择最坏需扫描整份结果。
+- **实测范围。** [日志测试](../tests/AxisKit.Tests/TraceJournalTests.cs) 在 .NET 10 的 960 × 340 Headless 窗口加载 100,000 条记录，首屏和末屏各有 9 个行容器。测试还验证了跨快照选择、淘汰和恢复跟随。另一项测试在预热后测量 3,000 次 `Matches`，当前线程分配为 0 字节。该数值只覆盖单条匹配，不包含构建筛选结果、写入或界面渲染。
 
 ## Statistic
 
@@ -80,8 +146,8 @@ pages.Current = 3;
 
 ## 边界与验证
 
-内置表格针对本地集合，支持单列排序、关键词搜索和单选。搜索遍历内存中的数据，排序针对完整匹配集。远程大数据建议单独使用 `PageState`，由宿主实现请求、取消和过期响应处理。当前实现没有可编辑单元格、冻结列、树状展开或多选功能。
+两种模式均支持单列排序和单选。当前实现未提供可编辑单元格、冻结列、树状展开或多选。可运行[查询契约及交互测试](../tests/AxisKit.Tests/Data/RemoteTableTests.cs)和虚拟化测试。详细输出会列出各视口的实际计数。
 
 ```sh
-dotnet test tests/AxisKit.Tests --filter FullyQualifiedName~Tests.Data
+dotnet test tests/AxisKit.Tests --filter "FullyQualifiedName~Tests.Data|FullyQualifiedName~TraceJournalTests" --logger "console;verbosity=detailed"
 ```

@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <PropertyGroup>
+    <TargetFramework>net10.0-browser</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/AxisKit.Avalonia/AxisKit.Avalonia.csproj"/>
+    <PackageReference Include="Avalonia.Browser" Version="$(AvaloniaVersion)"/>
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="$(AvaloniaVersion)"/>
+    <Compile Include="../Gallery/Catalog*.cs;../Gallery/Workspace.axaml.cs" Link="%(Filename)%(Extension)"/>
+    <AvaloniaXaml Include="../Gallery/Catalog*.axaml;../Gallery/Workspace.axaml" Link="%(Filename)%(Extension)"/>
+    <AvaloniaResource Include="Fonts/*.ttf"/>
+  </ItemGroup>
+</Project>

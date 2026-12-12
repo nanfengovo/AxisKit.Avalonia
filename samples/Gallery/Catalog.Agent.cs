@@ -1,4 +1,4 @@
-using System.Text.Json;
+using System.Text.Json.Nodes;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
@@ -9,7 +9,7 @@ using AxisKit.Core.Agents;
 
 namespace Gallery;
 
-public partial class CatalogWindow
+public partial class CatalogView
 {
     private Control AgentDemo()
     {
@@ -43,10 +43,13 @@ public partial class CatalogWindow
             controls.Children.Add(button);
         }
 
-        void Describe(string value) => surface.Apply(JsonSerializer.Serialize(new
+        void Describe(string value) => surface.Apply(new JsonObject
         {
-            version = "1.0", updateDataModel = new { surfaceId = "preview", path = "/summary", value }
-        }));
+            ["version"] = "1.0", ["updateDataModel"] = new JsonObject
+            {
+                ["surfaceId"] = "preview", ["path"] = "/summary", ["value"] = value
+            }
+        }.ToJsonString());
 
         void Start()
         {
@@ -92,10 +95,10 @@ public partial class CatalogWindow
                 AgentChoice.Deny => "服务已确认拒绝，未读取记录。",
                 _ => "服务已确认取消，未生成预览。"
             };
-            session.Apply(JsonSerializer.Serialize(new
+            session.Apply(new JsonObject
             {
-                type = "TOOL_CALL_RESULT", messageId = "response_01", toolCallId = "call_01", content
-            }));
+                ["type"] = "TOOL_CALL_RESULT", ["messageId"] = "response_01", ["toolCallId"] = "call_01", ["content"] = content
+            }.ToJsonString());
             session.Apply("""{"type":"RUN_FINISHED","threadId":"preview","runId":"response"}""");
             Describe("已收到模拟服务返回，可在工具详情中查看内容。");
         }

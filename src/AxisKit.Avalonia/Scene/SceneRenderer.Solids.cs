@@ -8,11 +8,23 @@ internal sealed partial class SceneRenderer
 {
     private SceneTarget? _solid;
     private bool _pickingSolids;
+    private readonly List<(SceneVehicle Model, Rect Bounds)> _vehicles = [];
+    private readonly List<Rect> _boxes = [];
+    private Rect? _solidBounds;
 
     private void Polygon(IBrush fill, ReadOnlySpan<Point> points)
     {
         if (_pickingSolids)
+        {
             Hits.Face(_solid, points);
+            // Derive label clearance from the rendered geometry, including cargo and orientation.
+            var bounds = _solidBounds ?? new Rect(points[0], points[0]);
+            foreach (var point in points)
+                bounds = new Rect(new Point(Math.Min(bounds.Left, point.X), Math.Min(bounds.Top, point.Y)),
+                    new Point(Math.Max(bounds.Right, point.X), Math.Max(bounds.Bottom, point.Y)));
+            _solidBounds = bounds;
+        }
+
         var geometry = new StreamGeometry();
         using (var path = geometry.Open())
         {
@@ -73,10 +85,19 @@ internal sealed partial class SceneRenderer
         foreach (var item in objects.OrderBy(x => x.Depth))
         {
             _solid = item.Box?.Target ?? item.Vehicle?.Target;
+            _solidBounds = null;
             if (item.Box is { } box)
+            {
                 DrawBox(box);
+                if (_solidBounds is { } bounds)
+                    _boxes.Add(bounds);
+            }
             else if (item.Vehicle is { } vehicle)
+            {
                 DrawVehicle(vehicle);
+                if (_solidBounds is { } bounds)
+                    _vehicles.Add((vehicle, bounds));
+            }
         }
         _pickingSolids = false;
     }

@@ -1,6 +1,6 @@
-<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:c="using:AxisKit.Avalonia.Controls" xmlns:f="using:AxisKit.Avalonia.Forms" xmlns:o="using:AxisKit.Avalonia.Feedback"
-        x:Class="Gallery.CatalogWindow" Classes="axis" Title="AxisKit · Avalonia 组件库" Width="1260" Height="884" MinWidth="950" MinHeight="640">
+        x:Class="Gallery.CatalogView">
   <o:FeedbackHost x:Name="Feedback">
     <Grid RowDefinitions="58,*">
       <Border BorderBrush="{DynamicResource AxisStroke}" BorderThickness="0,0,0,1" Padding="20,0">
@@ -28,6 +28,12 @@
           <Grid RowDefinitions="Auto,*" RowSpacing="12">
             <f:Input x:Name="Filter" Placeholder="搜索组件" AutomationProperties.Name="搜索组件" ToolTip.Tip="⌘ K / Ctrl K">
               <f:Input.Prefix><c:LineIcon NameKey="Search" Foreground="{DynamicResource AxisMuted}" Width="15" Height="15"/></f:Input.Prefix>
+              <f:Input.Suffix>
+                <Border x:Name="KeyCap" CornerRadius="4" BorderThickness="1" Padding="4,1" VerticalAlignment="Center"
+                        Background="{DynamicResource AxisSubtle}" BorderBrush="{DynamicResource AxisFieldStroke}" IsHitTestVisible="False">
+                  <TextBlock x:Name="SearchKey" Classes="axis-muted" FontSize="11"/>
+                </Border>
+              </f:Input.Suffix>
             </f:Input>
             <c:NavMenu x:Name="Navigation" Grid.Row="1" AutomationProperties.Name="组件目录"/>
             <TextBlock Grid.Row="1" x:Name="NoMatch" Text="没有匹配项" Classes="axis-muted" Margin="12,10" IsVisible="False"/>
@@ -51,4 +57,4 @@
       </Grid>
     </Grid>
   </o:FeedbackHost>
-</Window>
+</UserControl>

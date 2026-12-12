@@ -20,6 +20,8 @@ internal sealed class SceneHitMap
 
     public SceneTarget? Find(Point position)
     {
+        SceneTarget? nearest = null;
+        var distance = double.PositiveInfinity;
         for (var i = _regions.Count - 1; i >= 0; i--)
         {
             var region = _regions[i];
@@ -29,8 +31,16 @@ internal sealed class SceneHitMap
                 Vector offset = position - region.A;
                 var squared = Vector.Dot(delta, delta);
                 var t = squared == 0 ? 0 : Math.Clamp(Vector.Dot(offset, delta) / squared, 0, 1);
-                if ((offset - delta * t).Length <= region.Radius)
-                    return region.Target;
+                // Labels and visible faces are exact. Among overlapping touch radii, prefer the
+                // nearest marker, then the nearest path. Equal distances retain paint order.
+                if (nearest?.Kind == SceneObjectKind.Marker && region.Target?.Kind == SceneObjectKind.Path)
+                    continue;
+                var d = (offset - delta * t).Length;
+                if (d <= region.Radius && d < distance)
+                {
+                    distance = d;
+                    nearest = region.Target;
+                }
             }
             else
             {
@@ -42,7 +52,7 @@ internal sealed class SceneHitMap
                     return region.Target;
             }
         }
-        return null;
+        return nearest;
 
         double Cross(Point a, Point b) => (b.X - a.X) * (position.Y - a.Y) - (b.Y - a.Y) * (position.X - a.X);
     }

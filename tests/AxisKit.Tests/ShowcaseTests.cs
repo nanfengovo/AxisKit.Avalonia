@@ -31,7 +31,10 @@ public class ShowcaseTests
             var cancel = panel.FindControl<ActionButton>("Cancel")!;
             var view = panel.FindControl<A2UiView>("AgentView")!;
             var journal = panel.FindControl<TraceViewer>("Viewer")!.Journal!;
-            void Respond()
+            var confirm = panel.FindControl<ActionButton>("Confirm")!;
+            var restart = panel.FindControl<ActionButton>("Restart")!;
+            static void Click(Button button) => button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            void Shortcut()
             {
                 window.UpdateLayout();
                 view.GetVisualDescendants().OfType<Button>().Single().RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
@@ -43,21 +46,41 @@ public class ShowcaseTests
                 window.KeyReleaseQwerty(key, RawInputModifiers.None);
             }
             Assert.Null(scene.SelectedTarget);
+            Assert.False(confirm.IsEnabled);
+            Assert.Equal("确认核对", confirm.Content);
+            Click(confirm);
+            Assert.Null(scene.SelectedTarget);
             Assert.Equal("V-01", scene.SuggestedTarget?.Id);
             Press(PhysicalKey.PageDown);
             Assert.Equal("待确认", state.Content);
             Press(PhysicalKey.PageDown);
             Assert.Equal(SceneObjectKind.Marker, scene.SelectedTarget?.Kind);
             Assert.Equal("待核对", state.Content);
+            Assert.False(confirm.IsEnabled);
+            Click(confirm);
+            Assert.Empty(journal.Snapshot("RUN_FINISHED"));
             Press(PhysicalKey.Escape);
             Assert.Null(scene.SelectedTarget);
-            Respond();
+            Assert.False(confirm.IsEnabled);
+            Shortcut();
+            Shortcut();
             Assert.Equal("待确认", state.Content);
+            Assert.True(confirm.IsEnabled);
             Assert.Empty(journal.Snapshot("RUN_FINISHED"));
-            Respond();
+            var frame = scene.Scene!;
+            scene.Scene = frame with { Vehicles = [] };
+            Assert.False(confirm.IsEnabled);
+            Click(confirm);
+            Assert.Empty(journal.Snapshot("RUN_FINISHED"));
+            scene.Scene = frame;
+            Assert.False(confirm.IsEnabled);
+            Shortcut();
+            Click(confirm);
+            Click(confirm);
             Assert.Equal("已核对", state.Content);
             Assert.Single(journal.Snapshot("RUN_FINISHED"));
-            Respond();
+            Assert.False(confirm.IsEnabled);
+            Click(restart);
             Assert.Null(scene.SelectedTarget);
             cancel.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Assert.Equal("已取消", state.Content);
@@ -78,9 +101,9 @@ public class ShowcaseTests
             {
                 window.Navigate(route);
                 window.UpdateLayout();
-                Assert.True(window.FindControl<StackPanel>("Examples")!.Children.Count > 0);
+                Assert.True(window.Catalog.FindControl<StackPanel>("Examples")!.Children.Count > 0);
             }
-            var table = window.GetVisualDescendants().OfType<DataTable>().Single();
+            var table = window.GetVisualDescendants().OfType<DataTable>().First();
             var filter = Assert.IsType<Segmented>(table.Toolbar);
             filter.SelectedIndex = 1;
             Dispatcher.UIThread.RunJobs();

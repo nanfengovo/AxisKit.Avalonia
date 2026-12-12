@@ -1,3 +1,5 @@
+using System.Buffers;
+using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Unicode;
@@ -11,9 +13,9 @@ namespace AxisKit.Avalonia.Agents;
 /// <summary>Tool inspector owned by AgentActivityView. Changing the session creates fresh cards.</summary>
 public sealed partial class AgentToolCard : UserControl
 {
-    private static readonly JsonSerializerOptions Indented = new()
+    private static readonly JsonWriterOptions WriterOptions = new()
     {
-        WriteIndented = true,
+        Indented = true,
         Encoder = JavaScriptEncoder.Create(UnicodeRanges.All)
     };
     private AgentSession? _owner;
@@ -84,6 +86,9 @@ public sealed partial class AgentToolCard : UserControl
     {
         // The headless reducer validates the complete object before it reaches this path.
         using var document = JsonDocument.Parse(text);
-        return JsonSerializer.Serialize(document.RootElement, Indented);
+        var buffer = new ArrayBufferWriter<byte>();
+        using (var writer = new Utf8JsonWriter(buffer, WriterOptions))
+            document.RootElement.WriteTo(writer);
+        return Encoding.UTF8.GetString(buffer.WrittenSpan);
     }
 }

@@ -35,7 +35,12 @@ internal sealed class ScenePalette(bool dark)
     public IBrush Shadow { get; } = Material.Brush(dark ? "#60000000" : "#22000000");
     public IBrush Grid { get; } = Material.Brush(dark ? "#333332" : "#EFEFED");
     public IBrush Text { get; } = Material.Brush(dark ? "#F5F5F4" : "#313130");
-    public IBrush Badge { get; } = Material.Brush(dark ? "#494947" : "#292928");
+    public IBrush Badge { get; } = Material.Brush(dark ? "#30302F" : "#282827");
+    public IBrush BadgeEdge { get; } = Material.Brush(dark ? "#8A8A87" : "#282827");
+    public IBrush Lead { get; } = Material.Brush(dark ? "#D5D5D3" : "#4A4A48");
+    public IBrush Loaded { get; } = Material.Brush("#FFBD54");
+    public IBrush MarkerText { get; } = Material.Brush(dark ? "#CDCDCA" : "#51514F");
+    public IBrush TextOutline { get; } = Material.Brush(dark ? "#20201F" : "#FEFEFD");
     public IBrush Suggested { get; } = Material.Brush(dark ? "#F6B967" : "#A44F0B");
     public IBrush Selection { get; } = Material.Brush(dark ? "#FAFAF9" : "#111110");
 }

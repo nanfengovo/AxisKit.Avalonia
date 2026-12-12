@@ -1,12 +1,15 @@
 using System.Collections.ObjectModel;
 using Avalonia;
 using Avalonia.Automation;
+using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Media;
+using Avalonia.Styling;
 using Avalonia.VisualTree;
 using AxisKit.Avalonia.Forms;
 using Input = AxisKit.Avalonia.Forms.Input;
@@ -27,6 +30,15 @@ public sealed class FormControlTests
     {
         window.KeyPressQwerty(key, RawInputModifiers.None);
         window.KeyReleaseQwerty(key, RawInputModifiers.None);
+    }
+
+    private static void Click(Control target)
+    {
+        var host = TopLevel.GetTopLevel(target)!;
+        var point = target.TranslatePoint(new Point(target.Bounds.Width / 2, target.Bounds.Height / 2), host)!.Value;
+        host.MouseMove(point);
+        host.MouseDown(point, MouseButton.Left);
+        host.MouseUp(point, MouseButton.Left);
     }
 
     [AvaloniaFact]
@@ -124,15 +136,6 @@ public sealed class FormControlTests
         var select = new SearchSelect { ItemsSource = ["Red", "Blue"] };
         Show(new StackPanel { Children = { select } }, _ =>
         {
-            static void Click(Control target)
-            {
-                var host = TopLevel.GetTopLevel(target)!;
-                var point = target.TranslatePoint(new Point(target.Bounds.Width / 2, target.Bounds.Height / 2), host)!.Value;
-                host.MouseMove(point);
-                host.MouseDown(point, MouseButton.Left);
-                host.MouseUp(point, MouseButton.Left);
-            }
-
             var editor = select.GetVisualDescendants().OfType<Input>().Single();
             Click(editor);
             Assert.True(select.IsDropDownOpen);
@@ -145,6 +148,67 @@ public sealed class FormControlTests
                 .Single(button => AutomationProperties.GetName(button) == "清空");
             Click(clear);
             Assert.Null(select.SelectedItem);
+        });
+    }
+
+    [AvaloniaFact]
+    public void NonClearableSelectHidesClearAndStillAllowsChangingTheChoice()
+    {
+        var select = new SearchSelect { ItemsSource = ["Red", "Blue"], SelectedItem = "Red", AllowClear = false };
+        Show(new StackPanel { Children = { select } }, window =>
+        {
+            var editor = select.GetVisualDescendants().OfType<Input>().Single();
+            var clear = editor.GetVisualDescendants().OfType<Button>()
+                .Single(button => AutomationProperties.GetName(button) == "清空");
+            Assert.False(clear.IsVisible);
+            Click(editor);
+            Press(window, PhysicalKey.ArrowDown);
+            Press(window, PhysicalKey.Enter);
+            Assert.Equal("Blue", select.SelectedItem);
+            Assert.False(clear.IsVisible);
+            select.AllowClear = true;
+            Assert.True(clear.IsVisible);
+        });
+    }
+
+    [AvaloniaFact]
+    public void NumberStepperIsCompactAndKeepsNativeSpinAndLimitBehavior()
+    {
+        var number = new NumberInput { Minimum = 1, Maximum = 5, Increment = 2, Value = 3, Unit = "m" };
+        var native = new NumericUpDown();
+        Show(new StackPanel { Children = { number, native } }, window =>
+        {
+            var buttons = number.GetVisualDescendants().OfType<RepeatButton>().ToArray();
+            var increase = buttons.Single(b => b.Name == "PART_IncreaseButton");
+            var decrease = buttons.Single(b => b.Name == "PART_DecreaseButton");
+            Assert.Equal(increase.Bounds.Right, decrease.Bounds.Left);
+            Assert.All(buttons, button =>
+            {
+                Assert.Equal(26, button.Bounds.Width);
+                Assert.Equal(number.Bounds.Height - 2, button.Bounds.Height);
+                var icon = Assert.IsType<PathIcon>(button.Content);
+                Assert.Equal(new Size(12, 6), icon.Bounds.Size);
+            });
+            Assert.All(native.GetVisualDescendants().OfType<RepeatButton>(), b => Assert.True(b.Bounds.Width > 26));
+
+            Click(increase);
+            Assert.Equal(5m, number.Value);
+            Assert.False(increase.IsEffectivelyEnabled);
+            Click(increase);
+            Assert.Equal(5m, number.Value);
+            Click(decrease);
+            Click(decrease);
+            Assert.Equal(1m, number.Value);
+            Assert.False(decrease.IsEffectivelyEnabled);
+
+            window.RequestedThemeVariant = ThemeVariant.Dark;
+            var presenter = decrease.GetVisualDescendants().OfType<ContentPresenter>()
+                .Single(p => p.Name == "PART_ContentPresenter");
+            Assert.Equal(0, Assert.IsAssignableFrom<ISolidColorBrush>(presenter.Background).Color.A);
+            Assert.True(Assert.IsType<PathIcon>(decrease.Content).Opacity < 1);
+            number.IsEnabled = false;
+            Click(increase);
+            Assert.Equal(1m, number.Value);
         });
     }
 

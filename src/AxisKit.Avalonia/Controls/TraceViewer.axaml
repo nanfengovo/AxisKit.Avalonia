@@ -43,12 +43,21 @@
         <TextBlock x:Name="Empty" Classes="axis-muted" HorizontalAlignment="Center" VerticalAlignment="Center" Text="暂无记录"/>
       </Grid>
       <GridSplitter Grid.Column="1" Background="Transparent" ResizeDirection="Columns" MinWidth="8"/>
-      <Border Background="{DynamicResource AxisSubtle}" Grid.Column="2" CornerRadius="6" Padding="12,10">
-        <Grid RowDefinitions="Auto,*">
-          <TextBlock x:Name="RecordTitle" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,0,0,6"/>
-          <ScrollViewer x:Name="BodyScroll" Grid.Row="1">
-            <SelectableTextBlock x:Name="Body" FontFamily="Menlo, Consolas, monospace" FontSize="12" TextWrapping="Wrap" LineHeight="19"/>
-          </ScrollViewer>
+      <Border Background="{DynamicResource AxisSubtle}" Grid.Column="2" CornerRadius="6" Padding="12,6,8,8">
+        <Grid RowDefinitions="Auto,*" RowSpacing="3">
+          <Grid ColumnDefinitions="*,Auto,Auto">
+            <TextBlock x:Name="RecordTitle" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+            <c:ActionButton x:Name="FormatDetail" Grid.Column="1" Kind="Text" Classes="icon-only" Icon="Code"
+                            Padding="4" MinHeight="26" ToolTip.Tip="格式化 JSON" AutomationProperties.Name="切换 JSON 格式"/>
+            <c:ActionButton x:Name="CopyDetail" Grid.Column="2" Kind="Text" Classes="icon-only" Icon="Copy"
+                            Padding="4" MinHeight="26" ToolTip.Tip="复制原文" AutomationProperties.Name="复制日志原文"/>
+          </Grid>
+          <Grid x:Name="BodyArea" Grid.Row="1" ClipToBounds="True">
+            <ScrollViewer x:Name="BodyScroll" VerticalAlignment="Top" HorizontalScrollBarVisibility="Disabled">
+              <SelectableTextBlock x:Name="Body" FontFamily="Menlo, Consolas, monospace" FontSize="12"
+                                   Margin="0,0,16,0" TextWrapping="Wrap" LineHeight="18"/>
+            </ScrollViewer>
+          </Grid>
         </Grid>
       </Border>
     </Grid>

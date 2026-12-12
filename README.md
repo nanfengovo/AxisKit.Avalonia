@@ -32,8 +32,10 @@ dotnet run --project samples/Gallery
 展厅默认打开深色工作台。右上角可切换明暗。所有示例在本机使用合成数据，无需模型密钥或外部服务。
 
 1. **浏览组件**。点击「浏览组件」或按 ⌘ K / Ctrl K 搜索中英文名称，进入示例查看和复制用法。表格页可同时使用关键词、状态筛选和排序。
-2. **核对场景**。拖动旋转，滚轮缩放，滑块改变路径进度。点击车辆或按 PageDown 切换对象，Esc 清空。虚线表示建议，实线表示人工选择。先选择 V-01，再点击「确认核对」。选中日志行可查看事件原文。右上角「独立预览」打开另一个本地实例。
+2. **核对场景**。拖动旋转，滚轮缩放，滑块改变路径进度。点击车辆或按 PageDown 切换对象，Esc 清空。虚线表示建议，实线表示人工选择。先选择 V-01，再点击「确认核对」。日志详情可格式化 JSON 或复制原文。右上角「独立预览」打开另一个本地实例。
 3. **审核工具**。左栏打开「Agent 工具」。查看调用参数，允许一次、拒绝或取消。随后任选「接收模拟结果」或「模拟服务失败」，对照决定、返回与运行终态。
+
+[WebAssembly 版](samples/Gallery.Browser)与桌面展厅共用视图。浏览器内按 `/` 搜索，单页显示，不打开桌面窗口。
 
 在 macOS 图形会话中可执行 `./scripts/package-macos.sh --verify`，需要 Xcode 命令行工具与 .NET 10。脚本生成 `artifacts/AxisKit Gallery.app`，进行本机临时签名和启动验证。应用依赖本机运行时，未做公证。
 
@@ -44,7 +46,7 @@ dotnet run --project samples/Gallery
 | NavigationState | NavMenu、Breadcrumb | 导航、分组与中英文搜索 |
 | 原生操作与布局 | ActionButton、LineIcon、SurfaceCard、Avatar | 按钮尺寸、语义、忙碌状态，图标与内容容器 |
 | FieldRules、OptionSearch | FormField、Input、NumberInput、SearchSelect、Segmented | 校验、过滤和键盘交互 |
-| TableState、PageState | DataTable、Pagination、Statistic | 本地排序、搜索、分页、选择与统计 |
+| TableState、RemoteTableState、PageState | DataTable、Pagination、Statistic | 本地排序、搜索、按需显示行、宿主查询与分页 |
 | Prompt、MessageQueue | FeedbackHost、Alert、Empty、Loading | 对话框、抽屉、短提示和页面反馈 |
 | `Tone`、`FlowStep` | `StatusBadge`、`FlowTimeline` | 用文字和颜色标记状态，按宿主给定的顺序展示步骤 |
 | `TraceJournal`、`TraceEntry` | `TraceViewer` | 限量存储，按关键字和级别过滤，查看可复制的详情 |
@@ -58,7 +60,7 @@ Core 不依赖 Avalonia。宿主负责传输、持久化、状态来源和操作
 
 ## 引入项目
 
-以下示例假设应用项目目录与 `AxisKit.Avalonia` 仓库目录同级，应用目标框架为 `net10.0`。选择一种方式引入即可。
+以下示例假设应用项目目录与 `AxisKit.Avalonia` 仓库目录同级，应用目标框架为 `net8.0` 或 `net10.0`。选择一种方式引入即可。
 
 **直接引用源码**　将以下内容加入应用的 `.csproj`。只用无头模型时，将引用改为 `../AxisKit.Avalonia/src/AxisKit.Core/AxisKit.Core.csproj`。
 
@@ -81,7 +83,7 @@ dotnet pack AxisKit.sln -c Release -o artifacts
   <RestoreAdditionalProjectSources>$(RestoreAdditionalProjectSources);$(MSBuildProjectDirectory)/../AxisKit.Avalonia/artifacts</RestoreAdditionalProjectSources>
 </PropertyGroup>
 <ItemGroup>
-  <PackageReference Include="AxisKit.Avalonia" Version="0.2.0" />
+  <PackageReference Include="AxisKit.Avalonia" Version="0.3.0" />
 </ItemGroup>
 ```
 
@@ -157,4 +159,4 @@ dotnet test AxisKit.sln -c Release --no-build
 
 深色灰阶与反色主操作参考 [ShadUI](https://github.com/accntech/shad-ui)，主题与工作台信息层级参考 [SoybeanAdmin](https://github.com/soybeanjs/soybean-admin) 和 [Naive UI](https://www.naiveui.com/)。控件使用 [Avalonia](https://github.com/AvaloniaUI/Avalonia)，相机交互参考 [Three.js OrbitControls](https://threejs.org/docs/#examples/en/controls/OrbitControls)。消息模型参考 [AG-UI 事件](https://docs.ag-ui.com/concepts/events) 与 [A2UI 1.0 规范](https://a2ui.org/specification/v1.0-a2ui/)。
 
-本项目采用 [MIT 许可证](LICENSE)。
+代码采用 [MIT 许可证](LICENSE)。网页展厅内嵌的 Axis Gallery Sans 是 [Noto Sans SC](https://github.com/google/fonts/tree/main/ofl/notosanssc) 的重命名字形子集，遵循 [SIL OFL 1.1](samples/Gallery.Browser/wwwroot/OFL.txt)。

@@ -15,13 +15,7 @@ public sealed class TableState<T> : ITableState where T : notnull
     public TableState(IEnumerable<T> items, IEnumerable<TableColumn<T>> columns, int pageSize = 10,
         Func<T, object>? rowKey = null)
     {
-        ArgumentNullException.ThrowIfNull(columns);
-        var definitions = columns.ToArray();
-        if (definitions.Length == 0 || definitions.Any(column => column is null || column.Value is null ||
-            string.IsNullOrWhiteSpace(column.Title) || !double.IsFinite(column.Width) || column.Width < 0))
-            throw new ArgumentException("Provide columns with titles, accessors and nonnegative widths.", nameof(columns));
-
-        Columns = Array.AsReadOnly(definitions);
+        Columns = TableColumns.Validate(columns);
         _rowKey = rowKey;
         Pages = new PageState(0, pageSize, managed: true);
         Pages.Changed += (_, _) => RefreshPage();
@@ -76,17 +70,9 @@ public sealed class TableState<T> : ITableState where T : notnull
 
     public void ToggleSort(int column)
     {
-        if ((uint)column >= (uint)Columns.Count)
-            throw new ArgumentOutOfRangeException(nameof(column));
-        if (!Columns[column].Sortable)
+        if (!TableColumns.CanSort(Columns, column))
             return;
-        Direction = column != SortColumn ? SortDirection.Ascending : Direction switch
-        {
-            SortDirection.Ascending => SortDirection.Descending,
-            SortDirection.Descending => SortDirection.None,
-            _ => SortDirection.Ascending
-        };
-        SortColumn = Direction == SortDirection.None ? -1 : column;
+        (SortColumn, Direction) = TableColumns.NextSort(SortColumn, Direction, column);
         Rebuild(resetPage: true);
     }
 
@@ -143,12 +129,12 @@ public sealed class TableState<T> : ITableState where T : notnull
 
     private void RefreshPage()
     {
-        var page = _filtered.Skip(Pages.Offset).Take(Pages.PageSize).Select(i =>
-        {
-            var item = _items[i];
-            return new TableRow(item, Array.AsReadOnly(Columns.Select(c => c.Text(item)).ToArray()));
-        });
-        Rows = Array.AsReadOnly(page.ToArray());
+        // Keep old page snapshots valid after Replace, sorting or navigating away.
+        var items = _items;
+        var indices = _filtered;
+        var offset = Pages.Offset;
+        Rows = TablePage<T>.Create(Columns, Math.Min(indices.Length - offset, Pages.PageSize),
+            i => items[indices[offset + i]]);
         Changed?.Invoke(this, EventArgs.Empty);
     }
 }

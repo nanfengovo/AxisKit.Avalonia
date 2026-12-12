@@ -45,9 +45,14 @@ public sealed partial class AgentChatView : UserControl
         Latest.Click += (_, _) => { _follow = true; History.ScrollToEnd(); Latest.IsVisible = false; };
         History.ScrollChanged += (_, args) =>
         {
-            if (args.OffsetDelta.Y == 0) return;
-            _follow = History.Extent.Height - History.Viewport.Height - History.Offset.Y < 24;
+            // Reflow can clamp the offset while a new response grows. Only a user's
+            // upward scroll at a stable layout should suspend automatic following.
+            var nearEnd = History.Extent.Height - History.Viewport.Height - History.Offset.Y < 24;
+            var resized = args.ExtentDelta.Y != 0 || args.ViewportDelta.Y != 0;
+            if (nearEnd) _follow = true;
+            else if (!resized && args.OffsetDelta.Y < 0) _follow = false;
             Latest.IsVisible = !_follow;
+            if (resized && _follow && !nearEnd) ScheduleFollow();
         };
         AttachedToVisualTree += (_, _) => Observe(Conversation);
         DetachedFromVisualTree += (_, _) => Observe(null);
@@ -129,6 +134,11 @@ public sealed partial class AgentChatView : UserControl
             }
         }
         _row?.Update(turns[^1]);
+        ScheduleFollow();
+    }
+
+    private void ScheduleFollow()
+    {
         if (!_follow || _pending) return;
         _pending = true;
         Dispatcher.UIThread.Post(() =>

@@ -1,5 +1,8 @@
 using System.Text.Json;
+using System.Runtime.CompilerServices;
 using Avalonia.Controls;
+using Avalonia.Threading;
+using AxisKit.Core.Agents;
 using Avalonia.Headless.XUnit;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
@@ -27,6 +30,60 @@ public sealed class ChatViewTests
         Assert.Throws<JsonException>(() => AgentDiscovery.FromMcpResult("desk", AgentCapabilityKind.McpTool, """{"resources":[]}"""));
         Assert.Throws<ArgumentException>(() => AgentDiscovery.FromAgentCard("review",
             """{"skills":[{"id":"one","name":"A"},{"id":"one","name":"B"}]}"""));
+    }
+
+    private sealed class AnswerHost : IAgentHost
+    {
+        public async IAsyncEnumerable<string> StreamAsync(AgentRequest request,
+            [EnumeratorCancellation] CancellationToken cancellationToken)
+        {
+            yield return $$"""{"type":"RUN_STARTED","threadId":"{{request.ThreadId}}","runId":"{{request.RunId}}"}""";
+            yield return """{"type":"TEXT_MESSAGE_START","role":"assistant","messageId":"m"}""";
+            await Task.Yield();
+            yield return """{"type":"TEXT_MESSAGE_CONTENT","messageId":"m","delta":"Example response."}""";
+            yield return """{"type":"TEXT_MESSAGE_END","messageId":"m"}""";
+            yield return $$"""{"type":"RUN_FINISHED","threadId":"{{request.ThreadId}}","runId":"{{request.RunId}}"}""";
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task NewRepliesFollowTheBottomUntilTheReaderScrollsUp()
+    {
+        var session = new AgentConversation("thread", new([]), new AnswerHost());
+        var chat = new AgentChatView { Conversation = session };
+        var window = new Window { Width = 500, Height = 380, Content = chat };
+        window.Show();
+        try
+        {
+            var scroll = chat.FindControl<ScrollViewer>("History")!;
+            var latest = chat.FindControl<ActionButton>("Latest")!;
+            void Layout()
+            {
+                window.UpdateLayout();
+                Dispatcher.UIThread.RunJobs();
+                window.UpdateLayout();
+            }
+            var prompt = new AgentPrompt("Next", []);
+            for (var i = 0; i < 3; i++)
+            {
+                await session.SendAsync(prompt);
+                Layout();
+                Assert.False(latest.IsVisible);
+                Assert.InRange(scroll.Extent.Height - scroll.Viewport.Height - scroll.Offset.Y, -1, 1);
+            }
+            Assert.True(scroll.Offset.Y > 0);
+            scroll.ScrollToHome();
+            Layout();
+            Assert.True(latest.IsVisible);
+            await session.SendAsync(prompt);
+            Layout();
+            Assert.Equal(0, scroll.Offset.Y);
+            Click(latest);
+            Layout();
+            Assert.False(latest.IsVisible);
+            Assert.InRange(scroll.Extent.Height - scroll.Viewport.Height - scroll.Offset.Y, -1, 1);
+        }
+        finally { window.Close(); }
     }
 
     [AvaloniaFact]

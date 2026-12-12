@@ -1,0 +1,124 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:f="using:AxisKit.Avalonia.Feedback">
+  <Styles.Resources>
+    <SolidColorBrush x:Key="AxisScrim">#66091323</SolidColorBrush>
+  </Styles.Resources>
+  <Style Selector="f|Alert">
+    <Setter Property="AutomationProperties.LiveSetting" Value="Polite"/>
+    <Setter Property="Foreground" Value="{DynamicResource AxisMuted}"/>
+    <Setter Property="Background" Value="{DynamicResource AxisSubtle}"/>
+    <Setter Property="Padding" Value="12,10"/>
+    <Setter Property="CornerRadius" Value="{DynamicResource AxisRadius}"/>
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}"
+                CornerRadius="{TemplateBinding CornerRadius}">
+          <Grid ColumnDefinitions="20,*,Auto">
+            <Grid Width="18" Height="18" VerticalAlignment="Top" Margin="0,1,0,0">
+              <Ellipse Stroke="{TemplateBinding Foreground}" StrokeThickness="1.5"/>
+              <Path Stroke="{TemplateBinding Foreground}" StrokeThickness="1.8"
+                    StrokeLineCap="Round" StrokeJoin="Round" Name="Mark"/>
+            </Grid>
+            <StackPanel Grid.Column="1" Spacing="4" Margin="8,0" VerticalAlignment="Center">
+              <TextBlock Text="{TemplateBinding Title}" TextWrapping="Wrap" FontWeight="SemiBold"
+                         IsVisible="{TemplateBinding Title, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+              <TextBlock Text="{TemplateBinding Description}" TextWrapping="Wrap"
+                         IsVisible="{TemplateBinding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+            </StackPanel>
+            <Button Name="PART_Close" Grid.Column="2" IsVisible="{TemplateBinding IsClosable}"
+                    Padding="6" MinWidth="32" MinHeight="32" Margin="0,-6,-6,-6" VerticalAlignment="Top"
+                    Background="Transparent" BorderThickness="0" Foreground="{TemplateBinding Foreground}"
+                    AutomationProperties.Name="{TemplateBinding CloseLabel}"
+                    HorizontalContentAlignment="Center" VerticalContentAlignment="Center">
+              <Path Data="M1 1 L11 11 M1 11 L11 1" StrokeThickness="1.6" StrokeLineCap="Round"
+                    Stroke="{TemplateBinding Foreground}" Width="12" Height="12"/>
+            </Button>
+          </Grid>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="f|Alert /template/ Path#Mark">
+    <Setter Property="Data" Value="M9 5 L9 5.3 M9 8 L9 13"/>
+  </Style>
+  <Style Selector="f|Alert[Tone=Info]">
+    <Setter Property="Foreground" Value="{DynamicResource AxisInfo}"/>
+    <Setter Property="Background" Value="{DynamicResource AxisInfoFill}"/>
+  </Style>
+  <Style Selector="f|Alert[Tone=Success]">
+    <Setter Property="Foreground" Value="{DynamicResource AxisSuccess}"/>
+    <Setter Property="Background" Value="{DynamicResource AxisSuccessFill}"/>
+  </Style>
+  <Style Selector="f|Alert[Tone=Success] /template/ Path#Mark">
+    <Setter Property="Data" Value="M5 9 L8 12 L13 6"/>
+  </Style>
+  <Style Selector="f|Alert[Tone=Warning]">
+    <Setter Property="Foreground" Value="{DynamicResource AxisWarning}"/>
+    <Setter Property="Background" Value="{DynamicResource AxisWarningFill}"/>
+  </Style>
+  <Style Selector="f|Alert[Tone=Warning] /template/ Path#Mark">
+    <Setter Property="Data" Value="M9 5 L9 10 M9 12.7 L9 13"/>
+  </Style>
+  <Style Selector="f|Alert[Tone=Error]">
+    <Setter Property="Foreground" Value="{DynamicResource AxisError}"/>
+    <Setter Property="Background" Value="{DynamicResource AxisErrorFill}"/>
+  </Style>
+  <Style Selector="f|Alert[Tone=Error] /template/ Path#Mark">
+    <Setter Property="Data" Value="M6 6 L12 12 M6 12 L12 6"/>
+  </Style>
+  <Style Selector="f|Empty">
+    <Setter Property="Description" Value="暂无内容"/>
+    <Setter Property="Template">
+      <ControlTemplate>
+        <StackPanel Spacing="8" Margin="12" VerticalAlignment="Center">
+          <Grid Width="42" Height="30" HorizontalAlignment="Center">
+            <Path Data="M2 16 L10 3 H32 L40 16 V26 H2 Z"
+                  Stroke="{DynamicResource AxisMuted}" StrokeThickness="1.5" StrokeJoin="Round"
+                  Fill="{DynamicResource AxisSubtle}"/>
+            <Path Data="M2 16 H14 L17 20 H25 L28 16 H40" Stroke="{DynamicResource AxisMuted}" StrokeThickness="1.5"/>
+            <Path Data="M15 10 H27" Stroke="{DynamicResource AxisBrand}" StrokeThickness="2" StrokeLineCap="Round"/>
+          </Grid>
+          <TextBlock Text="{TemplateBinding Description}" TextAlignment="Center" TextWrapping="Wrap"
+                     Foreground="{DynamicResource AxisMuted}"/>
+          <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}" HorizontalAlignment="Center"/>
+        </StackPanel>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="f|Loading">
+    <Setter Property="Description" Value="加载中…"/>
+    <Setter Property="Template">
+      <ControlTemplate>
+        <StackPanel Spacing="8" Margin="12" VerticalAlignment="Center">
+          <ProgressBar IsIndeterminate="{TemplateBinding IsIndeterminate}" Value="{TemplateBinding Value}"
+                       Height="4" MaxWidth="120" CornerRadius="2" Foreground="{DynamicResource AxisBrand}"
+                       Background="{DynamicResource AxisStroke}" AutomationProperties.Name="{TemplateBinding Description}"/>
+          <TextBlock Text="{TemplateBinding Description}" TextAlignment="Center" TextWrapping="Wrap"
+                     Foreground="{DynamicResource AxisMuted}"/>
+          <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}" HorizontalAlignment="Center"/>
+        </StackPanel>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="f|FeedbackHost">
+    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+    <Setter Property="VerticalContentAlignment" Value="Stretch"/>
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Grid ClipToBounds="True">
+          <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"/>
+          <StackPanel Name="PART_Messages" VerticalAlignment="Top" HorizontalAlignment="Center"
+                      Spacing="8" Margin="12" MaxWidth="460"/>
+          <Grid Name="PART_Overlay" KeyboardNavigation.TabNavigation="Cycle"
+                Background="{DynamicResource AxisScrim}" IsVisible="False"/>
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+</Styles>

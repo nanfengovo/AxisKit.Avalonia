@@ -1,0 +1,22 @@
+<Grid xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="AxisKit.Avalonia.Feedback.PromptView">
+  <Border x:Name="Surface" Background="{DynamicResource AxisPanel}" BorderBrush="{DynamicResource AxisStroke}"
+          BorderThickness="1" CornerRadius="{DynamicResource AxisRadius}" VerticalAlignment="Center"
+          HorizontalAlignment="Center" Padding="20">
+    <Grid RowDefinitions="Auto,*,Auto" RowSpacing="16">
+      <TextBlock x:Name="Heading" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap"
+                 MaxLines="2" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource AxisText}"/>
+      <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+        <ContentControl x:Name="Body" HorizontalContentAlignment="Stretch" Foreground="{DynamicResource AxisText}"/>
+      </ScrollViewer>
+      <Grid Grid.Row="2" RowDefinitions="1,Auto" RowSpacing="16">
+        <Border Background="{DynamicResource AxisStroke}"/>
+        <WrapPanel Grid.Row="1" HorizontalAlignment="Right">
+          <Button x:Name="Cancel" HorizontalContentAlignment="Center" MinHeight="38" MinWidth="80" Margin="0,0,8,0"/>
+          <Button x:Name="Confirm" Classes="axis-primary" MinWidth="80"/>
+        </WrapPanel>
+      </Grid>
+    </Grid>
+  </Border>
+</Grid>

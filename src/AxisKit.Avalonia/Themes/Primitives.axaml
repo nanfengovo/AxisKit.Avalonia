@@ -1,0 +1,139 @@
+<Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:AxisKit.Avalonia.Controls" xmlns:m="using:AxisKit.Core">
+  <Style Selector="c|LineIcon">
+    <Setter Property="Foreground" Value="{DynamicResource AxisText}"/>
+  </Style>
+  <Style Selector="c|ActionButton">
+    <Setter Property="HorizontalAlignment" Value="Left"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+    <Setter Property="HorizontalContentAlignment" Value="Center"/>
+    <Setter Property="VerticalContentAlignment" Value="Center"/>
+    <Setter Property="MinHeight" Value="34"/>
+    <Setter Property="CornerRadius" Value="6"/>
+    <Setter Property="Padding" Value="14,5"/>
+    <Setter Property="Background" Value="{DynamicResource AxisPanel}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource AxisStroke}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="Foreground" Value="{DynamicResource AxisText}"/>
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="Frame" BorderBrush="{TemplateBinding BorderBrush}" Background="{TemplateBinding Background}"
+                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}">
+          <Grid>
+            <Border Name="Hover" CornerRadius="{TemplateBinding CornerRadius}" Background="Transparent"/>
+            <StackPanel Orientation="Horizontal" Spacing="7" Margin="{TemplateBinding Padding}"
+                        HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
+              <c:LineIcon Name="Glyph" NameKey="{TemplateBinding Icon}" Foreground="{TemplateBinding Foreground}" Width="16" Height="16"/>
+              <ProgressBar Width="20" Height="4" Foreground="{TemplateBinding Foreground}" IsVisible="{TemplateBinding IsBusy}" IsIndeterminate="{TemplateBinding IsBusy}"/>
+              <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                                VerticalAlignment="Center" RecognizesAccessKey="True"/>
+            </StackPanel>
+          </Grid>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="c|ActionButton:not(:glyph) /template/ c|LineIcon#Glyph"><Setter Property="IsVisible" Value="False"/></Style>
+  <Style Selector="c|ActionButton[Kind=Primary]">
+    <Setter Property="Background" Value="{DynamicResource AxisAction}"/>
+    <Setter Property="BorderBrush" Value="Transparent"/>
+    <Setter Property="Foreground" Value="White"/>
+  </Style>
+  <Style Selector="c|ActionButton[Kind=Danger]">
+    <Setter Property="Background" Value="{DynamicResource AxisErrorFill}"/>
+    <Setter Property="BorderBrush" Value="Transparent"/>
+    <Setter Property="Foreground" Value="{DynamicResource AxisError}"/>
+  </Style>
+  <Style Selector="c|ActionButton[Kind=Subtle]">
+    <Setter Property="Background" Value="{DynamicResource AxisInfoFill}"/>
+    <Setter Property="BorderBrush" Value="Transparent"/>
+    <Setter Property="Foreground" Value="{DynamicResource AxisInfo}"/>
+  </Style>
+  <Style Selector="c|ActionButton[Kind=Text]">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="BorderBrush" Value="Transparent"/>
+    <Setter Property="Foreground" Value="{DynamicResource AxisInfo}"/>
+  </Style>
+  <Style Selector="c|ActionButton[Size=Small]">
+    <Setter Property="Padding" Value="9,3"/><Setter Property="MinHeight" Value="28"/><Setter Property="FontSize" Value="12"/>
+  </Style>
+  <Style Selector="c|ActionButton[Size=Large]">
+    <Setter Property="Padding" Value="18,8"/><Setter Property="MinHeight" Value="42"/><Setter Property="FontSize" Value="15"/>
+  </Style>
+  <Style Selector="c|ActionButton.icon-only"><Setter Property="Padding" Value="8"/></Style>
+  <Style Selector="c|ActionButton.icon-only /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="IsVisible" Value="False"/></Style>
+  <Style Selector="c|ActionButton:pointerover /template/ Border#Hover"><Setter Property="Background" Value="#1A4193DE"/></Style>
+  <Style Selector="c|ActionButton:pressed /template/ Border#Hover"><Setter Property="Background" Value="#324881BE"/></Style>
+  <Style Selector="c|ActionButton:disabled"><Setter Property="Opacity" Value="0.48"/></Style>
+  <Style Selector="c|ActionButton[IsBusy=True]"><Setter Property="Opacity" Value="0.8"/></Style>
+  <Style Selector="c|SurfaceCard">
+    <Setter Property="Padding" Value="{DynamicResource AxisInset}"/>
+    <Setter Property="Background" Value="{DynamicResource AxisPanel}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource AxisStroke}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="{DynamicResource AxisRadius}"/>
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}">
+          <Grid RowDefinitions="Auto,*">
+            <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12" IsVisible="{TemplateBinding Title, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+              <TextBlock Classes="axis-heading" Text="{TemplateBinding Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+              <ContentPresenter Grid.Column="1" Content="{TemplateBinding Extra}"/>
+            </Grid>
+            <ContentPresenter Grid.Row="1" Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"/>
+          </Grid>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="c|Avatar">
+    <Setter Property="Foreground" Value="{DynamicResource AxisInfo}"/>
+    <Setter Property="Background" Value="{DynamicResource AxisInfoFill}"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border CornerRadius="999" ClipToBounds="True" Width="{TemplateBinding Diameter}" Height="{TemplateBinding Diameter}" Background="{TemplateBinding Background}">
+          <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"/>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="c|Breadcrumb">
+    <Setter Property="Template"><ControlTemplate><ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}"/></ControlTemplate></Setter>
+    <Setter Property="ItemsPanel"><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></Setter>
+    <Setter Property="ItemTemplate"><DataTemplate x:DataType="x:String">
+      <StackPanel Orientation="Horizontal">
+        <c:ActionButton Size="Small" Kind="Text" Content="{Binding}"/>
+        <TextBlock VerticalAlignment="Center" Classes="axis-muted" Text="/"/>
+      </StackPanel>
+    </DataTemplate></Setter>
+  </Style>
+  <Style Selector="c|Breadcrumb > ContentPresenter:last-child TextBlock.axis-muted"><Setter Property="IsVisible" Value="False"/></Style>
+  <Style Selector="ListBox.axis-menu">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="Padding" Value="0"/>
+    <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+    <Setter Property="ItemTemplate"><DataTemplate x:DataType="m:NavRow">
+      <StackPanel>
+        <TextBlock Classes="axis-muted" Margin="12,16,0,6" Text="{Binding Group}" IsVisible="{Binding ShowGroup}"/>
+        <Border Classes="item" Padding="12,9" CornerRadius="6" Margin="0,1">
+          <Grid ColumnDefinitions="Auto,*">
+            <TextBlock Text="{Binding Title}" FontWeight="Medium"/>
+            <TextBlock Grid.Column="1" Text="{Binding Alias}" Classes="axis-muted" Margin="10,0,0,0" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+          </Grid>
+        </Border>
+      </StackPanel>
+    </DataTemplate></Setter>
+  </Style>
+  <Style Selector="ListBox.axis-menu ListBoxItem">
+    <Setter Property="Padding" Value="0"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+    <Setter Property="Template">
+      <ControlTemplate><ContentPresenter Name="PART_ContentPresenter" Background="Transparent" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"/></ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="ListBox.axis-menu ListBoxItem:selected /template/ ContentPresenter"><Setter Property="Background" Value="Transparent"/></Style>
+  <Style Selector="ListBox.axis-menu ListBoxItem:pointerover Border.item"><Setter Property="Background" Value="{DynamicResource AxisSubtle}"/></Style>
+  <Style Selector="ListBox.axis-menu ListBoxItem:selected Border.item"><Setter Property="Background" Value="{DynamicResource AxisInfoFill}"/></Style>
+  <Style Selector="ListBox.axis-menu ListBoxItem:selected Border.item TextBlock"><Setter Property="Foreground" Value="{DynamicResource AxisInfo}"/></Style>
+</Styles>

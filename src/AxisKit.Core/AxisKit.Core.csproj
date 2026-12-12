@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Headless workflow, event, agent and scene models for desktop consoles.</Description>
+  </PropertyGroup>
+</Project>

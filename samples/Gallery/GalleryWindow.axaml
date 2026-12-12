@@ -1,0 +1,59 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:AxisKit.Avalonia.Controls" xmlns:s="using:AxisKit.Avalonia.Scene"
+        xmlns:a="using:AxisKit.Avalonia.Agents" x:Class="Gallery.GalleryWindow"
+        Classes="axis" Title="AxisKit · Component Gallery" Width="1180" Height="820" MinWidth="940" MinHeight="680">
+  <Grid RowDefinitions="60,*">
+    <Border Background="{DynamicResource AxisPanel}" BorderBrush="{DynamicResource AxisStroke}" BorderThickness="0,0,0,1" Padding="20,0">
+      <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+        <PathIcon Data="M0,6 L11,0 L22,6 L11,12 Z M0,9 L10,14 L10,25 L0,19 Z M12,14 L22,9 L22,19 L12,25 Z" Width="24" Height="26" Foreground="{DynamicResource AxisInfo}"/>
+        <TextBlock Grid.Column="1" Text="AxisKit" FontSize="21" FontWeight="Bold" VerticalAlignment="Center" Margin="12,0"/>
+        <TextBlock Grid.Column="2" Text="组件展厅   /   交互示例" VerticalAlignment="Center" Foreground="{DynamicResource AxisMuted}" Margin="12,0"/>
+        <Button Grid.Column="3" x:Name="ThemeButton" Content="切换明暗"/>
+      </Grid>
+    </Border>
+    <Grid Grid.Row="1" Margin="20,16" RowDefinitions="*,228" RowSpacing="14">
+      <Grid ColumnDefinitions="*,320" ColumnSpacing="14">
+        <Border Classes="axis-panel">
+          <Grid RowDefinitions="Auto,*,Auto" RowSpacing="10">
+            <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+              <TextBlock Classes="axis-heading" Text="空间视图" VerticalAlignment="Center"/>
+              <TextBlock Classes="axis-muted" Grid.Column="1" Text="SceneViewport" VerticalAlignment="Center" Margin="12,0"/>
+              <Button x:Name="Plan" Grid.Column="2" Content="俯视"/>
+              <Button x:Name="Fit" Grid.Column="3" Content="复位" Margin="8,0,0,0"/>
+            </Grid>
+            <Border Grid.Row="1" CornerRadius="6" ClipToBounds="True">
+              <s:SceneViewport x:Name="Viewport" AutomationProperties.Name="示例车间，方向键旋转，Home 复位"/>
+            </Border>
+            <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto">
+              <TextBlock Classes="axis-muted" VerticalAlignment="Center" Text="路径进度"/>
+              <Slider x:Name="Distance" Grid.Column="1" Minimum="0" Maximum="100" Value="47" Margin="14,0" AutomationProperties.Name="沿路线移动"/>
+              <TextBlock Grid.Column="2" VerticalAlignment="Center" x:Name="Percent"/>
+            </Grid>
+          </Grid>
+        </Border>
+        <Grid Grid.Column="1" RowDefinitions="*,128" RowSpacing="14">
+          <Border Classes="axis-panel">
+            <ScrollViewer>
+              <StackPanel Spacing="10">
+                <TextBlock Classes="axis-heading" Text="运行步骤   ·   AG-UI"/>
+                <c:FlowTimeline x:Name="Timeline"/>
+                <Separator/>
+                <TextBlock Classes="axis-muted" Text="声明式操作   /   A2UI"/>
+                <a:A2UiView x:Name="AgentView"/>
+              </StackPanel>
+            </ScrollViewer>
+          </Border>
+          <Border Grid.Row="1" Classes="axis-panel">
+            <Grid RowDefinitions="Auto,*" RowSpacing="8">
+              <TextBlock Classes="axis-heading" Text="响应耗时   ·   TrendPlot"/>
+              <c:TrendPlot Grid.Row="1" x:Name="Latency" Unit="ms"/>
+            </Grid>
+          </Border>
+        </Grid>
+      </Grid>
+      <Border Grid.Row="1" Classes="axis-panel">
+        <c:TraceViewer x:Name="Viewer"/>
+      </Border>
+    </Grid>
+  </Grid>
+</Window>

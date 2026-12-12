@@ -1,0 +1,10 @@
+**/bin/
+**/obj/
+**/TestResults/
+**/.avalonia-build-tasks/
+.vs/
+.idea/
+.DS_Store
+artifacts/
+*.user
+*.nupkg

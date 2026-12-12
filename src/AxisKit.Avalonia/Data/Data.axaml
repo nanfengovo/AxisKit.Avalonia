@@ -1,0 +1,66 @@
+<Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="using:AxisKit.Avalonia.Data">
+  <Style Selector="d|Statistic">
+    <Setter Property="Foreground" Value="{DynamicResource AxisText}"/>
+    <Setter Property="Template">
+      <ControlTemplate>
+        <StackPanel Spacing="4">
+          <TextBlock Classes="axis-muted" Text="{TemplateBinding Title}" TextTrimming="CharacterEllipsis"/>
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+            <TextBlock Foreground="{TemplateBinding Foreground}" Text="{TemplateBinding Value}" FontSize="26" FontWeight="SemiBold"/>
+            <TextBlock Grid.Column="1" VerticalAlignment="Bottom" Foreground="{DynamicResource AxisMuted}" Margin="0,0,0,3"
+                       Text="{TemplateBinding Suffix}" TextTrimming="CharacterEllipsis"/>
+          </Grid>
+          <TextBlock Classes="axis-muted" Text="{TemplateBinding Description}" TextWrapping="Wrap"
+                     IsVisible="{TemplateBinding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+        </StackPanel>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="d|Statistic[Tone=Success]">
+    <Setter Property="Foreground" Value="{DynamicResource AxisSuccess}"/>
+  </Style>
+  <Style Selector="d|Statistic[Tone=Info]">
+    <Setter Property="Foreground" Value="{DynamicResource AxisInfo}"/>
+  </Style>
+  <Style Selector="d|Statistic[Tone=Warning]">
+    <Setter Property="Foreground" Value="{DynamicResource AxisWarning}"/>
+  </Style>
+  <Style Selector="d|Statistic[Tone=Error]">
+    <Setter Property="Foreground" Value="{DynamicResource AxisError}"/>
+  </Style>
+
+  <Style Selector="d|Pagination Button">
+    <Setter Property="MinWidth" Value="32"/>
+    <Setter Property="MinHeight" Value="32"/>
+    <Setter Property="Padding" Value="6,3"/>
+    <Setter Property="HorizontalContentAlignment" Value="Center"/>
+    <Setter Property="VerticalContentAlignment" Value="Center"/>
+  </Style>
+  <Style Selector="d|Pagination Button.axis-page-current">
+    <Setter Property="Background" Value="{DynamicResource AxisInfoFill}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource AxisInfo}"/>
+    <Setter Property="Foreground" Value="{DynamicResource AxisInfo}"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+  </Style>
+  <Style Selector="d|DataTable Button.axis-table-header">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="CornerRadius" Value="0"/>
+    <Setter Property="Padding" Value="12,6"/>
+    <Setter Property="MinHeight" Value="34"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+    <Setter Property="VerticalContentAlignment" Value="Center"/>
+  </Style>
+  <Style Selector="d|DataTable Button.axis-table-header.axis-sorted">
+    <Setter Property="Foreground" Value="{DynamicResource AxisInfo}"/>
+    <Setter Property="Background" Value="{DynamicResource AxisInfoFill}"/>
+  </Style>
+  <Style Selector="d|DataTable ListBoxItem">
+    <Setter Property="Padding" Value="0"/>
+    <Setter Property="MinHeight" Value="34"/>
+    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+    <Setter Property="VerticalContentAlignment" Value="Stretch"/>
+  </Style>
+</Styles>

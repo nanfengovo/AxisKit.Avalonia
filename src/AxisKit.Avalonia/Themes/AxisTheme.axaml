@@ -1,0 +1,160 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:AxisKit.Avalonia.Controls"
+        xmlns:m="using:AxisKit.Core">
+  <Styles.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="AxisCanvas">#F2F6FA</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisPanel">#FFFFFF</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisSubtle">#F6F8FC</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisStroke">#DCE4ED</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisText">#122238</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisMuted">#516479</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisInfo">#0265A6</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisInfoFill">#E4F3FF</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisSuccess">#087052</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisSuccessFill">#DFF8EF</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisWarning">#904800</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisWarningFill">#FFF0D8</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisError">#B4223A</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisErrorFill">#FDE9ED</SolidColorBrush>
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="AxisCanvas">#0B111C</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisPanel">#121E2D</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisSubtle">#19283A</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisStroke">#293C52</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisText">#EDF4FD</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisMuted">#ACC0D7</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisInfo">#8DD2FF</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisInfoFill">#173955</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisSuccess">#68EABC</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisSuccessFill">#103B38</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisWarning">#FFD18B</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisWarningFill">#482F19</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisError">#FFA3B1</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisErrorFill">#502231</SolidColorBrush>
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+      <SolidColorBrush x:Key="AxisBrand">#0EA5E9</SolidColorBrush>
+      <SolidColorBrush x:Key="AxisAction">#036BB6</SolidColorBrush>
+      <CornerRadius x:Key="AxisRadius">8</CornerRadius>
+      <Thickness x:Key="AxisInset">16</Thickness>
+    </ResourceDictionary>
+  </Styles.Resources>
+
+  <Style Selector="Window.axis">
+    <Setter Property="Background" Value="{DynamicResource AxisCanvas}"/>
+    <Setter Property="Foreground" Value="{DynamicResource AxisText}"/>
+    <Setter Property="FontSize" Value="13"/>
+  </Style>
+  <Style Selector="Border.axis-panel">
+    <Setter Property="Padding" Value="{DynamicResource AxisInset}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource AxisStroke}"/>
+    <Setter Property="Background" Value="{DynamicResource AxisPanel}"/>
+    <Setter Property="CornerRadius" Value="{DynamicResource AxisRadius}"/>
+  </Style>
+  <Style Selector="TextBlock.axis-heading">
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="FontSize" Value="15"/>
+  </Style>
+  <Style Selector="TextBlock.axis-muted">
+    <Setter Property="Foreground" Value="{DynamicResource AxisMuted}"/>
+    <Setter Property="FontSize" Value="12"/>
+  </Style>
+  <Style Selector="Window.axis Button">
+    <Setter Property="Background" Value="{DynamicResource AxisSubtle}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource AxisStroke}"/>
+    <Setter Property="Foreground" Value="{DynamicResource AxisText}"/>
+    <Setter Property="CornerRadius" Value="6"/>
+    <Setter Property="Padding" Value="12,6"/>
+    <Setter Property="MinHeight" Value="32"/>
+  </Style>
+  <Style Selector="Window.axis TextBox, Window.axis ComboBox">
+    <Setter Property="Background" Value="{DynamicResource AxisPanel}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource AxisStroke}"/>
+    <Setter Property="CornerRadius" Value="6"/>
+  </Style>
+  <Style Selector="Window.axis ListBoxItem:selected /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AxisInfoFill}"/>
+    <Setter Property="Foreground" Value="{DynamicResource AxisText}"/>
+    <Setter Property="CornerRadius" Value="4"/>
+  </Style>
+  <Style Selector="Button.axis-primary">
+    <Setter Property="Background" Value="{DynamicResource AxisAction}"/>
+    <Setter Property="Foreground" Value="White"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="HorizontalContentAlignment" Value="Center"/>
+    <Setter Property="MinHeight" Value="38"/>
+    <Setter Property="CornerRadius" Value="6"/>
+  </Style>
+  <Style Selector="Button.axis-primary:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="#075997"/>
+    <Setter Property="Foreground" Value="White"/>
+  </Style>
+  <Style Selector="Button.axis-primary:pressed /template/ ContentPresenter">
+    <Setter Property="Background" Value="#034878"/>
+    <Setter Property="Foreground" Value="White"/>
+  </Style>
+  <Style Selector="c|StatusBadge">
+    <Setter Property="Foreground" Value="{DynamicResource AxisMuted}"/>
+    <Setter Property="Background" Value="{DynamicResource AxisSubtle}"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+    <Setter Property="HorizontalAlignment" Value="Left"/>
+    <Setter Property="FontSize" Value="12"/>
+    <Setter Property="FontWeight" Value="Medium"/>
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="{TemplateBinding Background}" Padding="8,4" CornerRadius="5">
+          <Grid ColumnDefinitions="Auto,*">
+            <Ellipse Fill="{TemplateBinding Foreground}" Width="6" Height="6" Margin="0,0,6,0"/>
+            <ContentPresenter Grid.Column="1" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"/>
+          </Grid>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="c|StatusBadge[Tone=Success]">
+    <Setter Property="Foreground" Value="{DynamicResource AxisSuccess}"/>
+    <Setter Property="Background" Value="{DynamicResource AxisSuccessFill}"/>
+  </Style>
+  <Style Selector="c|StatusBadge[Tone=Warning]">
+    <Setter Property="Foreground" Value="{DynamicResource AxisWarning}"/>
+    <Setter Property="Background" Value="{DynamicResource AxisWarningFill}"/>
+  </Style>
+  <Style Selector="c|StatusBadge[Tone=Info]">
+    <Setter Property="Foreground" Value="{DynamicResource AxisInfo}"/>
+    <Setter Property="Background" Value="{DynamicResource AxisInfoFill}"/>
+  </Style>
+  <Style Selector="c|StatusBadge[Tone=Error]">
+    <Setter Property="Foreground" Value="{DynamicResource AxisError}"/>
+    <Setter Property="Background" Value="{DynamicResource AxisErrorFill}"/>
+  </Style>
+  <Style Selector="c|FlowTimeline">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}"/>
+      </ControlTemplate>
+    </Setter>
+    <Setter Property="ItemTemplate">
+      <DataTemplate x:DataType="m:FlowStep">
+        <Grid ColumnDefinitions="14,*,Auto" Margin="0,3,0,0">
+          <Border Width="2" Background="{DynamicResource AxisStroke}" HorizontalAlignment="Left" Margin="4,0,0,0"/>
+          <Ellipse Width="10" Height="10" Fill="{DynamicResource AxisPanel}" Stroke="{DynamicResource AxisBrand}" StrokeThickness="2" HorizontalAlignment="Left"/>
+          <StackPanel Grid.Column="1" Spacing="3" Margin="8,6,6,6">
+            <TextBlock Text="{Binding Title}" FontWeight="Medium" TextWrapping="Wrap"/>
+            <TextBlock Classes="axis-muted" Text="{Binding Detail}" TextWrapping="Wrap" IsVisible="{Binding Detail, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+          </StackPanel>
+          <c:StatusBadge Grid.Column="2" Tone="{Binding Tone}" Content="{Binding State}"/>
+        </Grid>
+      </DataTemplate>
+    </Setter>
+  </Style>
+  <StyleInclude Source="avares://AxisKit.Avalonia/Themes/Primitives.axaml"/>
+  <StyleInclude Source="avares://AxisKit.Avalonia/Feedback/Feedback.axaml"/>
+  <StyleInclude Source="avares://AxisKit.Avalonia/Data/Data.axaml"/>
+  <StyleInclude Source="avares://AxisKit.Avalonia/Forms/Forms.axaml"/>
+</Styles>

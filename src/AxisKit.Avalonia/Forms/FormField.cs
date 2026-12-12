@@ -1,0 +1,150 @@
+using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using AxisKit.Core.Forms;
+
+namespace AxisKit.Avalonia.Forms;
+
+/// <summary>Label, validation and help for one editor. A bound Error takes precedence over local validation.</summary>
+public sealed class FormField : ContentControl
+{
+    public static readonly StyledProperty<string?> LabelProperty =
+        AvaloniaProperty.Register<FormField, string?>(nameof(Label));
+    public static readonly StyledProperty<string?> ErrorProperty =
+        AvaloniaProperty.Register<FormField, string?>(nameof(Error));
+    public static readonly StyledProperty<string?> HelpProperty =
+        AvaloniaProperty.Register<FormField, string?>(nameof(Help));
+    public static readonly StyledProperty<bool> IsRequiredProperty =
+        AvaloniaProperty.Register<FormField, bool>(nameof(IsRequired));
+    public static readonly StyledProperty<string> RequiredMessageProperty =
+        AvaloniaProperty.Register<FormField, string>(nameof(RequiredMessage), "此项为必填项");
+    public static readonly StyledProperty<bool> ValidateOnLostFocusProperty =
+        AvaloniaProperty.Register<FormField, bool>(nameof(ValidateOnLostFocus), true);
+    public static readonly StyledProperty<FieldRule<object?>?> ValidatorProperty =
+        AvaloniaProperty.Register<FormField, FieldRule<object?>?>(nameof(Validator));
+    public static readonly DirectProperty<FormField, string?> FeedbackProperty =
+        AvaloniaProperty.RegisterDirect<FormField, string?>(nameof(Feedback), field => field.Feedback);
+
+    public string? Label { get => GetValue(LabelProperty); set => SetValue(LabelProperty, value); }
+    public string? Error { get => GetValue(ErrorProperty); set => SetValue(ErrorProperty, value); }
+    public string? Help { get => GetValue(HelpProperty); set => SetValue(HelpProperty, value); }
+    public bool IsRequired { get => GetValue(IsRequiredProperty); set => SetValue(IsRequiredProperty, value); }
+    public string RequiredMessage { get => GetValue(RequiredMessageProperty); set => SetValue(RequiredMessageProperty, value); }
+    public bool ValidateOnLostFocus { get => GetValue(ValidateOnLostFocusProperty); set => SetValue(ValidateOnLostFocusProperty, value); }
+    public FieldRule<object?>? Validator { get => GetValue(ValidatorProperty); set => SetValue(ValidatorProperty, value); }
+    public string? Feedback => _feedback;
+
+    private string? _feedback;
+    private string? _validationError;
+    private bool _validated;
+    private bool _attached;
+    private Label? _label;
+    private Control? _editor;
+    private readonly List<IDisposable> _bindings = [];
+
+    public bool Validate() => Validate(Content switch
+    {
+        TextBox text => text.Text,
+        SearchSelect search => search.SelectedItem,
+        NumericUpDown number => number.Value,
+        SelectingItemsControl list => list.SelectedItem,
+        ToggleButton toggle => toggle.IsChecked,
+        _ => Content
+    });
+
+    public bool Validate(object? value)
+    {
+        _validated = true;
+        _validationError = IsRequired ? FieldRules.Required(RequiredMessage)(value) : null;
+        _validationError ??= Validator?.Invoke(value);
+        UpdateFeedback();
+        return !HasError;
+    }
+
+    public void ResetValidation()
+    {
+        _validated = false;
+        _validationError = null;
+        UpdateFeedback();
+    }
+
+    private bool HasError => !string.IsNullOrEmpty(Error) || !string.IsNullOrEmpty(_validationError);
+
+    private void UpdateFeedback()
+    {
+        var error = !string.IsNullOrEmpty(Error) ? Error : _validationError;
+        SetAndRaise(FeedbackProperty, ref _feedback, HasError ? error : Help);
+        PseudoClasses.Set(":invalid", HasError);
+    }
+
+    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    {
+        base.OnApplyTemplate(e);
+        _label = e.NameScope.Find<Label>("PART_Label");
+        AttachEditor();
+    }
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        _attached = true;
+        AttachEditor();
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        _attached = false;
+        AttachEditor();
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    private void AttachEditor()
+    {
+        if (_editor != null)
+            _editor.PropertyChanged -= EditorChanged;
+        foreach (var binding in _bindings)
+            binding.Dispose();
+        _bindings.Clear();
+        _editor = _attached ? Content as Control : null;
+        if (_label != null)
+            _label.Target = _editor;
+        if (_editor == null)
+            return;
+
+        _editor.PropertyChanged += EditorChanged;
+        if (!_editor.IsSet(AutomationProperties.NameProperty))
+            _bindings.Add(_editor.Bind(AutomationProperties.NameProperty, this.GetObservable(LabelProperty)));
+        if (!_editor.IsSet(AutomationProperties.HelpTextProperty))
+            _bindings.Add(_editor.Bind(AutomationProperties.HelpTextProperty, this.GetObservable(FeedbackProperty)));
+        _bindings.Add(_editor.Bind(AutomationProperties.IsRequiredForFormProperty, this.GetObservable(IsRequiredProperty)));
+    }
+
+    private void EditorChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (!_validated)
+            return;
+        if (e.Property == TextBox.TextProperty || e.Property == NumericUpDown.ValueProperty ||
+            e.Property == SearchSelect.SelectedItemProperty || e.Property == SelectingItemsControl.SelectedItemProperty ||
+            e.Property == ToggleButton.IsCheckedProperty)
+            Validate();
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == ContentProperty)
+        {
+            ResetValidation();
+            AttachEditor();
+        }
+        else if (change.Property == ErrorProperty || change.Property == HelpProperty)
+            UpdateFeedback();
+        else if (_attached && change.Property == IsKeyboardFocusWithinProperty && ValidateOnLostFocus &&
+                 !IsKeyboardFocusWithin && Content is not SearchSelect { IsDropDownOpen: true })
+            Validate();
+        else if (_validated && (change.Property == IsRequiredProperty || change.Property == ValidatorProperty ||
+                                change.Property == RequiredMessageProperty))
+            Validate();
+    }
+}

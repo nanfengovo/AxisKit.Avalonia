@@ -1,0 +1,16 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="AxisKit.Avalonia.Data.Pagination">
+  <Grid ColumnDefinitions="*,Auto" MinHeight="32">
+    <TextBlock x:Name="Summary" Classes="axis-muted" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
+      <Button x:Name="Previous" AutomationProperties.Name="上一页">
+        <PathIcon Width="6" Height="10" Data="M 6,1 L 5,0 0,5 5,10 6,9 2,5 Z"/>
+      </Button>
+      <StackPanel x:Name="Numbers" Orientation="Horizontal" Spacing="4"/>
+      <TextBlock x:Name="Compact" Classes="axis-muted" VerticalAlignment="Center" Margin="6,0"/>
+      <Button x:Name="Next" AutomationProperties.Name="下一页">
+        <PathIcon Width="6" Height="10" Data="M 0,1 L 1,0 6,5 1,10 0,9 4,5 Z"/>
+      </Button>
+    </StackPanel>
+  </Grid>
+</UserControl>

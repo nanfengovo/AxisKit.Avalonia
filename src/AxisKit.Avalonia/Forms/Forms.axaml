@@ -1,0 +1,166 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:f="using:AxisKit.Avalonia.Forms">
+  <Style Selector="f|FormField">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Grid RowDefinitions="Auto,Auto,Auto">
+          <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,0,0,6"
+                      IsVisible="{TemplateBinding Label, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <Label x:Name="PART_Label" Padding="0" FontWeight="Medium" Content="{TemplateBinding Label}"
+                   Foreground="{DynamicResource AxisText}"/>
+            <TextBlock Text="*" Foreground="{DynamicResource AxisError}" FontWeight="SemiBold"
+                       VerticalAlignment="Center" IsVisible="{TemplateBinding IsRequired}"/>
+          </StackPanel>
+          <Grid Grid.Row="1">
+            <ContentPresenter x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
+                              ContentTemplate="{TemplateBinding ContentTemplate}" HorizontalContentAlignment="Stretch"/>
+            <Border x:Name="PART_Invalid" IsVisible="False" IsHitTestVisible="False"
+                    BorderThickness="1" BorderBrush="{DynamicResource AxisError}" CornerRadius="6"/>
+          </Grid>
+          <TextBlock x:Name="PART_Feedback" Grid.Row="2" Margin="0,5,0,0" FontSize="12" TextWrapping="Wrap"
+                     Foreground="{DynamicResource AxisMuted}" AutomationProperties.LiveSetting="Polite"
+                     IsVisible="{TemplateBinding Feedback, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                     Text="{TemplateBinding Feedback}"/>
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="f|FormField:invalid /template/ Border#PART_Invalid">
+    <Setter Property="IsVisible" Value="True"/>
+  </Style>
+  <Style Selector="f|FormField:invalid /template/ TextBlock#PART_Feedback">
+    <Setter Property="Foreground" Value="{DynamicResource AxisError}"/>
+  </Style>
+
+  <Style Selector="TextBox.axis-input, NumericUpDown.axis-number">
+    <Setter Property="Background" Value="{DynamicResource AxisPanel}"/>
+    <Setter Property="Foreground" Value="{DynamicResource AxisText}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource AxisStroke}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="6"/>
+    <Setter Property="MinHeight" Value="36"/>
+    <Setter Property="Padding" Value="10,6"/>
+  </Style>
+  <Style Selector="TextBox.axis-input">
+    <Setter Property="VerticalContentAlignment" Value="Center"/>
+    <Setter Property="CaretBrush" Value="{DynamicResource AxisInfo}"/>
+  </Style>
+  <Style Selector="TextBox.axis-input:pointerover /template/ Border#PART_BorderElement">
+    <Setter Property="BorderBrush" Value="{DynamicResource AxisInfo}"/>
+    <Setter Property="Background" Value="{DynamicResource AxisPanel}"/>
+  </Style>
+  <Style Selector="TextBox.axis-input:focus-within /template/ Border#PART_BorderElement">
+    <Setter Property="BorderThickness" Value="1.5"/>
+    <Setter Property="Background" Value="{DynamicResource AxisPanel}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource AxisInfo}"/>
+    <Setter Property="BoxShadow" Value="0 0 0 2 #220EA5E9"/>
+  </Style>
+  <Style Selector="ContentControl.axis-adornment">
+    <Setter Property="Foreground" Value="{DynamicResource AxisMuted}"/>
+    <Setter Property="FontSize" Value="13"/>
+  </Style>
+  <Style Selector="Button.axis-input-action">
+    <Setter Property="Width" Value="28"/>
+    <Setter Property="Height" Value="28"/>
+    <Setter Property="MinHeight" Value="28"/>
+    <Setter Property="MinWidth" Value="28"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+    <Setter Property="HorizontalContentAlignment" Value="Center"/>
+    <Setter Property="VerticalContentAlignment" Value="Center"/>
+    <Setter Property="Padding" Value="0"/>
+    <Setter Property="Margin" Value="0,0,3,0"/>
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="Foreground" Value="{DynamicResource AxisMuted}"/>
+    <Setter Property="CornerRadius" Value="4"/>
+  </Style>
+  <Style Selector="Button.axis-input-action:pointerover /template/ ContentPresenter, Button.axis-input-action.revealed /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AxisInfoFill}"/>
+    <Setter Property="Foreground" Value="{DynamicResource AxisInfo}"/>
+  </Style>
+
+  <Style Selector="f|SearchSelect">
+    <Setter Property="Focusable" Value="True"/>
+    <Setter Property="IsTabStop" Value="False"/>
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Grid>
+          <f:Input x:Name="PART_Input" Placeholder="{TemplateBinding Placeholder}" AllowClear="{TemplateBinding AllowClear}">
+            <f:Input.Suffix>
+              <Button x:Name="PART_Toggle" Classes="axis-input-action" Focusable="False"
+                      AutomationProperties.Name="展开或收起选项" Margin="0,0,-6,0">
+                <PathIcon Width="11" Height="7" Data="M0,1 L1,0 L6,5 L11,0 L12,1 L6,7 Z"/>
+              </Button>
+            </f:Input.Suffix>
+          </f:Input>
+          <Popup x:Name="PART_Popup" Placement="Bottom" VerticalOffset="4" IsLightDismissEnabled="True"
+                 OverlayDismissEventPassThrough="True" TakesFocusFromNativeControl="False">
+            <Border Padding="4" CornerRadius="7" Background="{DynamicResource AxisPanel}" BorderThickness="1"
+                    BorderBrush="{DynamicResource AxisStroke}">
+              <Grid>
+                <ListBox x:Name="PART_List" Background="Transparent" BorderThickness="0" Padding="0"
+                         MaxHeight="220" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         AutomationProperties.Name="搜索结果"/>
+                <TextBlock x:Name="PART_Empty" Foreground="{DynamicResource AxisMuted}" FontSize="13"
+                           Text="{TemplateBinding EmptyText}" HorizontalAlignment="Center" Margin="8,16"
+                           AutomationProperties.LiveSetting="Polite" TextWrapping="Wrap"/>
+              </Grid>
+            </Border>
+          </Popup>
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="f|SearchSelect:open /template/ Button#PART_Toggle">
+    <Setter Property="RenderTransform" Value="rotate(180deg)"/>
+    <Setter Property="Foreground" Value="{DynamicResource AxisInfo}"/>
+  </Style>
+
+  <Style Selector="f|Segmented">
+    <Setter Property="ItemsPanel"><ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate></Setter>
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="{DynamicResource AxisSubtle}" CornerRadius="7" Padding="3"
+                BorderThickness="1" BorderBrush="{DynamicResource AxisStroke}">
+          <ItemsPresenter x:Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}"/>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="f|Segmented ListBoxItem">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="Foreground" Value="{DynamicResource AxisMuted}"/>
+    <Setter Property="Padding" Value="10,5"/>
+    <Setter Property="MinHeight" Value="28"/>
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border x:Name="PART_Segment" Background="{TemplateBinding Background}" CornerRadius="5"
+                BorderThickness="1" BorderBrush="Transparent">
+          <ContentPresenter HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                            Padding="{TemplateBinding Padding}" Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"/>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="f|Segmented ListBoxItem:pointerover">
+    <Setter Property="Background" Value="{DynamicResource AxisInfoFill}"/>
+    <Setter Property="Foreground" Value="{DynamicResource AxisText}"/>
+  </Style>
+  <Style Selector="f|Segmented ListBoxItem:selected">
+    <Setter Property="Background" Value="{DynamicResource AxisPanel}"/>
+    <Setter Property="Foreground" Value="{DynamicResource AxisInfo}"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+  </Style>
+  <Style Selector="f|Segmented ListBoxItem:selected /template/ Border#PART_Segment">
+    <Setter Property="BorderBrush" Value="{DynamicResource AxisStroke}"/>
+    <Setter Property="BoxShadow" Value="0 1 3 0 #120B2137"/>
+  </Style>
+  <Style Selector="f|Segmented ListBoxItem:focus-visible /template/ Border#PART_Segment">
+    <Setter Property="BorderBrush" Value="{DynamicResource AxisInfo}"/>
+  </Style>
+  <Style Selector="f|Segmented:disabled, f|SearchSelect:disabled">
+    <Setter Property="Opacity" Value="0.58"/>
+  </Style>
+</Styles>

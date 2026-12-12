@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Themeable Avalonia controls for workflows, event inspection, A2UI and interactive 3D scenes.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../AxisKit.Core/AxisKit.Core.csproj" />
+    <PackageReference Include="Avalonia" Version="$(AvaloniaVersion)" />
+  </ItemGroup>
+</Project>

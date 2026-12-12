@@ -121,7 +121,7 @@ public class ShowcaseTests
             Assert.False(palette.IsVisible);
             Assert.Equal("表格与分页", window.Catalog.FindControl<TextBlock>("PageTitle")!.Text);
             foreach (var route in new[] { "all", "button", "icon", "layout", "nav", "input", "select", "form", "status",
-                "flow", "message", "overlay", "scene", "agent", "design", "home", "table" })
+                "flow", "message", "overlay", "scene", "agent", "chat", "design", "home", "table" })
             {
                 window.Navigate(route);
                 window.UpdateLayout();

@@ -39,7 +39,8 @@ public partial class CatalogView : UserControl
             new("message","提示与空态","Feedback","反馈","短提示用于告知操作结果。需要用户持续关注的内容请保留在页面内。",Messages),
             new("overlay","对话框与抽屉","Overlay","反馈","在当前窗口中确认决定或编辑少量信息。按 Esc 取消。",Overlays),
             new("scene","三维视口","3D","扩展","切换图层，拖动旋转，比较实线路线与虚线建议。点击对象即可将其加入对话。",Scene),
-            new("agent","Agent 工具","AG-UI · A2UI","扩展","从空间对象发起指令，查看过程、核对参数变更，再沿引用回到原始事件。",Agents)
+            new("agent","Agent 工具","AG-UI · A2UI","扩展","从空间对象发起指令，查看过程、核对参数变更，再沿引用回到原始事件。",Agents),
+            new("chat","Agent 对话","Skills · MCP · A2A","扩展","选择能力后发起对话，观察 AG-UI 文本流。示例使用本地合成事件，不连接外部服务。",Chat)
         ];
         _state = new(_pages.Select(p => new NavItem(p.Key, p.Name, p.Group, p.Alias)), "home");
         Navigation.ItemTemplate = new FuncDataTemplate<NavRow>((row, _) => row == null ? null : MenuRow(row));
@@ -111,7 +112,7 @@ public partial class CatalogView : UserControl
             "nav" => Glyph.Compass, "input" => Glyph.Input, "select" => Glyph.List,
             "form" => Glyph.Edit, "table" => Glyph.Table, "status" => Glyph.Bars,
             "flow" => Glyph.Pulse, "message" => Glyph.Bell, "overlay" => Glyph.Chat,
-            "scene" => Glyph.Cube, "agent" => Glyph.Spark, _ => Glyph.Grid
+            "scene" => Glyph.Cube, "agent" => Glyph.Spark, "chat" => Glyph.Chat, _ => Glyph.Grid
         };
         var label = new TextBlock { Text = row.Title, VerticalAlignment = VerticalAlignment.Center };
         var icon = new LineIcon { NameKey = glyph, Width = 16, Height = 16 };

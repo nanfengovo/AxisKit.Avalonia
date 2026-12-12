@@ -1,0 +1,19 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:AxisKit.Avalonia.Controls" xmlns:a="using:AxisKit.Avalonia.Agents"
+             x:Class="AxisKit.Avalonia.Agents.AgentChatView">
+  <Grid RowDefinitions="*,Auto,Auto,Auto" RowSpacing="8">
+    <ScrollViewer x:Name="History" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel x:Name="Rows" Spacing="22" Margin="0,6,14,10"/>
+    </ScrollViewer>
+    <StackPanel x:Name="Empty" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="10">
+      <c:LineIcon NameKey="Chat" Width="26" Height="26" Foreground="{DynamicResource AxisMuted}" HorizontalAlignment="Center"/>
+      <TextBlock Text="选择一项能力，或直接提问" Foreground="{DynamicResource AxisMuted}"/>
+    </StackPanel>
+    <c:ActionButton x:Name="Latest" Content="回到最新消息" Size="Small" IsVisible="False"
+                    HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,6"/>
+    <a:SpatialPrompts Grid.Row="1" x:Name="Suggestions"/>
+    <TextBlock Grid.Row="2" x:Name="ContextLine" FontSize="12" Foreground="{DynamicResource AxisMuted}"
+               TextTrimming="CharacterEllipsis" AutomationProperties.LiveSetting="Polite"/>
+    <a:AgentComposer Grid.Row="3" x:Name="Editor"/>
+  </Grid>
+</UserControl>

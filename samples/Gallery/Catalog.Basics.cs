@@ -57,6 +57,9 @@ public partial class CatalogView
             new Input { Text = "设计系统", Width = 190, Prefix = new LineIcon { NameKey = Glyph.Edit } }))));
         Tile("agent", Center(Mini(Stack(false, Stack(true, new LineIcon { NameKey = Glyph.Spark }, new TextBlock { Text = "路线耗时" }, Badge("预计", Tone.Warning)),
             Stack(true, new TextBlock { Text = "42 s    →    27 s", FontWeight = FontWeight.SemiBold, FontSize = 18 }, Badge("−35.7%", Tone.Success))))));
+        Tile("chat", Center(Mini(Stack(false, Stack(true, new LineIcon { NameKey = Glyph.Chat },
+            new TextBlock { Text = "空间助手", FontWeight = FontWeight.SemiBold }, Badge("Skill", Tone.Success)),
+            new TextBlock { Text = "建议路线预计节省 15 秒。" }, Muted("MCP  ·  A2A  ·  AG-UI")))));
         Tile("scene", new SceneViewport { Scene = SceneSamples.Workshop() });
         Tile("overlay", Center(Mini(Stack(false, new TextBlock { Text = "保存这次修改？", FontWeight = FontWeight.SemiBold },
             Stack(true, Action("取消"), Action("保存", null, ButtonKind.Primary, Glyph.Check))))));

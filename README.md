@@ -6,7 +6,9 @@ A native Avalonia component library with a headless .NET core, themeable primiti
 
 **[在线体验 · 打开 WebAssembly 展厅](https://nanfengovo.github.io/AxisKit.Avalonia/)**　按 `/` 打开命令面板，输入 `Agent`、`3D` 或 `Table` 后按回车。首次访问需要下载运行时。页面只使用合成数据。
 
-[设计规范](docs/design.md) · [产品调研与取舍](docs/research.md) · [兼容性与 NativeAOT](docs/compatibility.md) · [表单](docs/forms.md) · [数据展示](docs/data.md) · [反馈](docs/feedback.md) · [3D 与趋势图](docs/scene.md) · [AG-UI 与 A2UI](docs/agents.md) · [展厅源码](samples/Gallery) · [MIT](LICENSE)
+[设计规范](docs/design.md) · [产品调研与取舍](docs/research.md) · [兼容性与 NativeAOT](docs/compatibility.md) · [表单](docs/forms.md) · [数据展示](docs/data.md) · [反馈](docs/feedback.md) · [3D 与趋势图](docs/scene.md) · [Agent 对话与能力目录](docs/agent-ecosystem.md) · [AG-UI 与 A2UI](docs/agents.md) · [展厅源码](samples/Gallery) · [MIT](LICENSE)
+
+在展厅搜索 `MCP` 可进入「Agent 对话」。选择「估算耗时」，点击建议并发送，随后可停止接收或继续提问。演示使用合成目录和本地事件流。[查看宿主接入示例](samples/Gallery/Catalog.Chat.cs)。
 
 ![深色工作台，三维选择和人工核对](docs/dark.png)
 
@@ -18,6 +20,8 @@ A native Avalonia component library with a headless .NET core, themeable primiti
 ![深色表格](docs/table.png)
 
 ![三维视口与预测路线](docs/scene.png)
+
+![Agent 对话与能力选择](docs/chat.png)
 
 ![Agent 工具](docs/agent.png)
 
@@ -59,6 +63,7 @@ dotnet run --project samples/Gallery
 | 等间隔数值序列 | `TrendPlot` | 纵轴带单位，缺失值处断开，紧凑布局隐藏刻度 |
 | `AgentSession`、`AgentTool` | `AgentActivityView`、`AgentToolCard` | 展开工具参数、单次授权、区分用户决定与服务结果 |
 | `AgUiRun` | 映射到 `FlowTimeline` | 跟踪运行和步骤的开始、完成与错误 |
+| AgentCatalog、AgentDiscovery、AgentConversation、IAgentHost | AgentChatView、AgentCapabilityPicker | 按来源选择 Skill、MCP 工具 / 资源 / 提示模板或 A2A 技能，使用 AG-UI 文本流进行多轮对话。连接、授权和执行由宿主提供 |
 | AgentDraft、ToolReview、SharedStateSnapshot | AgentComposer、SpatialPrompts、ThoughtChain、ToolApprovalCard、ParamDiff、SharedStateView | 引用实体、呈现宿主公开进度、比较快照和单次审批 |
 | A2UiSurface、ReviewNode | A2UiView、MetricDiffCard、ParameterPatchCard、CitationCard、EntityActionCard | 在受控目录中渲染指标、修订、证据与实体卡，动作交给宿主 |
 

@@ -20,6 +20,14 @@ public sealed class SceneCamera
     /// <summary>Frame a bounding box between two opposite corners, with zoom relative to that fit.</summary>
     public SceneCamera(ScenePoint min, ScenePoint max, double width, double height,
         double yaw = Math.PI / 8, double pitch = Math.PI / 5, double zoom = 1)
+        : this(min, max, width, height, yaw, pitch, zoom, false) { }
+
+    /// <summary>Project a vertical elevation. No unique intersection with a horizontal plane exists.</summary>
+    public static SceneCamera Elevation(ScenePoint min, ScenePoint max, double width, double height,
+        double yaw = 0, double zoom = 1) => new(min, max, width, height, yaw, 0, zoom, true);
+
+    private SceneCamera(ScenePoint min, ScenePoint max, double width, double height,
+        double yaw, double pitch, double zoom, bool elevation)
     {
         if (!min.IsFinite || !max.IsFinite || min.X >= max.X || min.Y >= max.Y || min.Z > max.Z)
             throw new ArgumentException("Expected ordered corners and a nonempty footprint.");
@@ -31,7 +39,7 @@ public sealed class SceneCamera
             throw new ArgumentOutOfRangeException(nameof(zoom));
         if (!double.IsFinite(yaw))
             throw new ArgumentOutOfRangeException(nameof(yaw));
-        if (!double.IsFinite(pitch) || pitch <= 0 || pitch > Math.PI / 2)
+        if (!elevation && (!double.IsFinite(pitch) || pitch <= 0 || pitch > Math.PI / 2))
             throw new ArgumentOutOfRangeException(nameof(pitch));
 
         (_sinYaw, _cosYaw) = Math.SinCos(yaw);
@@ -63,6 +71,8 @@ public sealed class SceneCamera
     /// <summary>Intersect the pointer ray with a plane at a known elevation.</summary>
     public ScenePoint Unproject(double screenX, double screenY, double z = 0)
     {
+        if (_sinPitch == 0)
+            throw new InvalidOperationException("An elevation cannot be unprojected to a unique ground point.");
         var right = (screenX - _originX) / Scale;
         var toward = ((screenY - _originY) / Scale + _cosPitch * (z - _center.Z)) / _sinPitch;
         return new(_center.X + right * _cosYaw + toward * _sinYaw,

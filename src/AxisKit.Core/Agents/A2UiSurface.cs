@@ -9,6 +9,15 @@ namespace AxisKit.Core.Agents;
 public sealed class A2UiSurface
 {
     public const string BasicCatalog = "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json";
+    public const string LocalCatalog = "urn:axiskit:catalog:review:1";
+    private readonly bool _local;
+
+    public A2UiSurface() { }
+    private A2UiSurface(bool local) => _local = local;
+
+    /// <summary>Opt into four local decision-support cards on a separate surface.</summary>
+    public static A2UiSurface CreateLocal() => new(true);
+    public string CatalogId => _local ? LocalCatalog : BasicCatalog;
 
     private Dictionary<string, A2UiComponent> _components = new(StringComparer.Ordinal);
     private Dictionary<string, string> _data = new(StringComparer.Ordinal);
@@ -39,7 +48,7 @@ public sealed class A2UiSurface
         {
             case "createSurface":
                 item.Only("surfaceId", "catalogId", "dataModel", "components");
-                if (item.Key("catalogId") != BasicCatalog)
+                if (item.Key("catalogId") != CatalogId)
                     throw new JsonException("Unsupported component catalog.");
                 if (item.TryGetProperty("dataModel", out var model))
                     data = ReadData(model);
@@ -83,7 +92,7 @@ public sealed class A2UiSurface
         var seen = new HashSet<string>(StringComparer.Ordinal);
         foreach (var item in items.EnumerateArray())
         {
-            var component = A2UiCatalog.Parse(item);
+            var component = A2UiCatalog.Parse(item, _local);
             if (!seen.Add(component.Id))
                 throw new JsonException("Duplicate component ID in update.");
             next[component.Id] = component;
@@ -126,6 +135,7 @@ public sealed class A2UiSurface
     {
         if (!components.TryGetValue(id, out var item))
             return new A2UiNode.Pending(id);
+        if (item.Extension != null) return item.Extension;
 
         A2UiNode Child(string key) => Resolve(key, components, data);
 

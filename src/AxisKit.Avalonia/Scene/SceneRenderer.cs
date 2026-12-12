@@ -17,8 +17,8 @@ internal sealed partial class SceneRenderer
     private readonly SceneTarget? _suggested;
     public SceneHitMap Hits { get; } = new();
 
-    public SceneRenderer(DrawingContext context, Size size, ScenePalette palette,
-        double yaw, double pitch, double zoom, SceneFrame frame, SceneTarget? selected, SceneTarget? suggested)
+    public SceneRenderer(DrawingContext context, Size size, ScenePalette palette, SceneCamera camera,
+        ScenePoint min, ScenePoint max, SceneFrame frame, SceneTarget? selected, SceneTarget? suggested)
     {
         _context = context;
         _size = size;
@@ -26,11 +26,11 @@ internal sealed partial class SceneRenderer
         _frame = frame;
         _selected = selected;
         _suggested = suggested;
-        (_min, _max) = WorldBounds(frame);
-        _camera = new SceneCamera(_min, _max, size.Width, size.Height, yaw, pitch, zoom * 0.88);
+        (_min, _max) = (min, max);
+        _camera = camera;
     }
 
-    private static (ScenePoint Min, ScenePoint Max) WorldBounds(SceneFrame frame)
+    internal static (ScenePoint Min, ScenePoint Max) WorldBounds(SceneFrame frame)
     {
         var minX = double.PositiveInfinity;
         var minY = double.PositiveInfinity;
@@ -75,14 +75,32 @@ internal sealed partial class SceneRenderer
         return new(p.X, p.Y);
     }
 
-    public void Draw()
+    public void Draw(GhostPathLayer? prediction, double phase)
     {
         DrawFloor();
         DrawPaths();
+        if (prediction is not null)
+            DrawPrediction(prediction, phase);
         DrawSolids();
         DrawFocus(_suggested, new Pen(_palette.Suggested, 2.25, DashStyle.Dash), 6);
         DrawFocus(_selected, new Pen(_palette.Selection, 2), 2);
         DrawLabels();
+    }
+
+    private void DrawPrediction(GhostPathLayer prediction, double phase)
+    {
+        // One continuous stroke preserves dash spacing around bends. No entry in the hit map.
+        var geometry = new StreamGeometry();
+        using (var path = geometry.Open())
+        {
+            path.BeginFigure(Project(prediction.Points[0]), false);
+            for (var i = 1; i < prediction.Points.Count; i++)
+                path.LineTo(Project(prediction.Points[i]));
+            path.EndFigure(false);
+        }
+        _context.DrawGeometry(null, new Pen(_palette.TextOutline, 5, lineJoin: PenLineJoin.Round), geometry);
+        _context.DrawGeometry(null, new Pen(_palette.Suggested, 3, new DashStyle([2.5, 2], -phase),
+            PenLineCap.Round, PenLineJoin.Round), geometry);
     }
 
     private void DrawFloor()

@@ -14,6 +14,9 @@ internal sealed partial class SceneRenderer
 
     private void Polygon(IBrush fill, ReadOnlySpan<Point> points)
     {
+        // Top faces collapse to lines in orthographic elevations.
+        if (_camera.Foreshortening == 0 && points[0].Y == points[1].Y && points[0].Y == points[2].Y)
+            return;
         if (_pickingSolids)
         {
             Hits.Face(_solid, points);

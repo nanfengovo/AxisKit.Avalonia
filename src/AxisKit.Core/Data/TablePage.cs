@@ -3,6 +3,12 @@ using System.Collections.ObjectModel;
 
 namespace AxisKit.Core.Data;
 
+/// <summary>Optional, indexed path for selection that bypasses the rendered-row cache.</summary>
+internal interface ITablePageKeys
+{
+    object KeyAt(int index, Func<TableRow, object>? selector);
+}
+
 /// <summary>
 /// Capture the page's source snapshot, then format only indices read by the view. The read-only
 /// wrapper implements non-generic IList, so Avalonia can index it without copying the enumerable.
@@ -14,7 +20,31 @@ internal sealed class TablePage<T>(
 
     public static IReadOnlyList<TableRow> Create(
         IReadOnlyList<TableColumn<T>> columns, int count, Func<int, T> itemAt) =>
-        new ReadOnlyCollection<TableRow>(new TablePage<T>(columns, count, itemAt));
+        new Snapshot(new TablePage<T>(columns, count, itemAt));
+
+    private sealed class Snapshot(TablePage<T> page) : ReadOnlyCollection<TableRow>(page), ITablePageKeys
+    {
+        public object KeyAt(int index, Func<TableRow, object>? selector) => page.KeyAt(index, selector);
+    }
+
+    // Preserve RowKey's existing TableRow contract. A custom selector can still explicitly
+    // ask for display cells, but reading only Item never formats or caches an offscreen row.
+    private sealed class DeferredCells(TablePage<T> page, int index) : IReadOnlyList<string>
+    {
+        public int Count => page.ColumnCount;
+        public string this[int column] => page[index].Cells[column];
+        public IEnumerator<string> GetEnumerator() => page[index].Cells.GetEnumerator();
+        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+    }
+
+    private int ColumnCount => columns.Count;
+
+    private object KeyAt(int index, Func<TableRow, object>? selector)
+    {
+        if (selector is null) return itemAt(index);
+        return selector(_rows.TryGetValue(index, out var row)
+            ? row : new TableRow(itemAt(index), new DeferredCells(this, index)));
+    }
 
     public int Count => count;
 

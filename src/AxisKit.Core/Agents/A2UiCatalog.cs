@@ -5,7 +5,8 @@ namespace AxisKit.Core.Agents;
 
 internal sealed record A2UiComponent(
     string Id, string Kind, ImmutableArray<string> Children,
-    string? Literal = null, string? Binding = null, string? Variant = null, string? Action = null);
+    string? Literal = null, string? Binding = null, string? Variant = null, string? Action = null,
+    ReviewNode? Extension = null);
 
 internal static class A2UiCatalog
 {
@@ -24,7 +25,7 @@ internal static class A2UiCatalog
         return Identifier(path[1..]);
     }
 
-    public static A2UiComponent Parse(JsonElement item)
+    public static A2UiComponent Parse(JsonElement item, bool local)
     {
         var id = Identifier(item.Key("id"));
         var kind = item.Key("component");
@@ -67,6 +68,7 @@ internal static class A2UiCatalog
                 return new(id, kind, []);
 
             default:
+                if (local) return new(id, kind, [], Extension: ReviewNode.Parse(id, kind, item));
                 throw new JsonException("Component is outside the supported Basic Catalog subset.");
         }
     }

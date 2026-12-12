@@ -6,6 +6,11 @@
     <ResourceDictionary>
       <ResourceDictionary.ThemeDictionaries>
         <ResourceDictionary x:Key="Light">
+          <BoxShadows x:Key="AxisSurfaceShadow">0 1 2 0 #0D000000</BoxShadows>
+          <BoxShadows x:Key="AxisOverlayShadow">0 12 32 -4 #1A000000, 0 3 8 -2 #10000000</BoxShadows>
+          <BoxShadows x:Key="AxisFocusShadow">0 0 0 3 #2618181B</BoxShadows>
+          <SolidColorBrush x:Key="AxisSelection">#D9DDE1</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisCodeKeyword">#7046A1</SolidColorBrush>
           <SolidColorBrush x:Key="AxisCanvas">#FAFAFA</SolidColorBrush>
           <SolidColorBrush x:Key="AxisPanel">#FFFFFF</SolidColorBrush>
           <SolidColorBrush x:Key="AxisSubtle">#F5F5F5</SolidColorBrush>
@@ -31,6 +36,11 @@
           <SolidColorBrush x:Key="AxisErrorFill">#FCECEE</SolidColorBrush>
         </ResourceDictionary>
         <ResourceDictionary x:Key="Dark">
+          <BoxShadows x:Key="AxisSurfaceShadow">0 2 4 0 #33000000</BoxShadows>
+          <BoxShadows x:Key="AxisOverlayShadow">0 12 32 -4 #90000000, 0 3 8 -2 #40000000</BoxShadows>
+          <BoxShadows x:Key="AxisFocusShadow">0 0 0 3 #40FAFAFA</BoxShadows>
+          <SolidColorBrush x:Key="AxisSelection">#474747</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisCodeKeyword">#D2ABFF</SolidColorBrush>
           <SolidColorBrush x:Key="AxisCanvas">#0A0A0A</SolidColorBrush>
           <SolidColorBrush x:Key="AxisPanel">#171717</SolidColorBrush>
           <SolidColorBrush x:Key="AxisSubtle">#232323</SolidColorBrush>
@@ -67,6 +77,7 @@
     <Setter Property="FontSize" Value="13"/>
   </Style>
   <Style Selector="Border.axis-panel">
+    <Setter Property="BoxShadow" Value="{DynamicResource AxisSurfaceShadow}"/>
     <Setter Property="Padding" Value="{DynamicResource AxisInset}"/>
     <Setter Property="BorderThickness" Value="1"/>
     <Setter Property="BorderBrush" Value="{DynamicResource AxisStroke}"/>
@@ -94,6 +105,30 @@
     <Setter Property="Background" Value="{DynamicResource AxisField}"/>
     <Setter Property="BorderBrush" Value="{DynamicResource AxisFieldStroke}"/>
     <Setter Property="CornerRadius" Value="6"/>
+  </Style>
+  <Style Selector=".axis SelectableTextBlock">
+    <Setter Property="SelectionBrush" Value="{DynamicResource AxisSelection}"/>
+    <Setter Property="SelectionForegroundBrush" Value="{DynamicResource AxisText}"/>
+  </Style>
+  <Style Selector=".axis TextBox">
+    <Setter Property="SelectionBrush" Value="{DynamicResource AxisSelection}"/>
+    <Setter Property="SelectionForegroundBrush" Value="{DynamicResource AxisText}"/>
+  </Style>
+  <Style Selector=".axis Button, .axis TextBox, .axis ComboBox, .axis ListBoxItem, c|ActionButton">
+    <Setter Property="FocusAdorner" Value="{x:Null}"/>
+  </Style>
+  <Style Selector=".axis TextBox:focus /template/ Border#PART_BorderElement, .axis ComboBox:focus-visible /template/ Border#Background">
+    <Setter Property="BoxShadow" Value="{DynamicResource AxisFocusShadow}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource AxisMuted}"/>
+  </Style>
+  <Style Selector=".axis Button:focus-visible /template/ ContentPresenter#PART_ContentPresenter, .axis ListBoxItem:focus-visible /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="BorderBrush" Value="{DynamicResource AxisMuted}"/>
+    <Setter Property="CornerRadius" Value="6"/>
+    <Setter Property="BorderThickness" Value="1"/>
+  </Style>
+  <Style Selector=".axis ToggleSwitch /template/ Border#SwitchKnobBounds">
+    <Setter Property="Transitions"><Transitions><BrushTransition Property="Background" Duration="0:0:0.16"/></Transitions></Setter>
   </Style>
   <!-- Fluent's default check foreground is white in both themes. Pair it with the local action. -->
   <Style Selector=".axis CheckBox:checked /template/ Border#NormalRectangle, .axis CheckBox:indeterminate /template/ Border#NormalRectangle, .axis ToggleSwitch:checked /template/ Border#SwitchKnobBounds">

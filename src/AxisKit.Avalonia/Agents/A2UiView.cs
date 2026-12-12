@@ -3,6 +3,7 @@ using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using AxisKit.Avalonia.Controls;
 using AxisKit.Core.Agents;
 
 namespace AxisKit.Avalonia.Agents;
@@ -12,6 +13,8 @@ public sealed class A2UiActionEventArgs(string surfaceId, string sourceComponent
     public string SurfaceId { get; } = surfaceId;
     public string SourceComponentId { get; } = sourceComponentId;
     public string Name { get; } = name;
+    public string? Target { get; init; }
+    public string? ProposedValue { get; init; }
 }
 
 /// <summary>
@@ -89,9 +92,33 @@ public sealed class A2UiView : Decorator
         A2UiNode.Card card => new Border { Classes = { "axis-panel" }, Child = Build(card.Child) },
         A2UiNode.Divider => new Separator(),
         A2UiNode.Button button => ActionButton(button),
-        A2UiNode.Pending => Label("…", true),
+        A2UiNode.Pending => new Skeleton { Height = Surface?.CatalogId == A2UiSurface.LocalCatalog ? 126 : 22 },
+        ReviewNode review => Review(review),
         _ => throw new InvalidOperationException("Missing native renderer.")
     };
+
+    private Control Review(ReviewNode node)
+    {
+        ReviewCard card = node switch
+        {
+            ReviewNode.Metric metric => new MetricDiffCard(metric),
+            ReviewNode.Patch patch => new ParameterPatchCard(patch),
+            ReviewNode.Citation citation => new CitationCard(citation),
+            ReviewNode.Entity entity => new EntityActionCard(entity),
+            _ => throw new InvalidOperationException("Missing local renderer.")
+        };
+        var key = (node.Id, node.Action);
+        _buttons.Add(key, card.Trigger);
+        card.Trigger.Click += (_, _) =>
+        {
+            if (_subscribed?.SurfaceId is not { } id || _buttons.GetValueOrDefault(key) != card.Trigger ||
+                !card.Trigger.IsEffectivelyEnabled) return;
+            var value = card.ProposedValue;
+            if (node is ReviewNode.Patch patch && (value is not { Length: > 0 and <= 96 } || value == patch.Before)) return;
+            ActionRequested?.Invoke(this, new(id, node.Id, node.Action) { Target = node.Target, ProposedValue = value });
+        };
+        return card;
+    }
 
     private static TextBlock Label(string text, bool caption)
     {

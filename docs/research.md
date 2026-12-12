@@ -16,6 +16,16 @@
 | [AG-UI Events](https://docs.ag-ui.com/concepts/events) 与 [A2UI Messages](https://a2ui.org/concepts/messages/) | 前者表达事件顺序和工具生命周期，后者以目录和组件树描述界面。 | 运行状态可驱动任意模板，界面声明只进入白名单渲染器。用已登记的本地动作连接两者，未知组件或动作不能反射创建对象或调用命令。 |
 | [Three.js Raycaster](https://threejs.org/docs/pages/Raycaster.html) | 拾取要处理遮挡和前后顺序。 | 在 CPU 投影视图使用稳定对象身份。把机器建议和人工选中分别绘制，键盘和鼠标均可核实目标。 |
 
+## 从组件对照到 v0.3 验收
+
+| 参考设计 | 对桌面交互的影响 | 可复现检查 |
+| --- | --- | --- |
+| [Ant Design X Sender](https://x.ant.design/components/sender/) 组合输入与取消 | 输入文字与实体引用分别建模。空间点选和键盘都能构建引用，宿主可重新核对 ID | 输入 @ 或 /，切换实体、移除引用并停止生成。更换候选后发送，核对已失效 ID 被剔除 |
+| [Foxglove 3D 面板](https://docs.foxglove.dev/docs/visualization/panels/3d) 的分层观察与对象查看 | 让用户在同一相机下面比较当前路线和建议。建议保留独立的虚线样式和时间差 | 关闭地标层，尝试定位地标。切换三视图再变更路线进度，核实浮窗追随可见对象 |
+| [AG-UI 事件](https://docs.ag-ui.com/concepts/events) 与 [AI Elements Tool](https://elements.ai-sdk.dev/components/tool) 的运行阶段 | 使用公开进度摘要。展示宿主快照差异。将工具授权和执行结果分开 | 发送 `/调整采样 22`。修订卡与审批卡应一致，批准前共享状态仍为旧值。另一个工具示例在同意后可模拟服务失败 |
+| [A2UI 数据模型](https://a2ui.org/concepts/data-flow/) 与 [目录](https://a2ui.org/concepts/components/) | 协议目录描述可用组件，应用仍需定义动作权限。扩展卡放在单独的本地目录 | 默认目录拒绝复合卡。按批次送入完整声明，检查骨架、指标、修订、证据与实体卡。点击证据只定位关联日志 |
+| [SoybeanAdmin](https://github.com/soybeanjs/soybean-admin) 布局与表格 | 以页签保留并行任务。把全局主题和行高分别设置。把表格的选中身份与单元格格式化分离 | 同页十万行勾选末行，核对未显示的行没有被批量格式化。该检查只验证格式化次数，不代表滚动帧率 |
+
 ## 从使用场景反推组件边界
 
 - 概况页先给指标与当前上下文，再给主视图和活动详情。表单按类型渐进显示字段。列表保存筛选，日志按关联标识查看详情。上述用法用合成样例展示，领域字段保留在应用内。

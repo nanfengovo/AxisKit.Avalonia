@@ -3,6 +3,43 @@
   <Style Selector="c|LineIcon">
     <Setter Property="Foreground" Value="{DynamicResource AxisText}"/>
   </Style>
+  <Style Selector="c|Spinner">
+    <Setter Property="Width" Value="14"/>
+    <Setter Property="Height" Value="14"/>
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Viewbox>
+          <Grid Width="14" Height="14">
+            <Ellipse Stroke="{TemplateBinding Foreground}" Margin="1" StrokeThickness="1.6" Opacity=".23"/>
+            <Path Width="14" Height="14" Data="M 7,1.8 A 5.2,5.2 0 0 1 12.2,7" Stroke="{TemplateBinding Foreground}"
+                  StrokeThickness="1.7" StrokeLineCap="Round" RenderTransformOrigin="50%,50%">
+              <Path.RenderTransform><RotateTransform/></Path.RenderTransform>
+            </Path>
+          </Grid>
+        </Viewbox>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="c|Spinner[IsVisible=True] /template/ Path">
+    <Style.Animations>
+      <Animation Duration="0:0:0.85" IterationCount="INFINITE">
+        <KeyFrame Cue="0%"><Setter Property="RotateTransform.Angle" Value="0"/></KeyFrame>
+        <KeyFrame Cue="100%"><Setter Property="RotateTransform.Angle" Value="360"/></KeyFrame>
+      </Animation>
+    </Style.Animations>
+  </Style>
+  <Style Selector="c|Skeleton">
+    <Setter Property="MinHeight" Value="12"/>
+    <Setter Property="CornerRadius" Value="5"/>
+    <Setter Property="Background" Value="{DynamicResource AxisStroke}"/>
+    <Style.Animations>
+      <Animation Duration="0:0:1.6" IterationCount="INFINITE">
+        <KeyFrame Cue="0%"><Setter Property="Opacity" Value=".55"/></KeyFrame>
+        <KeyFrame Cue="50%"><Setter Property="Opacity" Value="1"/></KeyFrame>
+        <KeyFrame Cue="100%"><Setter Property="Opacity" Value=".55"/></KeyFrame>
+      </Animation>
+    </Style.Animations>
+  </Style>
   <Style Selector="c|ActionButton">
     <Setter Property="HorizontalAlignment" Value="Left"/>
     <Setter Property="VerticalAlignment" Value="Center"/>
@@ -23,17 +60,37 @@
             <Border Name="Hover" CornerRadius="{TemplateBinding CornerRadius}" Background="Transparent"/>
             <StackPanel Orientation="Horizontal" Spacing="7" Margin="{TemplateBinding Padding}"
                         HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
-              <c:LineIcon Name="Glyph" NameKey="{TemplateBinding Icon}" Foreground="{TemplateBinding Foreground}" Width="16" Height="16"/>
-              <ProgressBar Width="20" Height="4" Foreground="{TemplateBinding Foreground}" IsVisible="{TemplateBinding IsBusy}" IsIndeterminate="{TemplateBinding IsBusy}"/>
+              <Grid Name="IconSlot" Width="16" Height="16" VerticalAlignment="Center">
+                <c:LineIcon Name="Glyph" NameKey="{TemplateBinding Icon}" Foreground="{TemplateBinding Foreground}" Width="16" Height="16"/>
+                <c:Spinner IsVisible="{TemplateBinding IsBusy}" Foreground="{TemplateBinding Foreground}"/>
+              </Grid>
               <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
                                 VerticalAlignment="Center" RecognizesAccessKey="True"/>
             </StackPanel>
+            <c:Spinner Name="Solo" Foreground="{TemplateBinding Foreground}"/>
           </Grid>
         </Border>
       </ControlTemplate>
     </Setter>
   </Style>
-  <Style Selector="c|ActionButton:not(:glyph) /template/ c|LineIcon#Glyph"><Setter Property="IsVisible" Value="False"/></Style>
+  <Style Selector="c|ActionButton /template/ Border#Frame">
+    <Setter Property="RenderTransform" Value="scale(1)"/>
+    <Setter Property="Transitions"><Transitions>
+      <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.16"/>
+    </Transitions></Setter>
+  </Style>
+  <Style Selector="c|ActionButton:pressed /template/ Border#Frame">
+    <Setter Property="RenderTransform" Value="scale(0.98)"/>
+  </Style>
+  <Style Selector="c|ActionButton:focus-visible /template/ Border#Frame">
+    <Setter Property="BoxShadow" Value="{DynamicResource AxisFocusShadow}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource AxisMuted}"/>
+  </Style>
+  <Style Selector="c|ActionButton:not(:glyph) /template/ Grid#IconSlot"><Setter Property="IsVisible" Value="False"/></Style>
+  <Style Selector="c|ActionButton[IsBusy=True] /template/ c|LineIcon#Glyph"><Setter Property="IsVisible" Value="False"/></Style>
+  <Style Selector="c|ActionButton /template/ c|Spinner#Solo"><Setter Property="IsVisible" Value="False"/></Style>
+  <Style Selector="c|ActionButton[IsBusy=True]:not(:glyph) /template/ c|Spinner#Solo"><Setter Property="IsVisible" Value="True"/></Style>
+  <Style Selector="c|ActionButton[IsBusy=True]:not(:glyph) /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Opacity" Value="0"/></Style>
   <Style Selector="c|ActionButton[Kind=Primary]">
     <Setter Property="Background" Value="{DynamicResource AxisAction}"/>
     <Setter Property="BorderBrush" Value="Transparent"/>
@@ -53,6 +110,13 @@
     <Setter Property="Background" Value="Transparent"/>
     <Setter Property="BorderBrush" Value="Transparent"/>
     <Setter Property="Foreground" Value="{DynamicResource AxisInfo}"/>
+  </Style>
+  <Style Selector=".compact c|SurfaceCard">
+    <Setter Property="Padding" Value="12"/>
+  </Style>
+  <Style Selector=".compact c|ActionButton">
+    <Setter Property="Padding" Value="10,3"/>
+    <Setter Property="MinHeight" Value="30"/>
   </Style>
   <Style Selector="c|ActionButton[Size=Small]">
     <Setter Property="Padding" Value="9,3"/><Setter Property="MinHeight" Value="28"/><Setter Property="FontSize" Value="12"/>
@@ -83,7 +147,7 @@
     <Setter Property="CornerRadius" Value="{DynamicResource AxisRadius}"/>
     <Setter Property="Template">
       <ControlTemplate>
-        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+        <Border BoxShadow="{DynamicResource AxisSurfaceShadow}" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
                 CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}">
           <Grid RowDefinitions="Auto,*">
             <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12" IsVisible="{TemplateBinding Title, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">

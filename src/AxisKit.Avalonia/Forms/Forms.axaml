@@ -40,7 +40,7 @@
     <Setter Property="BorderThickness" Value="1"/>
     <Setter Property="CornerRadius" Value="6"/>
     <Setter Property="MinHeight" Value="36"/>
-    <Setter Property="Padding" Value="10,6"/>
+    <Setter Property="Padding" Value="10,0"/>
   </Style>
   <!-- Keep Fluent's two native repeat buttons and let the field paint the background. -->
   <Style Selector="NumericUpDown.axis-number /template/ ButtonSpinner#PART_Spinner">
@@ -75,6 +75,15 @@
     <Setter Property="VerticalContentAlignment" Value="Center"/>
     <Setter Property="CaretBrush" Value="{DynamicResource AxisInfo}"/>
   </Style>
+  <Style Selector="NumericUpDown.axis-number /template/ TextBox">
+    <Setter Property="VerticalContentAlignment" Value="Center"/>
+  </Style>
+  <Style Selector="TextBox.axis-input /template/ TextPresenter#PART_TextPresenter">
+    <Setter Property="VerticalAlignment" Value="Center"/>
+  </Style>
+  <Style Selector="TextBox.axis-input /template/ TextBlock#PART_Watermark">
+    <Setter Property="VerticalAlignment" Value="Center"/>
+  </Style>
   <Style Selector="TextBox.axis-input:pointerover /template/ Border#PART_BorderElement">
     <Setter Property="BorderBrush" Value="{DynamicResource AxisInfo}"/>
     <Setter Property="Background" Value="{DynamicResource AxisField}"/>
@@ -83,7 +92,7 @@
     <Setter Property="BorderThickness" Value="1"/>
     <Setter Property="Background" Value="{DynamicResource AxisField}"/>
     <Setter Property="BorderBrush" Value="{DynamicResource AxisInfo}"/>
-    <Setter Property="BoxShadow" Value="0 0 0 2 #30808080"/>
+    <Setter Property="BoxShadow" Value="{DynamicResource AxisFocusShadow}"/>
   </Style>
   <Style Selector="ContentControl.axis-adornment">
     <Setter Property="Foreground" Value="{DynamicResource AxisMuted}"/>
@@ -126,6 +135,7 @@
           <Popup x:Name="PART_Popup" Placement="Bottom" VerticalOffset="4" IsLightDismissEnabled="True"
                  OverlayDismissEventPassThrough="True" TakesFocusFromNativeControl="False">
             <Border Padding="4" CornerRadius="7" Background="{DynamicResource AxisPanel}" BorderThickness="1"
+                    BoxShadow="{DynamicResource AxisOverlayShadow}"
                     BorderBrush="{DynamicResource AxisStroke}">
               <Grid>
                 <ListBox x:Name="PART_List" Background="Transparent" BorderThickness="0" Padding="0"
@@ -152,7 +162,12 @@
       <ControlTemplate>
         <Border Background="{DynamicResource AxisSubtle}" CornerRadius="7" Padding="3"
                 BorderThickness="1" BorderBrush="{DynamicResource AxisStroke}">
-          <ItemsPresenter x:Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}"/>
+          <Grid>
+            <Border x:Name="PART_Indicator" HorizontalAlignment="Left" IsHitTestVisible="False"
+                    CornerRadius="5" Background="{DynamicResource AxisPanel}" BoxShadow="{DynamicResource AxisSurfaceShadow}"
+                    BorderThickness="1" BorderBrush="{DynamicResource AxisStroke}"/>
+            <ItemsPresenter x:Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}"/>
+          </Grid>
         </Border>
       </ControlTemplate>
     </Setter>
@@ -178,13 +193,9 @@
     <Setter Property="Foreground" Value="{DynamicResource AxisText}"/>
   </Style>
   <Style Selector="f|Segmented ListBoxItem:selected">
-    <Setter Property="Background" Value="{DynamicResource AxisPanel}"/>
+    <Setter Property="Background" Value="Transparent"/>
     <Setter Property="Foreground" Value="{DynamicResource AxisInfo}"/>
     <Setter Property="FontWeight" Value="SemiBold"/>
-  </Style>
-  <Style Selector="f|Segmented ListBoxItem:selected /template/ Border#PART_Segment">
-    <Setter Property="BorderBrush" Value="{DynamicResource AxisStroke}"/>
-    <Setter Property="BoxShadow" Value="0 1 3 0 #19000000"/>
   </Style>
   <Style Selector="f|Segmented ListBoxItem:focus-visible /template/ Border#PART_Segment">
     <Setter Property="BorderBrush" Value="{DynamicResource AxisInfo}"/>

@@ -1,0 +1,37 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="using:AxisKit.Avalonia.Data" xmlns:c="using:AxisKit.Avalonia.Controls"
+             x:Class="AxisKit.Avalonia.Data.ProTable">
+  <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12">
+    <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="8">
+      <c:ActionButton x:Name="Create" Kind="Primary" Icon="Plus" Content="新建"/>
+      <c:ActionButton Grid.Column="1" x:Name="Batch" IsEnabled="False" Content="批量操作"/>
+      <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6">
+        <c:ActionButton x:Name="Filter" Icon="Settings" Content="筛选" IsVisible="False"/>
+        <c:ActionButton x:Name="Reload" Icon="Refresh" Classes="icon-only" AutomationProperties.Name="刷新" ToolTip.Tip="刷新"/>
+        <c:ActionButton x:Name="Density" Icon="List" Classes="icon-only" AutomationProperties.Name="切换行高" ToolTip.Tip="切换到紧凑行高"/>
+        <c:ActionButton x:Name="Columns" Icon="Table" Classes="icon-only" AutomationProperties.Name="列设置" ToolTip.Tip="列设置">
+          <c:ActionButton.Flyout>
+            <Flyout Placement="BottomEdgeAlignedRight">
+              <StackPanel Spacing="6" MinWidth="160">
+                <TextBlock Text="显示列" FontWeight="SemiBold" Margin="4,2,0,4"/>
+                <ScrollViewer MaxHeight="320"><StackPanel x:Name="ColumnOptions"/></ScrollViewer>
+                <c:ActionButton x:Name="Restore" Content="恢复全部" Size="Small" Kind="Subtle"/>
+              </StackPanel>
+            </Flyout>
+          </c:ActionButton.Flyout>
+        </c:ActionButton>
+      </StackPanel>
+    </Grid>
+    <c:RevealPanel x:Name="FilterReveal" IsExpanded="False" Grid.Row="1">
+      <Border x:Name="FilterPanel" Padding="14" CornerRadius="8"
+            Background="{DynamicResource AxisSubtle}">
+      <ContentControl x:Name="FilterContent" HorizontalContentAlignment="Stretch"/>
+      </Border>
+    </c:RevealPanel>
+    <d:DataTable x:Name="Table" Grid.Row="2" ShowPagination="False"/>
+    <Grid Grid.Row="3" ColumnDefinitions="*,Auto" ColumnSpacing="12">
+      <d:Pagination x:Name="Pager"/>
+      <ComboBox x:Name="SizePicker" Grid.Column="1" MinWidth="108" AutomationProperties.Name="每页条数"/>
+    </Grid>
+  </Grid>
+</UserControl>

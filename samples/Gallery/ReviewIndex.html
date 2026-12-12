@@ -1,0 +1,24 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>AxisKit 0.3 · 明暗验收</title>
+<style>
+body{background:#e8e8ea;color:#191919;font:14px system-ui;margin:0 auto;padding:24px;max-width:1560px}h1{font-size:22px}nav{margin:12px 0}nav a{color:inherit;margin-right:18px;text-decoration:none;padding:4px;border-radius:6px}nav a[aria-current]{font-weight:700;text-decoration:underline}
+section{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+h2{font-size:15px;margin:14px 0 5px}img{display:block;width:100%;background:#fff;border-radius:9px;box-shadow:0 1px 4px #0001}a{color:#393939}
+</style>
+<h1>AxisKit · 0.3.0　明暗主题对照</h1>
+<nav></nav><main></main>
+<script>
+const pages=[
+[['home','工作台'],['home-rail','窄轨'],['home-palette','命令搜索'],['home-preferences','偏好设置'],['home-accent','翡翠 · 紧凑']],
+[['button','按钮'],['button-busy','提交中'],['button-code','示例代码'],['icon','图标']],
+[['input','输入框'],['select','选择器'],['form','表单'],['form-error','异步校验'],['form-selection','选区']],
+[['table','表格与分页'],['table-filter','多字段筛选'],['status','状态与指标'],['flow','步骤与日志']],
+[['overlay','对话框与抽屉'],['overlay-modal','确认'],['overlay-drawer','编辑'],['message','提示与空态'],['message-toast','消息叠放']],
+[['all','组件总览'],['design','设计规范'],['layout','卡片与布局'],['nav','导航']],
+[['agent','Agent 工具'],['agent-stream','流式加载'],['agent-review','回放修订 · 22 秒'],['scene','三维视口']]];
+const names=['工作台','基础组件','表单','数据展示','反馈','设计与布局','空间与 Agent'];
+function draw(){
+const k=Number(location.hash.slice(1)) || 0;
+document.querySelector("nav").innerHTML=names.map((n,i)=>'<a href="#'+i+'" '+(k===i?'aria-current="page"':'')+'>'+n+'</a>').join('');
+document.querySelector("main").innerHTML=pages[k].map(([id,t])=>'<h2>'+t+'</h2><section>'+['light','dark'].map(mode=>'<a href="'+mode+'/'+id+'.png" target="_blank"><img src="'+mode+'/'+id+'.png" alt="'+t+' '+mode+'"/></a>').join('')+'</section>').join('');
+}onhashchange=draw;draw()
+</script></html>

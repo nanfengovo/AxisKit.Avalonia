@@ -17,6 +17,14 @@ public sealed partial class SceneViewport : Control
     private double _pitch = Math.PI / 5;
     private double _zoom = 1;
     private Point? _previous;
+    private ScenePoint _min;
+    private ScenePoint _max;
+    private SceneCamera? _camera;
+    private SceneLayers _layers = SceneLayers.All;
+    private GhostPathLayer? _prediction;
+    private double _phase;
+    internal SceneFrame? VisibleFrame { get; private set; }
+    public event EventHandler? ViewChanged;
 
     static SceneViewport()
     {
@@ -37,6 +45,37 @@ public sealed partial class SceneViewport : Control
 
     public void TopView() => SetView(0, Math.PI / 2, 1);
 
+    public void FrontView() => SetView(0, 0, 1, elevation: true);
+
+    public void SideView() => SetView(Math.PI / 2, 0, 1, elevation: true);
+
+    internal bool IsTopView => _pitch == Math.PI / 2;
+    internal bool IsFrontView => _pitch == 0 && _yaw == 0;
+    internal bool IsSideView => _pitch == 0 && _yaw == Math.PI / 2;
+
+    /// <summary>Local viewport DIPs. Null until the viewport is arranged with a scene.</summary>
+    public Point? Project(ScenePoint point)
+    {
+        if (_camera is null || !point.IsFinite) return null;
+        var p = _camera.Project(point);
+        return new Point(p.X, p.Y);
+    }
+
+    internal void SetLayers(SceneLayers layers)
+    {
+        if (_layers == layers) return;
+        _layers = layers;
+        UpdateTargets();
+        InvalidateVisual();
+    }
+
+    internal void ShowPrediction(GhostPathLayer? prediction, double phase)
+    {
+        _prediction = prediction;
+        _phase = phase;
+        InvalidateVisual();
+    }
+
     public void ZoomBy(double factor)
     {
         if (!double.IsFinite(factor) || factor <= 0)
@@ -44,13 +83,24 @@ public sealed partial class SceneViewport : Control
         SetView(_yaw, _pitch, _zoom * factor);
     }
 
-    private void SetView(double yaw, double pitch, double zoom)
+    private void SetView(double yaw, double pitch, double zoom, bool elevation = false)
+    {
+        _yaw = yaw % Math.Tau;
+        // Enter the horizontal plane explicitly. Preserve the orbit's original 15° lower bound.
+        _pitch = elevation || (_pitch == 0 && pitch <= 0) ? 0 : Math.Clamp(pitch, Math.PI / 12, Math.PI / 2);
+        _zoom = Math.Clamp(zoom, 0.45, 5);
+        UpdateCamera();
+        InvalidateVisual();
+    }
+
+    private void UpdateCamera()
     {
         _hits = null;
-        _yaw = yaw % Math.Tau;
-        _pitch = Math.Clamp(pitch, Math.PI / 12, Math.PI / 2);
-        _zoom = Math.Clamp(zoom, 0.45, 5);
-        InvalidateVisual();
+        var size = Bounds.Size;
+        _camera = Scene is null || size.Width < 1 || size.Height < 1 ? null :
+            _pitch == 0 ? SceneCamera.Elevation(_min, _max, size.Width, size.Height, _yaw, _zoom * .88)
+                : new SceneCamera(_min, _max, size.Width, size.Height, _yaw, _pitch, _zoom * .88);
+        ViewChanged?.Invoke(this, EventArgs.Empty);
     }
 
     public override void Render(DrawingContext context)
@@ -60,11 +110,11 @@ public sealed partial class SceneViewport : Control
             return;
         var palette = ActualThemeVariant == ThemeVariant.Dark ? ScenePalette.Dark : ScenePalette.Light;
         context.FillRectangle(palette.Canvas, new Rect(Bounds.Size));
-        if (Scene is { } frame)
+        if (VisibleFrame is { } frame && _camera is { } camera)
         {
-            var renderer = new SceneRenderer(context, Bounds.Size, palette, _yaw, _pitch, _zoom,
+            var renderer = new SceneRenderer(context, Bounds.Size, palette, camera, _min, _max,
                 frame, Known(SelectedTarget), Known(SuggestedTarget));
-            renderer.Draw();
+            renderer.Draw(_prediction, _phase);
             _hits = renderer.Hits;
         }
     }

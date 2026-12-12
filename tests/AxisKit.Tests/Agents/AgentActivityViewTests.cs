@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
@@ -14,6 +15,43 @@ namespace AxisKit.Tests.Agents;
 
 public sealed class AgentActivityViewTests
 {
+    [AvaloniaFact]
+    public void InvalidArgumentsStayRawAndValidUnicodeSurvivesTheToolPreview()
+    {
+        const string invalid = """{"x":"\uD800"}""";
+        var session = WithArguments(invalid);
+        var view = new AgentActivityView { Session = session };
+        var window = new Window { Classes = { "axis" }, Content = view, Width = 520, Height = 540 };
+        window.Show();
+        try
+        {
+            T Part<T>(string name) where T : Control =>
+                view.GetVisualDescendants().OfType<T>().Single(item => item.Name == name);
+
+            Assert.ThrowsAny<JsonException>(() => session.Apply(End));
+            Assert.ThrowsAny<JsonException>(() => session.Apply(Pause));
+            Part<ActionButton>("Disclosure").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            window.UpdateLayout();
+            Assert.Equal(invalid, Part<SelectableTextBlock>("Arguments").Text);
+            Assert.False(Part<WrapPanel>("Actions").IsVisible);
+
+            session = WithArguments("""{"\uD83D\uDE00":"😀","literal":"\\uD800"}""");
+            view.Session = session;
+            session.Apply(End);
+            session.Apply(Pause);
+            window.UpdateLayout();
+            Assert.True(Part<WrapPanel>("Actions").IsVisible);
+            using var preview = JsonDocument.Parse(Part<SelectableTextBlock>("Arguments").Text!);
+            Assert.Equal("😀", preview.RootElement.GetProperty("😀").GetString());
+            Assert.Equal(@"\uD800", preview.RootElement.GetProperty("literal").GetString());
+            Assert.True(session.Decide("i1", AgentChoice.Approve));
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
     [AvaloniaFact]
     public void RetainsDisclosureAndRestoresKeyboardFocusWithoutReplayingApproval()
     {

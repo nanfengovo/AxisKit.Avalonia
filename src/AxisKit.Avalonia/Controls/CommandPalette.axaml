@@ -1,0 +1,37 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:AxisKit.Avalonia.Controls" xmlns:f="using:AxisKit.Avalonia.Forms"
+             xmlns:m="using:AxisKit.Core" x:Class="AxisKit.Avalonia.Controls.CommandPalette"
+             IsVisible="False" KeyboardNavigation.TabNavigation="Cycle" AutomationProperties.Name="命令搜索">
+  <Grid>
+    <Border x:Name="Mask" Background="#73000000"/>
+    <Border Background="{DynamicResource AxisPanel}" CornerRadius="14" BorderThickness="1" MaxWidth="540"
+            BorderBrush="{DynamicResource AxisStroke}" Margin="24" VerticalAlignment="Center"
+            BoxShadow="{DynamicResource AxisOverlayShadow}">
+      <Grid RowDefinitions="Auto,*,Auto" MaxHeight="448">
+        <f:Input x:Name="Query" Margin="12" Placeholder="搜索页面或命令" AutomationProperties.Name="搜索页面或命令" Height="40">
+          <f:Input.Prefix><c:LineIcon NameKey="Search" Foreground="{DynamicResource AxisMuted}"/></f:Input.Prefix>
+        </f:Input>
+        <Grid Grid.Row="1" MinHeight="80">
+          <ListBox x:Name="Results" Background="Transparent" Margin="8,0,8,8" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="m:NavRow">
+                <Grid ColumnDefinitions="24,*,Auto">
+                  <c:LineIcon NameKey="ArrowRight" Width="15" Height="15" Foreground="{DynamicResource AxisMuted}"/>
+                  <TextBlock Grid.Column="1" Text="{Binding Title}" FontWeight="Medium"/>
+                  <TextBlock Grid.Column="2" Text="{Binding Alias}" Classes="axis-muted"/>
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+            <ListBox.Styles>
+              <Style Selector="ListBoxItem"><Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="CornerRadius" Value="7"/></Style>
+            </ListBox.Styles>
+          </ListBox>
+          <TextBlock x:Name="NoResults" Text="没有匹配项" Classes="axis-muted" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Grid>
+        <Border Grid.Row="2" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource AxisStroke}" Padding="18,12">
+          <TextBlock Classes="axis-muted" Text="↑ ↓  选择          Enter  打开          Esc  关闭"/>
+        </Border>
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

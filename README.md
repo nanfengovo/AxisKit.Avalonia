@@ -4,7 +4,9 @@
 
 A native Avalonia component library with a headless .NET core, themeable primitives, forms, navigation, data tables and feedback. Optional controls add 3D views, traces and a focused subset of AG-UI and A2UI.
 
-[设计规范](docs/design.md) · [产品调研与取舍](docs/research.md) · [表单](docs/forms.md) · [数据展示](docs/data.md) · [反馈](docs/feedback.md) · [3D 与趋势图](docs/scene.md) · [AG-UI 与 A2UI](docs/agents.md) · [展厅源码](samples/Gallery) · [MIT](LICENSE)
+**[在线体验 · 打开 WebAssembly 展厅](https://nanfengovo.github.io/AxisKit.Avalonia/)**　按 `/` 打开命令面板，输入 `Agent`、`3D` 或 `Table` 后按回车。首次访问需要下载运行时。页面只使用合成数据。
+
+[设计规范](docs/design.md) · [产品调研与取舍](docs/research.md) · [兼容性与 NativeAOT](docs/compatibility.md) · [表单](docs/forms.md) · [数据展示](docs/data.md) · [反馈](docs/feedback.md) · [3D 与趋势图](docs/scene.md) · [AG-UI 与 A2UI](docs/agents.md) · [展厅源码](samples/Gallery) · [MIT](LICENSE)
 
 ![深色工作台，三维选择和人工核对](docs/dark.png)
 
@@ -14,6 +16,8 @@ A native Avalonia component library with a headless .NET core, themeable primiti
 ![可交互的组件总览](docs/overview.png)
 
 ![深色表格](docs/table.png)
+
+![三维视口与预测路线](docs/scene.png)
 
 ![Agent 工具](docs/agent.png)
 
@@ -31,9 +35,10 @@ dotnet run --project samples/Gallery
 
 展厅默认打开深色工作台。右上角可切换明暗。所有示例在本机使用合成数据，无需模型密钥或外部服务。
 
-1. **浏览组件**。点击「浏览组件」或按 ⌘ K / Ctrl K 搜索中英文名称，进入示例查看和复制用法。表格页可同时使用关键词、状态筛选和排序。
+1. **浏览组件**。点击「浏览组件」或按 ⌘ K / Ctrl K 搜索中英文名称，进入示例查看和复制用法。展开筛选栏，按类型、负责人和状态筛选表格。勾选多行，调整行高、可见列和每页条数。页签保留本次会话中的输入和滚动位置。
 2. **核对场景**。拖动旋转，滚轮缩放，滑块改变路径进度。点击车辆或按 PageDown 切换对象，Esc 清空。虚线表示建议，实线表示人工选择。先选择 V-01，再点击「确认核对」。日志详情可格式化 JSON 或复制原文。右上角「独立预览」打开另一个本地实例。
-3. **审核工具**。左栏打开「Agent 工具」。查看调用参数，允许一次、拒绝或取消。随后任选「接收模拟结果」或「模拟服务失败」，对照决定、返回与运行终态。
+3. **从空间发起指令**。打开「三维视口」，使用图层开关、坐标轴和跟随浮窗。切到「Agent 工具」，点选对象，发送 `/调整采样 22`。观察骨架占位、步骤摘要与参数审批。选择「定位日志」核对来源。
+4. **审核工具**。滚动到「工具审批与执行结果」。查看调用参数，允许一次、拒绝或取消。随后任选「接收模拟结果」或「模拟服务失败」，对照决定、返回与运行终态。
 
 [WebAssembly 版](samples/Gallery.Browser)与桌面展厅共用视图。浏览器内按 `/` 搜索，单页显示，不打开桌面窗口。
 
@@ -43,18 +48,19 @@ dotnet run --project samples/Gallery
 
 | 无头层 [AxisKit.Core](src/AxisKit.Core) | 展示层 [AxisKit.Avalonia](src/AxisKit.Avalonia) | 用途 |
 | --- | --- | --- |
-| NavigationState | NavMenu、Breadcrumb | 导航、分组与中英文搜索 |
-| 原生操作与布局 | ActionButton、LineIcon、SurfaceCard、Avatar | 按钮尺寸、语义、忙碌状态，图标与内容容器 |
+| NavigationState | NavMenu、Breadcrumb、CommandPalette | 导航、分组与中英文搜索 |
+| 原生操作与布局 | ActionButton、LineIcon、SurfaceCard、Avatar、Spinner、Skeleton、RevealPanel | 按钮尺寸、语义、忙碌状态，图标与内容容器 |
 | FieldRules、OptionSearch | FormField、Input、NumberInput、SearchSelect、Segmented | 校验、过滤和键盘交互 |
-| TableState、RemoteTableState、PageState | DataTable、Pagination、Statistic | 本地排序、搜索、按需显示行、宿主查询与分页 |
+| TableState、RemoteTableState、PageState | ProTable、DataTable、Pagination、Statistic | 本地排序、搜索、按需显示行、宿主查询与分页 |
 | Prompt、MessageQueue | FeedbackHost、Alert、Empty、Loading | 对话框、抽屉、短提示和页面反馈 |
 | `Tone`、`FlowStep` | `StatusBadge`、`FlowTimeline` | 用文字和颜色标记状态，按宿主给定的顺序展示步骤 |
 | `TraceJournal`、`TraceEntry` | `TraceViewer` | 限量存储，按关键字和级别过滤，查看可复制的详情 |
-| `SceneFrame`、`SceneCamera` | `SceneViewport` | 将世界坐标投影到屏幕，叠加路径、标记和立体对象 |
+| `SceneFrame`、`SceneCamera`、`GhostPathLayer` | `SceneViewport`、`SceneHud`、`SpatialAnchorPopover` | 将世界坐标投影到屏幕，叠加路径、标记和立体对象 |
 | 等间隔数值序列 | `TrendPlot` | 纵轴带单位，缺失值处断开，紧凑布局隐藏刻度 |
 | `AgentSession`、`AgentTool` | `AgentActivityView`、`AgentToolCard` | 展开工具参数、单次授权、区分用户决定与服务结果 |
 | `AgUiRun` | 映射到 `FlowTimeline` | 跟踪运行和步骤的开始、完成与错误 |
-| `A2UiSurface` | `A2UiView` | 将白名单组件树渲染为原生控件，向宿主请求动作 |
+| AgentDraft、ToolReview、SharedStateSnapshot | AgentComposer、SpatialPrompts、ThoughtChain、ToolApprovalCard、ParamDiff、SharedStateView | 引用实体、呈现宿主公开进度、比较快照和单次审批 |
+| A2UiSurface、ReviewNode | A2UiView、MetricDiffCard、ParameterPatchCard、CitationCard、EntityActionCard | 在受控目录中渲染指标、修订、证据与实体卡，动作交给宿主 |
 
 Core 不依赖 Avalonia。宿主负责传输、持久化、状态来源和操作授权。单独使用 Core 时，可在没有窗口系统的环境中测试事件、步骤及投影逻辑。
 
@@ -143,7 +149,7 @@ Viewer.Refresh();
 ## 适用范围
 
 - **场景**使用 CPU 正交投影和按深度排序的立体几何，适合小型交互示意图。相交物体没有逐像素深度测试。趋势图按样本索引等距绘制，长序列建议先聚合。
-- **协议**覆盖 AG-UI 运行、步骤、工具调用和单个工具中断，以及 A2UI 1.0 Basic Catalog 的受限子集。宿主需拆分传输帧、隔离运行、验证动作和处理重连。接入前请核对[消息类型、白名单及容量限制](docs/agents.md)。
+- **协议**覆盖 AG-UI 运行、步骤、工具调用和单个工具中断，以及 A2UI 1.0 Basic Catalog 的受限子集。四种复合卡只在显式启用的本地目录中可用。宿主需拆分传输帧、隔离运行、验证动作和处理重连。接入前请核对[消息类型、白名单及容量限制](docs/agents.md)。
 - **日志**默认在内存保留最近 500 条记录，可调整容量。调用方负责脱敏和长期留存。自绘场景和图表应配有文字摘要，方便使用键盘和辅助技术的读者获取关键状态。
 
 ## 构建与验证
@@ -151,6 +157,8 @@ Viewer.Refresh();
 ```sh
 dotnet build AxisKit.sln -c Release
 dotnet test AxisKit.sln -c Release --no-build
+# 在桌面图形会话中生成整页截图和浅深色对照索引
+dotnet run --project samples/Gallery -c Release --no-build -- --review "$PWD/artifacts/review"
 ```
 
 [测试项目](tests/AxisKit.Tests) 包含无头模型测试和 Avalonia Headless 控件测试。修改交互或主题后，建议同时运行展厅，检查明暗模式、焦点顺序、窗口缩放及空数据状态。

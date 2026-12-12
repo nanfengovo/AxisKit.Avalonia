@@ -49,7 +49,7 @@ public sealed record SceneVehicle(string Label, ScenePoint Position, double Head
 }
 
 /// <summary>A snapshot. Replace it to publish an update. Keep its collections stable while displayed.</summary>
-public sealed record SceneFrame(
+public sealed partial record SceneFrame(
     IReadOnlyList<SceneMarker> Markers,
     IReadOnlyList<ScenePath> Paths,
     IReadOnlyList<SceneBox> Boxes,

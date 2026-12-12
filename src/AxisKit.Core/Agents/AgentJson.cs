@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.Json;
 
 namespace AxisKit.Core.Agents;
@@ -10,17 +11,32 @@ internal static class AgentJson
         if (json.Length > 65536)
             throw new JsonException("Agent message exceeds 64 Ki UTF-16 code units.");
 
-#if NET10_0_OR_GREATER
-        return JsonDocument.Parse(json, new JsonDocumentOptions
-        {
-            MaxDepth = 16,
-            AllowDuplicateProperties = false
-        });
-#else
-        var document = JsonDocument.Parse(json, new JsonDocumentOptions { MaxDepth = 16 });
         try
         {
-            RejectDuplicates(document.RootElement);
+            return ParseValidated(json);
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or EncoderFallbackException
+            or ArgumentException { InnerException: EncoderFallbackException })
+        {
+            throw new JsonException("Invalid Unicode sequence.", ex);
+        }
+    }
+
+    private static JsonDocument ParseValidated(string json)
+    {
+        var options = new JsonDocumentOptions { MaxDepth = 16 };
+#if NET10_0_OR_GREATER
+        options.AllowDuplicateProperties = false;
+#endif
+        var document = JsonDocument.Parse(json, options);
+        try
+        {
+#if NET10_0_OR_GREATER
+            // Parsing already validates raw UTF-16. Only escaped surrogates can be deferred.
+            if (!json.Contains("\\u", StringComparison.Ordinal))
+                return document;
+#endif
+            ValidateStrings(document.RootElement);
             return document;
         }
         catch
@@ -28,31 +44,40 @@ internal static class AgentJson
             document.Dispose();
             throw;
         }
-#endif
     }
 
-#if !NET10_0_OR_GREATER
-    // System.Text.Json in .NET 8 accepts duplicate keys. Check nested objects too,
-    // including objects inside arrays. The parser limits recursion to 16 levels.
-    private static void RejectDuplicates(JsonElement item)
+    // JsonDocument defers decoding escaped text until access. Decode every key and value
+    // before the session can accept arguments or notify a renderer. Depth is capped at 16.
+    private static void ValidateStrings(JsonElement item)
     {
-        if (item.ValueKind == JsonValueKind.Array)
+        if (item.ValueKind == JsonValueKind.String)
+        {
+            _ = item.GetString();
+        }
+        else if (item.ValueKind == JsonValueKind.Array)
         {
             foreach (var child in item.EnumerateArray())
-                RejectDuplicates(child);
+                ValidateStrings(child);
         }
         else if (item.ValueKind == JsonValueKind.Object)
         {
+#if !NET10_0_OR_GREATER
             var seen = new HashSet<string>(StringComparer.Ordinal);
+#endif
             foreach (var property in item.EnumerateObject())
             {
+#if NET10_0_OR_GREATER
+                _ = property.Name;
+#else
                 if (!seen.Add(property.Name))
                     throw new JsonException("Duplicate property in agent message.");
-                RejectDuplicates(property.Value);
+#endif
+                ValidateStrings(property.Value);
             }
         }
     }
 
+#if !NET10_0_OR_GREATER
     public static int GetPropertyCount(this JsonElement item) => item.EnumerateObject().Count();
 #endif
 
@@ -79,16 +104,7 @@ internal static class AgentJson
         if (item.ValueKind != JsonValueKind.String)
             throw new JsonException("Expected a string.");
 
-        string value;
-        try
-        {
-            value = item.GetString()!;
-        }
-        catch (InvalidOperationException ex)
-        {
-            throw new JsonException("Invalid Unicode sequence.", ex);
-        }
-
+        var value = item.GetString()!;
         if ((!allowBlank && string.IsNullOrWhiteSpace(value)) || value.Length > maxLength)
             throw new JsonException("Invalid agent string length.");
         return value;

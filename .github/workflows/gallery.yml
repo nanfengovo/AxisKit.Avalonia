@@ -2,7 +2,7 @@ name: Browser gallery
 on:
   push:
     branches: [main]
-    paths: ['src/**', 'samples/Gallery/**', 'samples/Gallery.Browser/**', 'Directory.Build.props', '.github/workflows/gallery.yml']
+    paths: ['src/**', 'samples/Gallery/**', 'samples/Gallery.Browser/**', 'Directory.Build.props', 'global.json', 'scripts/check-browser.cjs', '.github/workflows/gallery.yml']
   workflow_dispatch:
     inputs:
       deploy:
@@ -22,7 +22,9 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
-      - run: dotnet workload install wasm-tools
+      - run: |
+          dotnet --version | grep '^10[.]'
+          dotnet workload install wasm-tools
       - run: dotnet test -c Release
       - name: Publish only the synthetic gallery
         run: |
@@ -33,6 +35,16 @@ jobs:
           test -s _framework/dotnet.js
           test -n "$(find _framework -name '*.wasm' -print -quit)"
           du -sh .
+      - name: Launch and render Chrome at the Pages subpath
+        run: |
+          mkdir "$RUNNER_TEMP/preview"
+          ln -s "$RUNNER_TEMP/gallery/wwwroot" "$RUNNER_TEMP/preview/AxisKit.Avalonia"
+          npm install --prefix "$RUNNER_TEMP/smoke" --ignore-scripts --no-audit --no-save playwright-core@1.56.1
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory "$RUNNER_TEMP/preview" > "$RUNNER_TEMP/server.log" 2>&1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          export NODE_PATH="$RUNNER_TEMP/smoke/node_modules" CHROME_PATH="$(command -v google-chrome)"
+          node scripts/check-browser.cjs
       - if: ${{ !inputs.deploy }}
         uses: actions/upload-artifact@v4
         with:

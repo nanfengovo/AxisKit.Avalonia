@@ -23,6 +23,8 @@ public sealed class FormField : ContentControl
         AvaloniaProperty.Register<FormField, bool>(nameof(ValidateOnLostFocus), true);
     public static readonly StyledProperty<FieldRule<object?>?> ValidatorProperty =
         AvaloniaProperty.Register<FormField, FieldRule<object?>?>(nameof(Validator));
+    public static readonly StyledProperty<Func<object?, CancellationToken, Task<string?>>?> AsyncValidatorProperty =
+        AvaloniaProperty.Register<FormField, Func<object?, CancellationToken, Task<string?>>?>(nameof(AsyncValidator));
     public static readonly DirectProperty<FormField, string?> FeedbackProperty =
         AvaloniaProperty.RegisterDirect<FormField, string?>(nameof(Feedback), field => field.Feedback);
 
@@ -33,7 +35,14 @@ public sealed class FormField : ContentControl
     public string RequiredMessage { get => GetValue(RequiredMessageProperty); set => SetValue(RequiredMessageProperty, value); }
     public bool ValidateOnLostFocus { get => GetValue(ValidateOnLostFocusProperty); set => SetValue(ValidateOnLostFocusProperty, value); }
     public FieldRule<object?>? Validator { get => GetValue(ValidatorProperty); set => SetValue(ValidatorProperty, value); }
+    public Func<object?, CancellationToken, Task<string?>>? AsyncValidator
+    {
+        get => GetValue(AsyncValidatorProperty);
+        set => SetValue(AsyncValidatorProperty, value);
+    }
     public string? Feedback => _feedback;
+    public bool IsValidating => _pending != null;
+    private CancellationTokenSource? _pending;
 
     private string? _feedback;
     private string? _validationError;
@@ -43,7 +52,7 @@ public sealed class FormField : ContentControl
     private Control? _editor;
     private readonly List<IDisposable> _bindings = [];
 
-    public bool Validate() => Validate(Content switch
+    private object? CurrentValue() => Content switch
     {
         TextBox text => text.Text,
         SearchSelect search => search.SelectedItem,
@@ -51,10 +60,52 @@ public sealed class FormField : ContentControl
         SelectingItemsControl list => list.SelectedItem,
         ToggleButton toggle => toggle.IsChecked,
         _ => Content
-    });
+    };
+
+    public bool Validate() => Validate(CurrentValue());
+
+    /// <summary>Run local checks first. Input changes, reset or a newer call invalidate a pending result.</summary>
+    public async Task<bool> ValidateAsync(CancellationToken cancellationToken = default)
+    {
+        var value = CurrentValue();
+        if (!Validate(value) || cancellationToken.IsCancellationRequested) return false;
+        if (AsyncValidator is not { } validate) return true;
+
+        using var request = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        _pending = request;
+        UpdateFeedback();
+        try
+        {
+            var error = await validate(value, request.Token);
+            if (_pending != request || request.IsCancellationRequested || !Equals(value, CurrentValue()))
+                return false;
+            _validationError = error;
+            return !HasError;
+        }
+        catch (OperationCanceledException) when (request.IsCancellationRequested)
+        {
+            return false;
+        }
+        finally
+        {
+            if (_pending == request)
+            {
+                _pending = null;
+                UpdateFeedback();
+            }
+        }
+    }
+
+    private void CancelPending()
+    {
+        var previous = _pending;
+        _pending = null;
+        previous?.Cancel();
+    }
 
     public bool Validate(object? value)
     {
+        CancelPending();
         _validated = true;
         _validationError = IsRequired ? FieldRules.Required(RequiredMessage)(value) : null;
         _validationError ??= Validator?.Invoke(value);
@@ -64,6 +115,7 @@ public sealed class FormField : ContentControl
 
     public void ResetValidation()
     {
+        CancelPending();
         _validated = false;
         _validationError = null;
         UpdateFeedback();
@@ -74,7 +126,7 @@ public sealed class FormField : ContentControl
     private void UpdateFeedback()
     {
         var error = !string.IsNullOrEmpty(Error) ? Error : _validationError;
-        SetAndRaise(FeedbackProperty, ref _feedback, HasError ? error : Help);
+        SetAndRaise(FeedbackProperty, ref _feedback, HasError ? error : IsValidating ? "正在校验…" : Help);
         PseudoClasses.Set(":invalid", HasError);
     }
 
@@ -95,6 +147,8 @@ public sealed class FormField : ContentControl
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         _attached = false;
+        CancelPending();
+        UpdateFeedback();
         AttachEditor();
         base.OnDetachedFromVisualTree(e);
     }
@@ -140,6 +194,8 @@ public sealed class FormField : ContentControl
         }
         else if (change.Property == ErrorProperty || change.Property == HelpProperty)
             UpdateFeedback();
+        else if (change.Property == AsyncValidatorProperty && _validated)
+            Validate();
         else if (_attached && change.Property == IsKeyboardFocusWithinProperty && ValidateOnLostFocus &&
                  !IsKeyboardFocusWithin && Content is not SearchSelect { IsDropDownOpen: true })
             Validate();

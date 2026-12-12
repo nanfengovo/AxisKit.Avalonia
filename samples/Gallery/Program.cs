@@ -18,7 +18,11 @@ public sealed partial class App
         {
             var window = new CatalogWindow();
             desktop.MainWindow = window;
-            if (desktop.Args is ["--capture", var file, var variant, ..])
+            if (desktop.Args is ["--review", var directory])
+            {
+                window.Opened += async (_, _) => await ReviewCapture.Run(window, directory);
+            }
+            else if (desktop.Args is ["--capture", var file, var variant, ..])
             {
                 RequestedThemeVariant = variant == "dark" ? ThemeVariant.Dark : ThemeVariant.Light;
                 window.Opened += (_, _) => DispatcherTimer.RunOnce(() =>

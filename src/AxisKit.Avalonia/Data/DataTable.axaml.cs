@@ -32,6 +32,7 @@ public partial class DataTable : UserControl
     /// <summary>Optional factory for custom cells. Supply before assigning Source. Null uses the formatted text.</summary>
     public Func<TableRow, int, Control?>? CellFactory { get; set; }
 
+    internal ProTable? Features { get; set; }
     private bool _updating;
     private double _minimumWidth;
 
@@ -49,6 +50,11 @@ public partial class DataTable : UserControl
                 source.SelectedIndex = Body.SelectedIndex;
         };
         Horizontal.SizeChanged += (_, _) => Fit();
+        Horizontal.ScrollChanged += (_, _) =>
+        {
+            if (Features is { } features)
+                features.PinnedOffset.X = Math.Min(0, Horizontal.Offset.X + Horizontal.Viewport.Width - Horizontal.Extent.Width);
+        };
         Configure();
     }
 
@@ -111,7 +117,7 @@ public partial class DataTable : UserControl
     private void OnSelectionChanged(object? sender, EventArgs e) =>
         Body.SelectedIndex = Source?.SelectedIndex ?? -1;
 
-    private void Configure()
+    internal void Configure()
     {
         Actions.Content = Toolbar;
         Actions.IsVisible = Toolbar != null;
@@ -120,7 +126,9 @@ public partial class DataTable : UserControl
         Pager.IsVisible = ShowPagination;
         Header.Children.Clear();
         var columns = Source?.Columns ?? [];
-        _minimumWidth = columns.Sum(c => c.Width > 0 ? c.Width : 96);
+        _minimumWidth = columns.Where((_, i) => Features?.IsColumnVisible(i) != false)
+            .Sum(c => c.Width > 0 ? c.Width : 96);
+        if (Features is { } pro) _minimumWidth += 44 + pro.ActionWidth;
         Fit();
         Header.ColumnDefinitions = Definitions(columns);
         for (var i = 0; i < columns.Count; i++)
@@ -141,9 +149,11 @@ public partial class DataTable : UserControl
                 title.Margin = new Thickness(12, 6);
                 title.MinHeight = 22;
             }
-            Grid.SetColumn(cell, i);
+            Grid.SetColumn(cell, i + (Features == null ? 0 : 1));
+            cell.IsVisible = Features?.IsColumnVisible(i) != false;
             Header.Children.Add(cell);
         }
+        Features?.Decorate(Header, null);
         // Discard containers for the old schema before installing the new template.
         _updating = true;
         try
@@ -180,10 +190,11 @@ public partial class DataTable : UserControl
                 IRemoteTableState { Error: { } message } => message,
                 _ => string.IsNullOrWhiteSpace(query) ? "暂无数据" : "没有匹配的记录"
             };
+            Features?.SyncPage();
             if (source is null)
                 return;
 
-            for (var i = 0; i < Header.Children.Count; i++)
+            for (var i = 0; i < source.Columns.Count; i++)
             {
                 if (Header.Children[i] is not Button { Content: TextBlock text } button)
                     continue;
@@ -213,26 +224,42 @@ public partial class DataTable : UserControl
         VerticalAlignment = VerticalAlignment.Center
     };
 
-    private static ColumnDefinitions Definitions(IReadOnlyList<ITableColumn> columns)
+    private ColumnDefinitions Definitions(IReadOnlyList<ITableColumn> columns)
     {
         var definitions = new ColumnDefinitions();
-        foreach (var column in columns)
-            definitions.Add(new ColumnDefinition(column.Width == 0 ? GridLength.Star : new GridLength(column.Width)));
+        if (Features != null) definitions.Add(new ColumnDefinition(new GridLength(44)));
+        var flexible = false;
+        for (var i = 0; i < columns.Count; i++)
+        {
+            var width = columns[i].Width;
+            var length = Features?.IsColumnVisible(i) == false ? new GridLength(0)
+                : width == 0 ? GridLength.Star : new GridLength(width);
+            flexible |= length.IsStar;
+            definitions.Add(new ColumnDefinition(length));
+        }
+        if (Features is { ActionWidth: > 0 } pro)
+        {
+            if (!flexible) definitions.Add(new ColumnDefinition(GridLength.Star));
+            definitions.Add(new ColumnDefinition(new GridLength(pro.ActionWidth)));
+        }
         return definitions;
     }
 
     private Grid CreateRow(IReadOnlyList<ITableColumn> columns, TableRow row)
     {
         var grid = new Grid { ColumnDefinitions = Definitions(columns) };
+        if (Features != null) grid.MinHeight = Features.RowHeight;
         for (var i = 0; i < columns.Count; i++)
         {
+            if (Features?.IsColumnVisible(i) == false) continue;
             var value = CellFactory?.Invoke(row, i) ?? Text(row.Cells[i]);
-            var cell = new Border { Padding = new Thickness(12, 9), Child = value, BorderThickness = new Thickness(0, 1, 0, 0) };
+            var cell = new Border { Padding = new Thickness(12, Features?.Compact == true ? 3 : 9), Child = value, BorderThickness = new Thickness(0, 1, 0, 0) };
             cell.Bind(Border.BorderBrushProperty, cell.GetResourceObservable("AxisStroke"));
             AutomationProperties.SetName(cell, $"{columns[i].Title} {row.Cells[i]}");
-            Grid.SetColumn(cell, i);
+            Grid.SetColumn(cell, i + (Features == null ? 0 : 1));
             grid.Children.Add(cell);
         }
+        Features?.Decorate(grid, row);
         return grid;
     }
 }

@@ -127,7 +127,7 @@ public partial class Workspace : UserControl
         AgentView.IsEnabled = Available && !Matches;
         AgentView.IsVisible = !Ended;
         Confirm.IsEnabled = Matches;
-        Cancel.IsVisible = !Ended;
+        Origin.IsVisible = Cancel.IsVisible = !Ended;
         Restart.IsVisible = Ended;
     }
 

@@ -71,6 +71,22 @@ public partial class TraceViewer : UserControl
             Refresh();
     }
 
+    /// <summary>Reveal the newest visible record with this correlation and pause following.</summary>
+    public bool SelectByCorrelation(string id)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(id);
+        Refresh();
+        for (int i = 0; i < Rows.ItemCount; i++)
+        {
+            if (Rows.Items[i] is not TraceEntry entry || entry.Correlation != id) continue;
+            FollowLatest = false;
+            Rows.SelectedIndex = i;
+            Rows.ScrollIntoView(i);
+            return true;
+        }
+        return false;
+    }
+
     public void Refresh()
     {
         Tone? tone = LevelBox.SelectedIndex switch
@@ -94,7 +110,7 @@ public partial class TraceViewer : UserControl
             if (!FollowLatest && previous is not null)
                 index = unchanged ? Rows.SelectedIndex : Rows.Items.IndexOf(previous);
             Rows.SelectedIndex = index >= 0 || entries.Count == 0 ? index : 0;
-            if (FollowLatest && entries.Count > 0) Rows.ScrollIntoView(0);
+            if (FollowLatest && entries.Count > 0 && Rows.IsLoaded) Rows.ScrollIntoView(0);
         }
         finally { _refreshing = false; }
         Empty.IsVisible = entries.Count == 0;
@@ -147,7 +163,12 @@ public partial class TraceViewer : UserControl
                 document.WriteTo(writer);
             return Encoding.UTF8.GetString(buffer.GetBuffer(), 0, (int)buffer.Length);
         }
-        catch (JsonException) { return null; }
+        // Parse can accept an escaped, unmatched UTF-16 surrogate that WriteTo rejects.
+        catch (Exception ex) when (ex is JsonException or InvalidOperationException or EncoderFallbackException
+            or ArgumentException { InnerException: EncoderFallbackException })
+        {
+            return null;
+        }
     }
 
     private async void CopyRaw(object? sender, global::Avalonia.Interactivity.RoutedEventArgs args)

@@ -16,16 +16,6 @@ namespace Gallery;
 
 public partial class CatalogView
 {
-    private void Inputs()
-    {
-        Example("前缀、后缀与清空", Stack(true, new Input { Prefix = new LineIcon { NameKey = Glyph.Search }, Placeholder = "搜索项目", Width = 240 },
-            new Input { Text = "axis", Suffix = ".example", Width = 210 }), """<f:Input Text="axis" Suffix=".example" AllowClear="True" />""");
-        Example("密码显隐", new Input { IsPassword = true, AllowReveal = true, Placeholder = "输入示例文字", MaxWidth = 360, HorizontalAlignment = HorizontalAlignment.Left },
-            """<f:Input IsPassword="True" AllowReveal="True" Placeholder="输入示例文字" />""");
-        Example("带单位的数值", new NumberInput { Value = 25, Minimum = 0, Maximum = 100, Increment = 5, Unit = "%", Width = 180, HorizontalAlignment = HorizontalAlignment.Left },
-            """<f:NumberInput Value="25" Minimum="0" Maximum="100" Increment="5" Unit="%" />""");
-    }
-
     private void Choices()
     {
         Example("可搜索的选项", new SearchSelect { ItemsSource = new[] { "北京", "杭州", "成都", "上海", "深圳" }, Placeholder = "选择城市", Width = 278, HorizontalAlignment = HorizontalAlignment.Left },
@@ -35,65 +25,6 @@ public partial class CatalogView
         Example("原生布尔与互斥选择", Stack(true, new CheckBox { Content = "自动保存", IsChecked = true }, new RadioButton { Content = "公开", GroupName = "visibility", IsChecked = true },
             new RadioButton { Content = "私有", GroupName = "visibility" }, new ToggleSwitch { IsChecked = true, OnContent = "启用", OffContent = "关闭" }),
             """<CheckBox Content="自动保存" IsChecked="True" />""");
-    }
-
-    private void Form()
-    {
-        var name = new Input { Placeholder = "给项目起一个名称" };
-        var type = new SearchSelect { ItemsSource = new[] { "设计", "研发", "测试" }, Placeholder = "选择分组" };
-        var field = new FormField { Label = "项目名称", Content = name, IsRequired = true, Help = "用于侧栏和搜索结果" };
-        var group = new FormField { Label = "所属分组", Content = type, IsRequired = true };
-        var submit = Action("保存", () =>
-        {
-            if (field.Validate() & group.Validate()) Feedback.ShowMessage("校验通过，示例未写入磁盘", Tone.Success);
-        }, ButtonKind.Primary, Glyph.Check);
-        var reset = Action("重置", () => { name.Text = null; type.SelectedItem = null; field.ResetValidation(); group.ResetValidation(); });
-        var form = Stack(false, field, group, Stack(true, submit, reset));
-        form.Width = 390;
-        form.HorizontalAlignment = HorizontalAlignment.Left;
-        Example("必填校验与重置", form, """
-            <f:FormField Label="项目名称" IsRequired="True" Help="用于侧栏和搜索结果">
-              <f:Input Placeholder="给项目起一个名称" />
-            </f:FormField>
-            """);
-    }
-
-    private sealed record Sample(string Name, string Type, int Size, string State);
-
-    private void Table()
-    {
-        var items = new[] {new Sample("图标资源","SVG",24,"已发布"),new("组件清单","JSON",9,"草稿"),new("布局规范","PDF",128,"已发布"),
-            new("设计源文件","FIG",514,"审核中"),new("交互原型","HTML",75,"草稿"),new("变更说明","MD",10,"已发布"),new("共用样式","AXAML",18,"审核中")};
-        var data = new TableState<Sample>(items, [new("文件名", s => s.Name), new("类型", s => s.Type, 110), new("大小 (KB)", s => s.Size, 136), new("状态", s => s.State, 130)], 4, rowKey: s => s.Name);
-        var table = new DataTable { Height = 306, CellFactory = (row, col) => col == 3 && row.Item is Sample s ? Badge(s.State, s.State == "已发布" ? Tone.Success : s.State == "草稿" ? Tone.Neutral : Tone.Warning) : null, Source = data };
-        var states = new[] { "全部", "已发布", "审核中", "草稿" };
-        var filters = new Segmented { ItemsSource = states, Width = 274, SelectedIndex = 0 };
-        filters.SelectionChanged += (_, _) =>
-        {
-            data.Replace(filters.SelectedIndex <= 0 ? items : items.Where(s => s.State == states[filters.SelectedIndex]));
-            data.Pages.Current = 1;
-        };
-        table.Toolbar = filters;
-        Example("筛选、排序与自定义单元格", table, """
-            var data = new TableState<string>(["A","B","C"], [new("名称", s => s)], pageSize: 2);
-            var filters = new Segmented { ItemsSource = new[] { "全部", "A" }, SelectedIndex = 0 };
-            filters.SelectionChanged += (_, _) => data.Replace(filters.SelectedIndex == 1 ? ["A"] : ["A", "B"]);
-            var table = new DataTable { Source = data, Toolbar = filters };
-            """);
-        Example("独立翻页", new Pagination { Model = new PageState(86, 10) }, """var pager = new Pagination { Model = new PageState(86, 10) };""");
-        RemoteTable();
-    }
-
-    private void Display()
-    {
-        Example("状态标签", Stack(true, Badge("等待", Tone.Neutral), Badge("同步中", Tone.Info), Badge("成功", Tone.Success), Badge("警告", Tone.Warning), Badge("失败", Tone.Error)),
-            """<c:StatusBadge Tone="Success" Content="成功" />""");
-        var stats = Stack(true, new Statistic { Title = "请求数", Value = "1,248", Width = 156 }, new Statistic { Title = "成功率", Value = "99.8", Tone = Tone.Success, Suffix = "%", Width = 156 },
-            new Statistic { Title = "平均响应", Value = "19.4", Suffix = "ms", Tone = Tone.Info });
-        Example("统计数值与趋势", Stack(false, stats, new TrendPlot { Values = Curve, Unit = "ms", Height = 170 }), """
-            <d:Statistic Title="成功率" Value="99.8" Suffix="%" Tone="Success" />
-            <c:TrendPlot Values="{Binding Samples}" Unit="ms" />
-            """);
     }
 
     private void Flow()
@@ -113,28 +44,72 @@ public partial class CatalogView
             """Feedback.ShowMessage("已保存", Tone.Success);""");
         Example("可关闭提醒", new Alert { Title = "即将结束", Description = "请在离开前保存当前草稿。", Tone = Tone.Warning, IsClosable = true },
             """<o:Alert Title="即将结束" Tone="Warning" IsClosable="True" />""");
+        var skeleton = Stack(false, new Skeleton { Width = 124, Height = 14, HorizontalAlignment = HorizontalAlignment.Left },
+            new Skeleton { Height = 11 }, new Skeleton { Width = 185, Height = 11, HorizontalAlignment = HorizontalAlignment.Left });
+        skeleton.Width = 242;
+        var preview = Stack(true, new Skeleton { Width = 54, Height = 54, CornerRadius = new CornerRadius(27) }, skeleton);
+        Example("内容骨架", preview, """<c:Skeleton Height="14" Width="124"/>""");
         Example("空态与等待", Stack(true, new Empty { Description = "暂无内容", Width = 236 }, new Loading { Description = "正在读取…", Width = 236 }),
             """<o:Empty Description="暂无内容" />""");
     }
 
     private void Overlays()
     {
-        var open = Action("打开对话框", null, ButtonKind.Primary);
-        open.Click += async (_, _) => Feedback.ShowMessage(await Feedback.ShowDialogAsync("应用设置", "确认使用这组示例设置？", "应用", "取消") ? "已应用" : "已取消", Tone.Info);
-        var drawer = Action("编辑属性", null, ButtonKind.Subtle, Glyph.Edit);
+        var name = new TextBlock { Text = "产品设计组", Classes = { "axis-heading" } };
+        var layouts = new[] { "网格", "列表" };
+        int layout = 0;
+        bool notify = true;
+        string Summary() => $"{layouts[layout]}布局   ·   {(notify ? "接收更新提醒" : "已静音")}";
+        var summary = Muted(Summary());
+        var drawer = Action("编辑属性", null, ButtonKind.Default, Glyph.Edit);
         drawer.Click += async (_, _) =>
         {
-            var field = new FormField { Label = "显示名称", Content = new Input { Text = "工作区" } };
-            if (await Feedback.ShowDrawerAsync("属性", field, "保存", "取消")) Feedback.ShowMessage("已保存", Tone.Success);
+            var field = new Input { Text = name.Text };
+            var modes = new Segmented { ItemsSource = layouts, SelectedIndex = layout };
+            var alerts = new ToggleSwitch { IsChecked = notify, OnContent = "接收更新提醒", OffContent = "静音" };
+            var editor = Stack(false, Muted("设置此工作区在展厅中的显示方式。"),
+                new FormField { Label = "显示名称", Content = field },
+                new FormField { Label = "默认布局", Content = modes }, alerts);
+            if (!await Feedback.ShowDrawerAsync("工作区属性", editor, "保存", "取消")) return;
+            name.Text = string.IsNullOrWhiteSpace(field.Text) ? name.Text : field.Text.Trim();
+            layout = modes.SelectedIndex == 1 ? 1 : 0;
+            notify = alerts.IsChecked == true;
+            summary.Text = Summary();
+            Feedback.ShowMessage("已保存工作区属性", Tone.Success);
         };
-        Example("异步确认", Stack(true, open, drawer), """
-            var confirmed = await Feedback.ShowDialogAsync("应用设置", "确认应用？", "应用", "取消");
-            var saved = await Feedback.ShowDrawerAsync("属性", new TextBox(), "保存", "取消");
+        var identity = Stack(true, new Avatar { Diameter = 48, Content = new LineIcon { NameKey = Glyph.Layers } },
+            Stack(false, name, summary));
+        var profile = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = 14 };
+        Grid.SetColumn(drawer, 1);
+        profile.Children.Add(identity);
+        profile.Children.Add(drawer);
+        Example("属性抽屉", profile, """
+            if (await Feedback.ShowDrawerAsync("工作区属性", editor, "保存", "取消"))
+                SaveDraft();
+            """);
+        var open = Action("打开对话框", null, ButtonKind.Primary, Glyph.Check);
+        var applied = Muted("尚未应用");
+        open.Click += async (_, _) =>
+        {
+            var body = Stack(false, Muted("将以下偏好应用到本次展厅会话。"), Mini(Stack(false,
+                new TextBlock { Text = name.Text, TextWrapping = global::Avalonia.Media.TextWrapping.Wrap }, Muted(Summary()))));
+            if (!await Feedback.ShowDialogAsync("应用工作区设置", body, "应用", "取消")) return;
+            applied.Text = $"上次应用   ·   {name.Text}   /   {Summary()}";
+            Feedback.ShowMessage("已应用", Tone.Success);
+        };
+        Example("确认变更", Stack(false, Stack(true, Badge("本地预览", Tone.Info), Muted("取消或按 Esc 可保留原有设置。")),
+            Stack(true, open, applied)), """
+            var confirmed = await Feedback.ShowDialogAsync("应用工作区设置", preview, "应用", "取消");
             """);
     }
 
     private void Scene()
     {
+        Example("路线对比与空间标注", SpatialDemo(), """
+            var hud = new SceneHud { Scene = SceneSamples.Workshop(.35), Height = 394 };
+            hud.Prediction = new GhostPathLayer([new(-7,-3), new(0,-3), new(0,3), new(7,3)],
+                TimeSpan.FromSeconds(84), TimeSpan.FromSeconds(68));
+            """);
         var scene = new SceneViewport { Scene = SceneSamples.Workshop(), Height = 386,
             SuggestedTarget = new(SceneObjectKind.Vehicle, "V-01") };
         var picked = Muted("建议 V-01，点击对象查看选择。按 Esc 清空。");
@@ -149,21 +124,13 @@ public partial class CatalogView
 
     private void Agents()
     {
+        Example("空间指令与证据核对", IntelligenceDemo(), """
+            var surface = A2UiSurface.CreateLocal();
+            var composer = new AgentComposer { Commands = ["调整采样"] };
+            composer.Mention(new AgentEntity("V-01", "V-01"));
+            """);
         Example("工具审批与执行结果", AgentDemo(), """
             <a:AgentActivityView Session="{Binding Session}" Title="运行活动" />
             """);
-        var surface = new A2UiSurface();
-        const string json = """
-            {"version":"1.0","createSurface":{"surfaceId":"demo",
-             "catalogId":"https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
-             "components":[{"id":"root","component":"Button","child":"caption","action":{"event":{"name":"confirm"}}},
-                           {"id":"caption","component":"Text","text":"确认预览"}]}}
-            """;
-        surface.Apply(json);
-        var view = new A2UiView { Surface = surface };
-        view.ActionRequested += (_, e) => { if (e.Name == "confirm") Feedback.ShowMessage("宿主收到 confirm", Tone.Success); };
-        Example("A2UI · 原生渲染", view, json);
-        Example("AG-UI · 运行事件", Action("打开组合示例", OpenPreview, ButtonKind.Primary, Glyph.Play),
-            """{"type":"RUN_STARTED","threadId":"gallery","runId":"demo"}""");
     }
 }

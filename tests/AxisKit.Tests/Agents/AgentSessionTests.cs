@@ -16,6 +16,62 @@ public sealed class AgentSessionTests
     internal const string Resume = """{"type":"RUN_STARTED","threadId":"demo","runId":"next"}""";
     internal const string Result = """{"type":"TOOL_CALL_RESULT","messageId":"m1","toolCallId":"c1","content":"fixture"}""";
     internal const string Finish = """{"type":"RUN_FINISHED","threadId":"demo","runId":"next"}""";
+
+    internal static AgentSession WithArguments(string arguments)
+    {
+        var session = new AgentSession();
+        session.Apply(Start);
+        session.Apply(Open);
+        session.Apply(JsonSerializer.Serialize(new { type = "TOOL_CALL_ARGS", toolCallId = "c1", delta = arguments }));
+        return session;
+    }
+
+    [Theory]
+    [InlineData("""{"x":"\uD800"}""")]
+    [InlineData("""{"\uDC00":1}""")]
+    [InlineData("""{"a":[{"\uD800":true}]}""")]
+    [InlineData("""{"a":["\uDC00"]}""")]
+    [InlineData("""{"a":"\uD800\uD800"}""")]
+    public void RejectsMalformedArgumentsBeforeNotificationOrApproval(string arguments)
+    {
+        var session = WithArguments(arguments);
+        var previous = session.Tools;
+        var changes = 0;
+        session.Changed += (_, _) => changes++;
+
+        Assert.ThrowsAny<JsonException>(() => session.Apply(End));
+        Assert.ThrowsAny<JsonException>(() => session.Apply(Pause));
+        Assert.False(session.Decide("i1", AgentChoice.Approve));
+        Assert.Null(session.Pending);
+        Assert.Same(previous, session.Tools);
+        Assert.Equal(arguments, Assert.Single(session.Tools).Arguments);
+        Assert.False(session.Tools[0].ArgumentsComplete);
+        Assert.Equal(0, changes);
+    }
+
+    [Theory]
+    [InlineData(0xD800)]
+    [InlineData(0xDC00)]
+    public void ReportsUnpairedUtf16InKeysAndValuesAsJsonErrors(int codeUnit)
+    {
+        // Construct at runtime so metadata serialization cannot replace invalid UTF-16.
+        var invalid = ((char)codeUnit).ToString();
+        var session = new AgentSession();
+        Assert.ThrowsAny<JsonException>(() => session.Apply(Start.Replace("demo", invalid)));
+        Assert.ThrowsAny<JsonException>(() => session.Apply(Start.Replace("threadId", invalid)));
+        Assert.Equal(AgentPhase.Idle, session.Phase);
+        Assert.True(session.Apply(Start));
+    }
+
+    [Fact]
+    public void RejectsInvalidUnicodeInUnusedFieldsBeforeApplyingTheEvent()
+    {
+        var session = new AgentSession();
+        var invalid = Start.Replace("\"demo\"", """ "demo","extra":[{"bad":"\uD800"}] """);
+        Assert.ThrowsAny<JsonException>(() => session.Apply(invalid));
+        Assert.Equal(AgentPhase.Idle, session.Phase);
+    }
+
     internal static AgentSession Proposal(bool pause = true)
     {
         var session = new AgentSession();

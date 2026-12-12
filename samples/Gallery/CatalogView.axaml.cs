@@ -25,37 +25,34 @@ public partial class CatalogView : UserControl
         _pages = [
             new("home","工作台","Dashboard","","在场景里核对 Agent 建议的对象，查看每次选择产生的事件。",Dashboard),
             new("all","组件总览","Overview","","按使用场景浏览控件。选择分类即可试用组件、查看用法与复制代码。",Overview),
-            new("button","按钮","Button","通用","将同一组操作按优先级排列。忙碌时保留原始文字，阻止重复触发。",Buttons),
+            new("button","按钮","Button","通用","将同一组操作按优先级排列。忙碌时保持原有尺寸，阻止重复触发。",Buttons),
             new("icon","图标","Icon","通用","以 24 单位网格绘制的矢量线条，支持自定义路径。点击图标复制用法。",Icons),
             new("design","设计规范","Foundations","通用","语义颜色、排版与尺寸。切换明暗模式可以实时对照同一组资源。",Foundations),
             new("layout","卡片与布局","Card","布局与导航","面板支持标题、额外操作和任意内容。使用原生 Grid 和 StackPanel 编排布局。",Cards),
             new("nav","导航","Navigation","布局与导航","菜单、面包屑与分段选择共享页面状态。方向键可移动菜单选项。",NavigationPreview),
-            new("input","输入框","Input","数据录入","原生文本编辑，支持前后缀、清空、密码显隐和数值范围。",Inputs),
+            new("input","输入框","Input","数据录入","原生文本编辑，支持前后缀、清空、密码显隐和数值范围。",EnterpriseInputs),
             new("select","选择器","Select","数据录入","选择少量互斥选项时使用分段控件，长列表支持键盘搜索。",Choices),
-            new("form","表单","Form","数据录入","标签、帮助与错误提示在同一个字段中组合。试着提交空值。",Form),
-            new("table","表格与分页","Table","数据展示","输入关键词、选择行或点击列标题排序。表格状态与分页逻辑可以脱离界面独立使用。",Table),
-            new("status","状态与指标","Display","数据展示","用文字、色彩和单位表达状态。图表横轴采用样本序号。",Display),
+            new("form","表单","Form","数据录入","标签、帮助与错误提示在同一个字段中组合。试着提交空值。",EnterpriseForm),
+            new("table","表格与分页","Table","数据展示","输入关键词、选择行或点击列标题排序。表格状态与分页逻辑可以脱离界面独立使用。",EnterpriseTable),
+            new("status","状态与指标","Display","数据展示","用文字、色彩和单位表达状态。图表横轴采用样本序号。",EnterpriseDisplay),
             new("flow","步骤与日志","Timeline","数据展示","按事件顺序查看步骤，选中一条日志即可复制详情。",Flow),
             new("message","提示与空态","Feedback","反馈","短提示用于告知操作结果。需要用户持续关注的内容请保留在页面内。",Messages),
             new("overlay","对话框与抽屉","Overlay","反馈","在当前窗口中确认决定或编辑少量信息。按 Esc 取消。",Overlays),
-            new("scene","三维视口","3D","扩展","拖动旋转，滚轮缩放，Home 复位。合成几何数据使用正交投影。",Scene),
-            new("agent","Agent 工具","AG-UI · A2UI","扩展","核对工具参数，决定是否授权，再查看工具返回的结果。",Agents)
+            new("scene","三维视口","3D","扩展","切换图层，拖动旋转，比较实线路线与虚线建议。点击对象即可将其加入对话。",Scene),
+            new("agent","Agent 工具","AG-UI · A2UI","扩展","从空间对象发起指令，查看过程、核对参数变更，再沿引用回到原始事件。",Agents)
         ];
         _state = new(_pages.Select(p => new NavItem(p.Key, p.Name, p.Group, p.Alias)), "home");
         Navigation.ItemTemplate = new FuncDataTemplate<NavRow>((row, _) => row == null ? null : MenuRow(row));
         Navigation.Model = _state;
-        Collapse.Click += (_, _) => Rail.IsVisible = !Rail.IsVisible;
+        SetupShell();
         Explore.Click += (_, _) => Navigate("all");
-        KeyDown += (_, e) =>
+        AttachedToVisualTree += (_, e) =>
         {
-            bool desktopKey = e.Key == Key.K && e.KeyModifiers is KeyModifiers.Meta or KeyModifiers.Control;
-            bool browserKey = OperatingSystem.IsBrowser() && e.Key == Key.OemQuestion
-                && e.KeyModifiers == KeyModifiers.None && e.Source is not TextBox;
-            if (!desktopKey && !browserKey) return;
-            Rail.IsVisible = true;
-            Filter.Focus();
-            Filter.SelectAll();
-            e.Handled = true;
+            if (e.Root is TopLevel host) host.KeyDown += FocusSearch;
+        };
+        DetachedFromVisualTree += (_, e) =>
+        {
+            if (e.Root is TopLevel host) host.KeyDown -= FocusSearch;
         };
         _state.Changed += (_, _) => ShowPage(_state.SelectedKey!);
         Filter.TextChanged += (_, _) =>
@@ -80,13 +77,22 @@ public partial class CatalogView : UserControl
             ToolTip.SetTip(Filter, "按 / 搜索组件");
         }
         Demo.Click += (_, _) => OpenPreview();
-        ThemeSwitch.Click += (_, _) => Application.Current!.RequestedThemeVariant =
-            ActualThemeVariant == ThemeVariant.Dark ? ThemeVariant.Light : ThemeVariant.Dark;
+        ThemeSwitch.Click += (_, _) => SwitchTheme();
         ActualThemeVariantChanged += (_, _) => ThemeSwitch.Icon = ActualThemeVariant == ThemeVariant.Dark ? Glyph.Sun : Glyph.Moon;
         ShowPage("home");
     }
 
     public event EventHandler? PreviewRequested;
+
+    private void FocusSearch(object? sender, KeyEventArgs e)
+    {
+        bool desktopKey = e.Key == Key.K && e.KeyModifiers is KeyModifiers.Meta or KeyModifiers.Control;
+        bool browserKey = OperatingSystem.IsBrowser() && (e.Key == Key.OemQuestion || e.PhysicalKey == PhysicalKey.Slash)
+            && e.KeyModifiers == KeyModifiers.None && e.Source is not TextBox;
+        if (!desktopKey && !browserKey) return;
+        OpenCommands();
+        e.Handled = true;
+    }
 
     private void OpenPreview()
     {
@@ -96,7 +102,7 @@ public partial class CatalogView : UserControl
 
     private void Dashboard() => Examples.Children.Add(new Workspace());
 
-    private static StackPanel MenuRow(NavRow row)
+    private StackPanel MenuRow(NavRow row)
     {
         var glyph = row.Item.Key switch
         {
@@ -110,11 +116,18 @@ public partial class CatalogView : UserControl
         var label = new TextBlock { Text = row.Title, VerticalAlignment = VerticalAlignment.Center };
         var icon = new LineIcon { NameKey = glyph, Width = 16, Height = 16 };
         icon.Bind(LineIcon.ForegroundProperty, icon.GetResourceObservable("AxisMuted"));
+        if (_collapsed) label.IsVisible = false;
         var body = Stack(true, icon, label);
         body.Spacing = 10;
         var item = new Border { Classes = { "item" }, Padding = new Thickness(10, 6), CornerRadius = new CornerRadius(7), Child = body };
         var panel = new StackPanel();
-        if (row.ShowGroup)
+        if (_collapsed)
+        {
+            item.Padding = new Thickness(13, 9);
+            item.HorizontalAlignment = HorizontalAlignment.Center;
+            ToolTip.SetTip(item, row.Title);
+        }
+        if (row.ShowGroup && !_collapsed)
             panel.Children.Add(new TextBlock { Classes = { "axis-muted" }, Text = row.Group, Margin = new Thickness(10, 9, 0, 3) });
         panel.Children.Add(item);
         return panel;
@@ -129,7 +142,12 @@ public partial class CatalogView : UserControl
     private void ShowPage(string key)
     {
         if (_shown == key) return;
+        Feedback.ClearMessages();
+        if (_shown != null && _tabs.Contains(_shown))
+            _pagesByTab[_shown] = (Examples.Children.ToArray(), Scroll.Offset);
         _shown = key;
+        if (!_tabs.Contains(key)) _tabs.Add(key);
+        UpdateTabs();
         var page = _pages.Single(p => p.Key == key);
         PageTitle.Text = page.Name;
         Explore.IsVisible = key == "home";
@@ -139,8 +157,22 @@ public partial class CatalogView : UserControl
         Rules.Kind = key == "design" ? ButtonKind.Subtle : ButtonKind.Text;
         Home.Kind = key is "design" or "home" ? ButtonKind.Text : ButtonKind.Subtle;
         Examples.Children.Clear();
-        page.Render();
-        Scroll.ScrollToHome();
+        if (_pagesByTab.Remove(key, out var previous))
+        {
+            Examples.Children.AddRange(previous.Children);
+            Scroll.UpdateLayout();
+            Scroll.Offset = previous.Offset;
+        }
+        else
+        {
+            page.Render();
+            Scroll.ScrollToHome();
+            // Child lists may bring their initial selection into view during first layout.
+            global::Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+            {
+                if (_shown == key) Scroll.ScrollToHome();
+            }, global::Avalonia.Threading.DispatcherPriority.Loaded);
+        }
     }
 
     private static ActionButton Action(string text, Action? run = null, ButtonKind kind = ButtonKind.Default, Glyph icon = Glyph.None)
@@ -159,32 +191,46 @@ public partial class CatalogView : UserControl
 
     private static TextBlock Muted(string text) => new() { Text = text, Classes = { "axis-muted" }, TextWrapping = TextWrapping.Wrap };
 
-    private async void Copy(string text)
+    private async void Copy(string text, ActionButton? button = null)
     {
         try
         {
             var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
             if (clipboard == null) throw new InvalidOperationException();
             await clipboard.SetTextAsync(text);
-            Feedback.ShowMessage("已复制示例代码", Tone.Success);
+            if (button is null) Feedback.ShowMessage("已复制示例代码", Tone.Success);
+            else
+            {
+                button.Icon = Glyph.Check;
+                ToolTip.SetTip(button, "已复制");
+                await Task.Delay(1200);
+                button.Icon = Glyph.Copy;
+                ToolTip.SetTip(button, "复制代码");
+            }
         }
         catch (Exception) { Feedback.ShowMessage("剪贴板当前不可用", Tone.Warning); }
     }
 
     private void Example(string title, Control demo, string snippet)
     {
-        var source = new SelectableTextBlock { Text = snippet, FontFamily = "Menlo, Consolas, monospace", FontSize = 12, LineHeight = 20, TextWrapping = TextWrapping.Wrap };
-        var code = new Border { Child = source, Padding = new Thickness(16), CornerRadius = new CornerRadius(6), IsVisible = false };
+        var code = new Border
+        {
+            Child = new ScrollViewer { Content = new Border { Child = SourceText(snippet), Padding = new Thickness(14) } },
+            ClipToBounds = true, CornerRadius = new CornerRadius(6), IsHitTestVisible = false,
+            MaxHeight = 0, Opacity = 0, Transitions = CodeTransitions()
+        };
         code.Bind(BackgroundProperty, code.GetResourceObservable("AxisSubtle"));
-        var toggle = Action("代码", () => code.IsVisible = !code.IsVisible, ButtonKind.Text, Glyph.Code);
-        var copy = Action("复制", () => Copy(snippet), ButtonKind.Text, Glyph.Copy);
+        var toggle = Action("代码", null, ButtonKind.Text, Glyph.Code);
+        toggle.Click += (_, _) => ToggleSource(toggle, code);
+        var copy = Action("复制", null, ButtonKind.Text, Glyph.Copy);
+        copy.Click += (_, _) => Copy(snippet, copy);
         toggle.Size = copy.Size = ControlSize.Small;
         Examples.Children.Add(new SurfaceCard
         {
             Title = title,
-            Padding = new Thickness(20),
+
             Extra = Stack(true, toggle, copy),
-            Content = Stack(false, demo, code)
+            Content = new StackPanel { Children = { demo, code } }
         });
     }
 }

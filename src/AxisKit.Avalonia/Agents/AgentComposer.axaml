@@ -1,0 +1,20 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:AxisKit.Avalonia.Controls"
+             x:Class="AxisKit.Avalonia.Agents.AgentComposer">
+  <Border Background="{DynamicResource AxisPanel}" BorderBrush="{DynamicResource AxisFieldStroke}"
+          BorderThickness="1" CornerRadius="12" Padding="12,10" BoxShadow="{DynamicResource AxisSurfaceShadow}">
+    <StackPanel Spacing="7">
+      <WrapPanel x:Name="Chips" IsVisible="False"/>
+      <TextBox x:Name="Editor" Watermark="输入问题，@ 引用实体，/ 选择指令" TextWrapping="Wrap"
+               MaxHeight="134" MinHeight="52" AcceptsReturn="True" MaxLength="8192" Padding="4,3"
+               BorderThickness="0" Background="Transparent" AutomationProperties.Name="输入问题或指令"/>
+      <StackPanel x:Name="Suggestions" IsVisible="False" Spacing="3"/>
+      <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="6">
+        <c:ActionButton x:Name="AddReference" Content="@ 实体" Kind="Subtle" Size="Small"/>
+        <c:ActionButton Grid.Column="1" x:Name="AddCommand" Content="/ 指令" Kind="Subtle" Size="Small"/>
+        <c:ActionButton Grid.Column="3" x:Name="Submit" Content="发送" Icon="Send" Kind="Primary" Size="Small"/>
+      </Grid>
+    </StackPanel>
+  </Border>
+</UserControl>

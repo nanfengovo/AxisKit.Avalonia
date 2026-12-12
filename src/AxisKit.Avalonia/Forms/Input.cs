@@ -3,6 +3,7 @@ using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using AxisKit.Avalonia.Controls;
 
 namespace AxisKit.Avalonia.Forms;
 
@@ -33,9 +34,12 @@ public sealed class Input : TextBox
     protected override Type StyleKeyOverride => typeof(TextBox);
     private readonly ContentControl _prefix = Adornment(true);
     private readonly ContentControl _suffix = Adornment(false);
-    private readonly Button _clear = IconButton("M 1,0 L 6,5 L 11,0 L 12,1 L 7,6 L 12,11 L 11,12 L 6,7 L 1,12 L 0,11 L 5,6 L 0,1 Z");
-    private readonly Button _reveal = IconButton(
-        "M 0,6 Q 9,-6 18,6 Q 9,18 0,6 Z M 2,6 Q 9,15 16,6 Q 9,-3 2,6 Z M 6,6 A 3,3 0 1 0 12,6 A 3,3 0 1 0 6,6 Z", 16);
+    private static readonly Geometry Eye = StreamGeometry.Parse(
+        "M2 12C5 7 8 5 12 5C16 5 19 7 22 12C19 17 16 19 12 19C8 19 5 17 2 12ZM15 12A3 3 0 1 1 9 12A3 3 0 1 1 15 12");
+    private static readonly Geometry EyeOff = StreamGeometry.Parse(
+        "M3 3L21 21M9 5.5Q16 3 22 12Q21 14 19 15.5M5 8Q3 10 2 12Q8 22 16 18M9 10A3 3 0 0 0 14 15");
+    private readonly Button _clear = IconButton(new LineIcon { NameKey = Glyph.Close, Width = 15, Height = 15 });
+    private readonly Button _reveal = IconButton(new LineIcon { Width = 18, Height = 18 });
 
     public Input()
     {
@@ -84,25 +88,29 @@ public sealed class Input : TextBox
         _suffix.IsVisible = (_suffix.Content = Suffix) != null;
         var hasText = !string.IsNullOrEmpty(Text);
         _clear.IsVisible = AllowClear && !IsReadOnly && hasText;
-        _reveal.IsVisible = IsPassword && AllowReveal && hasText;
-        if (RevealPassword && (!_reveal.IsVisible || !IsKeyboardFocusWithin))
+        _reveal.IsVisible = IsPassword && AllowReveal;
+        _reveal.IsEnabled = hasText;
+        if (RevealPassword && (!hasText || !_reveal.IsVisible || !IsKeyboardFocusWithin))
             SetCurrentValue(RevealPasswordProperty, false);
         _reveal.Classes.Set("revealed", RevealPassword);
+        ((LineIcon)_reveal.Content!).Data = RevealPassword ? EyeOff : Eye;
         SetLabel(_reveal, RevealPassword ? "隐藏密码" : "显示密码");
     }
 
     private static ContentControl Adornment(bool left) => new()
     {
         Classes = { "axis-adornment" },
+        VerticalAlignment = VerticalAlignment.Center,
         VerticalContentAlignment = VerticalAlignment.Center,
         Margin = left ? new Thickness(10, 0, 0, 0) : new Thickness(0, 0, 10, 0)
     };
 
-    private static Button IconButton(string shape, double width = 11) => new()
+    private static Button IconButton(LineIcon icon)
     {
-        Classes = { "axis-input-action" },
-        Content = new PathIcon { Data = StreamGeometry.Parse(shape), Width = width, Height = 11 }
-    };
+        var button = new Button { Classes = { "axis-input-action" }, Content = icon };
+        icon.Bind(LineIcon.ForegroundProperty, button.GetObservable(ForegroundProperty));
+        return button;
+    }
 
     private static void SetLabel(Button button, string label)
     {

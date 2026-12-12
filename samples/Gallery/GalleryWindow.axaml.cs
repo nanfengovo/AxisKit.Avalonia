@@ -22,7 +22,7 @@ public sealed class CatalogWindow : Window
     {
         Title = "AxisKit · Avalonia 组件库";
         Width = 1260;
-        Height = 884;
+        Height = 934;
         MinWidth = 950;
         MinHeight = 640;
         Classes.Add("axis");

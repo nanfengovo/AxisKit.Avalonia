@@ -4,6 +4,8 @@
     <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- The WASM SDK decides whether to load the native toolchain before package targets run. -->
+    <WasmBuildNative>true</WasmBuildNative>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/AxisKit.Avalonia/AxisKit.Avalonia.csproj"/>

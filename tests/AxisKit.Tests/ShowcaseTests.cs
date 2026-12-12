@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
@@ -82,7 +83,16 @@ public class ShowcaseTests
             Assert.False(confirm.IsEnabled);
             Click(restart);
             Assert.Null(scene.SelectedTarget);
-            cancel.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            window.UpdateLayout();
+            var point = cancel.TranslatePoint(new Point(cancel.Bounds.Width / 2, cancel.Bounds.Height / 2), window)!.Value;
+            for (var click = 0; click < 2; click++)
+            {
+                window.MouseMove(point);
+                window.MouseDown(point, MouseButton.Left);
+                window.MouseUp(point, MouseButton.Left);
+                window.UpdateLayout();
+            }
+            Assert.True(restart.IsVisible);
             Assert.Equal("已取消", state.Content);
             Assert.Single(journal.Snapshot("RUN_FINISHED"));
         }
@@ -96,6 +106,20 @@ public class ShowcaseTests
         window.Show();
         try
         {
+            var palette = window.Catalog.FindControl<CommandPalette>("Palette")!;
+            var search = palette.FindControl<AxisKit.Avalonia.Forms.Input>("Query")!;
+            window.KeyPressQwerty(PhysicalKey.K, RawInputModifiers.Control);
+            window.KeyReleaseQwerty(PhysicalKey.K, RawInputModifiers.Control);
+            window.UpdateLayout();
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(palette.IsVisible);
+            Assert.True(search.IsKeyboardFocusWithin);
+            search.Text = "Table";
+            Dispatcher.UIThread.RunJobs();
+            window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+            window.KeyReleaseQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+            Assert.False(palette.IsVisible);
+            Assert.Equal("表格与分页", window.Catalog.FindControl<TextBlock>("PageTitle")!.Text);
             foreach (var route in new[] { "all", "button", "icon", "layout", "nav", "input", "select", "form", "status",
                 "flow", "message", "overlay", "scene", "agent", "design", "home", "table" })
             {

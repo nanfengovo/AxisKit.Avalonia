@@ -45,7 +45,7 @@ public sealed class RemoteTableState<T> : IRemoteTableState where T : notnull
     private string _search = "";
     private int _selected = -1;
     private long _version;
-    private bool _settingTotal;
+    private long? _publishingTotalFor;
 
     public RemoteTableState(IEnumerable<TableColumn<T>> columns, int pageSize = 10)
     {
@@ -53,7 +53,9 @@ public sealed class RemoteTableState<T> : IRemoteTableState where T : notnull
         Pages = new PageState(0, pageSize, managed: true);
         Pages.Changed += (_, _) =>
         {
-            if (!_settingTotal)
+            // Coalesce page adjustments during SetCount only for the response that owns it.
+            // If an observer starts a newer query, its navigation must work immediately.
+            if (_publishingTotalFor != _version)
                 Refresh();
         };
     }
@@ -110,10 +112,11 @@ public sealed class RemoteTableState<T> : IRemoteTableState where T : notnull
 
     private void FirstPage()
     {
-        if (Pages.Current == 1)
+        var version = _version;
+        Pages.Current = 1;
+        // PageState may be unchanged, or its event deferred while applying a total.
+        if (_version == version)
             Refresh();
-        else
-            Pages.Current = 1; // PageState raises Changed exactly once.
     }
 
     /// <summary>Invalidate any earlier request and clear the old page and its selection.</summary>
@@ -152,19 +155,24 @@ public sealed class RemoteTableState<T> : IRemoteTableState where T : notnull
 
         PendingQuery = null;
         Rows = TablePage<T>.Create(Columns, page.Length, i => page[i]);
-        _settingTotal = true;
+        _publishingTotalFor = query.Version;
         try
         {
             Pages.SetCount(totalCount, reset: false);
         }
         finally
         {
-            _settingTotal = false;
+            _publishingTotalFor = null;
         }
 
-        // The last page may disappear between a request and its response. Query the new
-        // last page once, except when the response already establishes an empty result.
-        if (totalCount > 0 && Pages.Current != query.Page)
+        // Pages.Changed runs synchronously. A newer request may have already completed,
+        // so checking PendingQuery alone would allow this response to supersede it.
+        if (_version != query.Version)
+            return true;
+
+        // A host may resize the page even when the page number stays the same. A count
+        // of zero already supplies the empty result when SetCount clamps the last page.
+        if (Pages.PageSize != query.PageSize || (totalCount > 0 && Pages.Current != query.Page))
             Refresh();
         else
             Changed?.Invoke(this, EventArgs.Empty);

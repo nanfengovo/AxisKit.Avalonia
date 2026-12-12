@@ -78,6 +78,108 @@ public sealed class RemoteTableTests
             Enumerable.Range(1, 1).Select<int, int>(_ => throw new InvalidOperationException());
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ResizeDuringTotalNotificationRequestsOnePageWithTheNewSize(bool synchronous)
+    {
+        var table = Create();
+        var requests = new List<TableQuery>();
+        table.QueryRequested += (_, query) =>
+        {
+            requests.Add(query);
+            if (synchronous && query.PageSize == 1)
+                Assert.True(table.TryApply(query, [42], 10));
+        };
+        table.Refresh();
+        var first = Assert.Single(requests);
+        table.Pages.Changed += (_, _) =>
+        {
+            if (table.Pages.TotalCount > 0)
+                table.Pages.PageSize = 1;
+        };
+
+        Assert.True(table.TryApply(first, [1, 2], 10));
+
+        Assert.Equal(2, requests.Count);
+        var resized = requests[1];
+        Assert.Equal((1, 1, 0), (resized.Page, resized.PageSize, resized.Offset));
+        if (!synchronous)
+        {
+            Assert.Empty(table.Rows);
+            Assert.Same(resized, table.PendingQuery);
+            Assert.True(table.TryApply(resized, [42], 10));
+        }
+        Assert.Null(table.PendingQuery);
+        Assert.Equal(42, Assert.Single(table.Rows).Item);
+        Assert.False(table.TryApply(first, [1, 2], 10));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ExplicitRequestInsideTotalNotificationSupersedesOuterPageCorrection(bool synchronous)
+    {
+        var table = Create();
+        var requests = new List<TableQuery>();
+        table.QueryRequested += (_, query) =>
+        {
+            requests.Add(query);
+            if (synchronous && query.Page == 3)
+                Assert.True(table.TryApply(query, [93], 11));
+        };
+        table.Refresh();
+        var first = Assert.Single(requests);
+        table.Pages.Changed += (_, _) =>
+        {
+            if (table.Pages.TotalCount != 10 || table.Pages.PageSize != 2)
+                return;
+            table.Pages.PageSize = 1;
+            table.Pages.Current = 3;
+            table.Refresh();
+        };
+
+        Assert.True(table.TryApply(first, [1, 2], 10));
+
+        Assert.Equal(2, requests.Count);
+        var replacement = requests[1];
+        Assert.Equal((3, 1, 2), (replacement.Page, replacement.PageSize, replacement.Offset));
+        if (!synchronous)
+        {
+            Assert.Same(replacement, table.PendingQuery);
+            Assert.True(table.TryApply(replacement, [93], 11));
+        }
+        Assert.Null(table.PendingQuery);
+        Assert.Equal(11, table.Pages.TotalCount);
+        Assert.Equal(93, Assert.Single(table.Rows).Item);
+        Assert.Equal(2, requests.Count);
+    }
+
+    [Fact]
+    public void SearchDuringTotalNotificationStillQueriesWhenItReturnsToTheOriginalPage()
+    {
+        var table = Create();
+        var requests = new List<TableQuery>();
+        table.QueryRequested += (_, query) => requests.Add(query);
+        table.Refresh();
+        var first = Assert.Single(requests);
+        var adjusted = false;
+        table.Pages.Changed += (_, _) =>
+        {
+            if (adjusted) return;
+            adjusted = true;
+            table.Pages.Current = 2;
+            table.Search = "latest";
+        };
+
+        Assert.True(table.TryApply(first, [1, 2], 10));
+
+        Assert.Equal(2, requests.Count);
+        Assert.Equal((1, "latest"), (requests[1].Page, requests[1].Search));
+        Assert.Same(requests[1], table.PendingQuery);
+        Assert.Empty(table.Rows);
+    }
+
     [Fact]
     public void ShrinkingTotalRequestsLastPageOnceAndZeroTotalNeedsNoFollowUp()
     {

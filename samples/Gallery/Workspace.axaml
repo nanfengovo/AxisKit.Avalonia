@@ -66,7 +66,10 @@
             <TextBlock Grid.Column="1" Text="Agent 核对" Classes="axis-heading" VerticalAlignment="Center"/>
             <c:StatusBadge Grid.Column="2" x:Name="State" Tone="Warning" Content="待核对"/>
           </Grid>
-          <TextBlock Grid.Row="1" Classes="axis-muted" Text="本地演示    /    AG-UI  ·  A2UI"/>
+          <Grid Grid.Row="1">
+            <TextBlock x:Name="Origin" Classes="axis-muted" Text="本地演示    /    AG-UI  ·  A2UI"/>
+            <c:ActionButton x:Name="Restart" Kind="Text" Size="Small" Icon="Refresh" Content="重新核对" IsVisible="False"/>
+          </Grid>
           <c:FlowTimeline Grid.Row="2" x:Name="Timeline"/>
           <Border Grid.Row="3" Background="{DynamicResource AxisSubtle}" CornerRadius="8" Padding="12" MinHeight="70">
             <StackPanel Spacing="6" VerticalAlignment="Center">
@@ -80,7 +83,6 @@
           <Grid Grid.Row="4" ColumnDefinitions="*,Auto">
             <c:ActionButton x:Name="Confirm" Kind="Primary" Content="确认核对" Icon="Check" IsEnabled="False"/>
             <c:ActionButton Grid.Column="1" x:Name="Cancel" Kind="Text" Content="取消"/>
-            <c:ActionButton Grid.Column="1" x:Name="Restart" Kind="Text" Content="重新核对" IsVisible="False"/>
           </Grid>
         </Grid>
       </Border>

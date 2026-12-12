@@ -40,6 +40,44 @@ viewport.Scene = scene with { Vehicles = [new("V-01", new(1, 0), Loaded: true)] 
 - 先放车辆，再放地标。各组内优先放置选中、推荐对象。每个 14 DIP 网格只保留一个地标文字候选，候选位置避开已有标签、引线和车身。地标文字还会避开立体盒体。位置不足时隐藏部分文字，仍可使用键盘查找具有有效 ID 的对象。
 - 点击可见文字与直接点击对象效果相同。立体物体的可见面优先于地面标记，标记优先于路径。同类标记或路径的点击范围交叠时，优先使用距离指针最近的对象，距离相同再按绘制顺序判断。
 
+## SceneHud · 空间检查与对话
+
+需要在场景中比较路线、查看对象详情或引用对象时使用 `SceneHud`。它组合了原有 `SceneViewport`、图层开关、三轴视图选择器和 `SpatialAnchorPopover`。直接使用 `SceneViewport` 的应用不会自动增加这些控件。
+
+```csharp
+using AxisKit.Avalonia.Agents;
+using AxisKit.Avalonia.Scene;
+using AxisKit.Core.Agents;
+using AxisKit.Core.Scene;
+
+var composer = new AgentComposer();
+var hud = new SceneHud
+{
+    Height = 400,
+    Scene = SceneSamples.Workshop(.35),
+    Prediction = new GhostPathLayer(
+        [new(-7, -3), new(0, -3), new(0, 3), new(7, 3)],
+        TimeSpan.FromSeconds(84), TimeSpan.FromSeconds(68))
+};
+hud.Viewport.SelectedTarget = new(SceneObjectKind.Vehicle, "V-01");
+hud.MentionRequested += (_, e) =>
+    composer.Mention(new AgentEntity($"{e.Target.Kind}/{e.Target.Id}", e.Label));
+hud.Scene = SceneSamples.Workshop(.52);
+```
+
+### 操作与投影
+
+- 单击右上角的 Z、Y、X 分别切换到俯视、正视、侧视，中心按钮复位。也可调用 `TopView()`、`FrontView()`、`SideView()` 和 `ResetView()`。正视和侧视为严格的立面投影，地面路径会重叠。需要核对平面位置时使用俯视。立面模式下 `SceneCamera.Elevation(...).Unproject(...)` 无法确定唯一地面交点，会抛出 `InvalidOperationException`。
+- `hud.Layers` 支持双向绑定。地标、普通路径、突出路径和预测分别对应 `SceneLayers.Markers`、`Network`、`Route`、`Prediction`。切换不会改变相机的适配范围。关闭对象所在图层会清除该选择并从键盘和鼠标拾取中排除它。无头宿主可调用 `frame.WithLayers(layers)` 获取相同的可见对象。
+- `SceneFrame.Resolve(target)` 返回名称、状态、对象坐标和连接引线的空间坐标。车辆和盒体的引线从顶部引出，路线使用中间线段的中点。浮窗会随视角、缩放、窗口大小和新快照更新。锚点离开视口或空间过小时浮窗隐藏，建议给视口至少 420 × 320 DIP。自定义标注可监听 `Viewport.ViewChanged`，用 `Viewport.Project(point)` 转换到本地 DIP。
+- 只有主动点击“@ 加入对话”才触发 `MentionRequested`，选择、推荐、移动和关闭浮窗均不会提交对话。宿主应在发送时核对最新场景中的对象身份和权限。可单独使用 `SpatialAnchorPopover`，为其设置 `Anchor` 并处理 `DismissRequested`。
+
+### 预测路线
+
+`GhostPathLayer` 接收至少两个有限坐标点和两段非负预计时长。当前路线与替代路线应有相同的起止条件。`DurationDelta` 等于替代时长减去当前时长，负值代表节约时间。暖色虚线不参与对象拾取，绘制在路网上方、立体物体下方。宿主负责提供路线与时长，组件只负责显示差异，不计算路径或执行操作。
+
+将 `AnimatePrediction` 设为 `false` 可保留静态虚线并停止动画。关闭预测图层、清空预测数据或从视觉树移除控件时也会停止动画。给定路线应位于现有场景范围内，避免切换对比时相机跳动。
+
 ## 对象拾取与 Agent 建议
 
 底图、物体和路线使用黑白与石墨灰。推荐对象带暖棕色虚线，已选对象带高对比实线。两种轮廓可以同时出现，用户可对照推荐与实际选择。宿主应在视口旁同时写出目标名称和理由。

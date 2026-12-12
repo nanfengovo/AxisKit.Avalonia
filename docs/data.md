@@ -115,6 +115,41 @@ state.Refresh();
 - 失败时调用 `TryFail(q, "读取失败，请重试")` 提供可展示的错误，调用 `Refresh()` 重试。过期、重复或来自另一张表的回填返回 false，保留当前页面和加载状态。
 - 所有状态变化均同步通知。接入 Avalonia 后，在 UI 线程回填。宿主可自行防抖或取消耗时请求。即使底层服务无法取消，过期结果仍会被拒绝。离开页面时由宿主管理订阅和未完成的任务。
 
+## ProTable
+
+`ProTable` 复用 `DataTable` 的表体、排序和虚拟化，为需要批量处理的数据增加独立复选列、可折叠筛选、固定操作列、列设置弹层和每页条数。完整的[资源列表示例](../samples/Gallery/Catalog.Enterprise.cs)使用 36 条合成记录，在内存中演示新建、编辑、详情和批量发布。
+
+```csharp
+using Avalonia.Controls;
+using AxisKit.Avalonia.Data;
+using AxisKit.Core.Data;
+
+var data = new TableState<string>(["Alpha", "Bravo", "Charlie"],
+    [new("名称", name => name)]);
+var table = new ProTable
+{
+    Height = 460,
+    Source = data,
+    RowKey = row => row.Item,
+    RowActions = row => new TextBlock { Text = $"查看 {row.Cells[0]}" }
+};
+table.CreateRequested += (_, _) => Console.WriteLine("新建");
+table.BatchRequested += (_, _) => Console.WriteLine(string.Join(", ", table.Selection.Snapshot()));
+table.RefreshRequested += (_, _) => data.Replace(["Alpha", "Bravo", "Charlie"]);
+```
+
+| 使用场景 | 行为与宿主职责 |
+| --- | --- |
+| 组合筛选 | `Toolbar` 显示在搜索框右侧。给 `Filters` 提供一个控件后出现筛选按钮。收起面板保留当前条件。条件变化时由宿主更新本地集合或触发远程查询 |
+| 批量勾选 | `RowKey` 默认使用原始行对象，建议用全局唯一且稳定的 ID。`Selection` 独立于表格的焦点行。点击半选表头选中当前整页，再点击仅取消本页。翻页、筛选和排序保留其他页的选择。更换 `Source` 自动清空 |
+| 批量操作 | 在 `BatchRequested` 中读取 `Selection.Snapshot()`，对话框中说明将影响其他页面的选择。数据删除后由宿主移除失效键。成功后调用 `Selection.Clear()` |
+| 列与行 | `CellFactory` 按原列下标创建徽章等内容。`SetColumnVisible(index, false)` 隐藏列，至少保留一列。隐藏不会改变排序和搜索范围。`RowActions` 每次生成独立控件，右侧操作区宽 128 DIP，横向滚动时保持位置。`Compact` 切换行间距 |
+| 分页与刷新 | 页大小可选 10、20、50，非标准的当前页大小也会显示。刷新优先通知 `RefreshRequested`，没有订阅时自动重查远程源，或重新呈现本地快照 |
+
+`AxisKit.Core.Data.TableSelection` 可以脱离界面使用。`SetPage` 一次批量更新只通知一次，`PageState` 返回 true、false 或表示部分选择的 null。内置本地和远程页通过 `TableSelection.PageKeys` 按索引读取原始数据。默认键直接使用原始项。自定义 `RowKey` 请优先读取 `row.Item` 中的稳定 ID，显式访问 `row.Cells[i]` 时才会触发该行的格式化。第三方数据源未提供内置页快照时按其 `Rows` 枚举。
+
+[ProTable 大表测试](../tests/AxisKit.Tests/Data/ProTableTests.cs) 在 620 × 480 的 Headless 窗口将 100,000 条数据放到同一页。使用默认键和自定义 ID 键时，滚动到末行累计格式化 12 行，勾选末行后仍为 12 行。翻到下一页再返回并全选本页，累计为 19 行。实际行数随布局变化。判断表头状态最坏仍需扫描整页键，全选还会保存所有勾选键，大规模批量操作建议限制页大小。
+
 ## Pagination
 
 ```csharp
@@ -144,10 +179,16 @@ pages.Current = 3;
 
 `Value` 使用宿主格式化的字符串，缺省显示横线。单位和描述可以省略。状态含义请写进标题或描述中，确保用户无需区分颜色也能理解结果。
 
+## TrendPlot
+
+`TrendPlot` 按输入顺序均匀排列样本，`Unit` 指定单位。默认开启 `Smooth`，使用单调三次插值和渐变面积，在极值附近收平斜率，避免制造额外峰值。设为 false 可显示折线。NaN 和无穷值表示断点，孤立样本单独标记。更新时请替换 `Values` 快照。
+
+悬停可显示十字线、序号和值。聚焦后左右方向键跳过空值，Home 和 End 定位首尾有效样本，Esc 清除提示。只读 `HoveredIndex` 使用从 0 开始的下标，未定位时为 -1。示例见[状态与指标](../samples/Gallery/Catalog.Enterprise.cs)。
+
 ## 边界与验证
 
-两种模式均支持单列排序和单选。当前实现未提供可编辑单元格、冻结列、树状展开或多选。可运行[查询契约及交互测试](../tests/AxisKit.Tests/Data/RemoteTableTests.cs)和虚拟化测试。详细输出会列出各视口的实际计数。
+基础表格支持单列排序和单选。ProTable 通过独立的复选列提供跨页勾选和固定操作列。当前未提供单元格内编辑、任意列冻结或树状展开。可运行[查询契约及交互测试](../tests/AxisKit.Tests/Data/RemoteTableTests.cs)和虚拟化测试。详细输出会列出各视口的实际计数。
 
 ```sh
-dotnet test tests/AxisKit.Tests --filter "FullyQualifiedName~Tests.Data|FullyQualifiedName~TraceJournalTests" --logger "console;verbosity=detailed"
+dotnet test tests/AxisKit.Tests --filter "FullyQualifiedName~Tests.Data|FullyQualifiedName~TraceJournalTests|FullyQualifiedName~TrendPlotTests" --logger "console;verbosity=detailed"
 ```

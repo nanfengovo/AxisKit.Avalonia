@@ -20,7 +20,7 @@
     </Grid>
     <Grid Grid.Row="1" ColumnDefinitions="5*,12,3*">
       <Grid>
-        <ListBox x:Name="Rows" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+        <ListBox x:Name="Rows" AutoScrollToSelectedItem="False" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                  AutomationProperties.Name="日志记录">
           <ListBox.Styles>
             <Style Selector="ListBoxItem">

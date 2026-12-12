@@ -66,6 +66,7 @@ public sealed partial class FeedbackHost : ContentControl
         _previousFocus = top.FocusManager?.GetFocusedElement();
         _prompt = prompt;
         _view = view;
+        ResetMessages();
         _presenter.IsEnabled = false;
         _overlay.Children.Add(view);
         _overlay.IsVisible = true;

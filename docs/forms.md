@@ -42,7 +42,24 @@ if (!nameValid || !groupValid)
 | Input | 原生 TextBox，Prefix 和 Suffix 接受文本或图标。AllowClear 默认为 true。只读状态隐藏清空。IsPassword 启用掩码，AllowReveal 默认为 false，开启后可显隐，焦点离开控件会重新遮盖。业务层负责敏感值的存储策略。 |
 | NumberInput | 基于 NumericUpDown，保留键盘步进、格式化和区域设置。默认 ClipValueToMinMax 为 true。Unit 只参与显示。 |
 | SearchSelect | 本地字符串单选。支持替换 ItemsSource 或使用 ObservableCollection。点击展开，上下键切换高亮，Enter 或点击提交，Escape 恢复原值，清空按钮取消选择。筛选本身不会提交自由文本。 |
-| Segmented | 基于 ListBox 的等宽选项组，可替换 ItemTemplate，沿用 SelectedIndex、SelectedItem 与 SelectionChanged。左右键循环，Home、End 跳转首尾。窄区域或长列表建议用 SearchSelect。 |
+| Segmented | 基于 ListBox 的等宽选项组，可替换 ItemTemplate，沿用 SelectedIndex、SelectedItem 与 SelectionChanged。当前项的背景沿选项位置滑动 160 毫秒。左右键循环，Home、End 跳转首尾。窄区域或长列表建议用 SearchSelect。 |
+
+## 异步校验
+
+[双列表单示例](../samples/Gallery/Catalog.Enterprise.cs)将名称与标识、团队与负责人、容量与可见范围分别成组。提交空值会显示必填提示。标识 `axis` 模拟重名，改成 `studio` 后可通过校验。示例在本地模拟等待，无需网络。
+
+```csharp
+var field = new FormField { Label = "项目标识", Content = new Input(), IsRequired = true };
+field.AsyncValidator = async (value, token) =>
+{
+    await Task.Delay(420, token);
+    return string.Equals(value as string, "axis", StringComparison.OrdinalIgnoreCase)
+        ? "该标识已被使用" : null;
+};
+var valid = await field.ValidateAsync();
+```
+
+`Validate()` 只执行同步规则。提交时显式调用 `ValidateAsync(token)`，它先执行必填检查和 `Validator`，通过后再等待 `AsyncValidator`。等待时 `IsValidating` 为 true，字段反馈显示校验进度。再次校验、编辑字段、重置或将字段移出视图会取消旧请求。即使异步规则忽略取消信号，过期结果也无法写回。取消时返回 false，其他异常由调用方处理。异步检查期间若其他字段仍可操作，保存前请再次核对这些字段。
 
 ## 无头逻辑与扩展
 

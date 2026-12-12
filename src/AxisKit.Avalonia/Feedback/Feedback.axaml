@@ -1,6 +1,6 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:f="using:AxisKit.Avalonia.Feedback">
+        xmlns:f="using:AxisKit.Avalonia.Feedback" xmlns:c="using:AxisKit.Avalonia.Controls">
   <Styles.Resources>
     <SolidColorBrush x:Key="AxisScrim">#80000000</SolidColorBrush>
   </Styles.Resources>
@@ -92,7 +92,9 @@
     <Setter Property="Template">
       <ControlTemplate>
         <StackPanel Spacing="8" Margin="12" VerticalAlignment="Center">
-          <ProgressBar IsIndeterminate="{TemplateBinding IsIndeterminate}" Value="{TemplateBinding Value}"
+          <c:Spinner Width="22" Height="22" HorizontalAlignment="Center" Foreground="{DynamicResource AxisBrand}"
+                     IsVisible="{TemplateBinding IsIndeterminate}"/>
+          <ProgressBar IsVisible="{Binding !IsIndeterminate, RelativeSource={RelativeSource TemplatedParent}, x:DataType=f:Loading}" IsIndeterminate="{TemplateBinding IsIndeterminate}" Value="{TemplateBinding Value}"
                        Height="4" MaxWidth="120" CornerRadius="2" Foreground="{DynamicResource AxisBrand}"
                        Background="{DynamicResource AxisStroke}" AutomationProperties.Name="{TemplateBinding Description}"/>
           <TextBlock Text="{TemplateBinding Description}" TextAlignment="Center" TextWrapping="Wrap"
@@ -102,6 +104,20 @@
         </StackPanel>
       </ControlTemplate>
     </Setter>
+  </Style>
+  <Style Selector="f|Alert.toast">
+    <Setter Property="Padding" Value="14,14"/>
+    <Setter Property="MinWidth" Value="232"/>
+    <Setter Property="Background" Value="{DynamicResource AxisPanel}"/>
+    <Setter Property="Transitions"><Transitions>
+      <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.18"/>
+      <DoubleTransition Property="Opacity" Duration="0:0:0.18"/>
+    </Transitions></Setter>
+  </Style>
+  <Style Selector="f|Alert.toast /template/ Border">
+    <Setter Property="BoxShadow" Value="{DynamicResource AxisOverlayShadow}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource AxisStroke}"/>
+    <Setter Property="BorderThickness" Value="1"/>
   </Style>
   <Style Selector="f|FeedbackHost">
     <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
@@ -113,10 +129,10 @@
                             ContentTemplate="{TemplateBinding ContentTemplate}"
                             HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
                             VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"/>
-          <StackPanel Name="PART_Messages" VerticalAlignment="Top" HorizontalAlignment="Center"
-                      Spacing="8" Margin="12" MaxWidth="460"/>
           <Grid Name="PART_Overlay" KeyboardNavigation.TabNavigation="Cycle"
                 Background="{DynamicResource AxisScrim}" IsVisible="False"/>
+          <StackPanel Name="PART_Messages" VerticalAlignment="Top" HorizontalAlignment="Right"
+                      Spacing="6" Margin="{TemplateBinding MessageInset}" MaxWidth="352"/>
         </Grid>
       </ControlTemplate>
     </Setter>

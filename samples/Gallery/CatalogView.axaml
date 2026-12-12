@@ -1,9 +1,10 @@
 <UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:c="using:AxisKit.Avalonia.Controls" xmlns:f="using:AxisKit.Avalonia.Forms" xmlns:o="using:AxisKit.Avalonia.Feedback"
         x:Class="Gallery.CatalogView">
-  <o:FeedbackHost x:Name="Feedback">
-    <Grid RowDefinitions="58,*">
-      <Border BorderBrush="{DynamicResource AxisStroke}" BorderThickness="0,0,0,1" Padding="20,0">
+  <o:FeedbackHost x:Name="Feedback" MessageInset="18,106,22,12">
+    <Grid>
+    <Grid x:Name="Shell" Background="{DynamicResource AxisCanvas}" RowDefinitions="56,*">
+      <Border BorderBrush="{DynamicResource AxisStroke}" BorderThickness="0,0,0,1" Padding="20,0" Background="{DynamicResource AxisPanel}">
         <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto">
           <Border Background="{DynamicResource AxisAction}" Padding="5" CornerRadius="8" VerticalAlignment="Center">
             <c:LineIcon NameKey="Layers" Foreground="{DynamicResource AxisOnAction}" Width="20" Height="20"/>
@@ -20,12 +21,16 @@
             <c:ActionButton x:Name="Rules" Content="设计规范" Kind="Text"/>
             <c:ActionButton x:Name="Demo" Content="独立预览" Kind="Text" Icon="Expand"/>
           </StackPanel>
-          <c:ActionButton Grid.Column="5" x:Name="ThemeSwitch" Classes="icon-only" Icon="Sun" ToolTip.Tip="切换明暗主题" AutomationProperties.Name="切换明暗主题"/>
+          <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="6">
+          <c:ActionButton x:Name="Preferences" Classes="icon-only" Icon="Settings" ToolTip.Tip="主题与密度" AutomationProperties.Name="主题与密度"/>
+          <c:ActionButton x:Name="ThemeSwitch" Classes="icon-only" Icon="Sun" ToolTip.Tip="切换明暗主题" AutomationProperties.Name="切换明暗主题"/>
+          </StackPanel>
         </Grid>
       </Border>
       <Grid Grid.Row="1" ColumnDefinitions="Auto,*">
-        <Border x:Name="Rail" Width="216" BorderBrush="{DynamicResource AxisStroke}" BorderThickness="0,0,1,0" Padding="14,18,14,0">
+        <Border x:Name="Rail" Width="216" Background="{DynamicResource AxisPanel}" BorderBrush="{DynamicResource AxisStroke}" BorderThickness="0,0,1,0" Padding="14,18,14,0">
           <Grid RowDefinitions="Auto,*" RowSpacing="12">
+            <c:ActionButton x:Name="QuickFind" Classes="icon-only" Icon="Search" IsVisible="False" ToolTip.Tip="命令搜索" AutomationProperties.Name="命令搜索"/>
             <f:Input x:Name="Filter" Placeholder="搜索组件" AutomationProperties.Name="搜索组件" ToolTip.Tip="⌘ K / Ctrl K">
               <f:Input.Prefix><c:LineIcon NameKey="Search" Foreground="{DynamicResource AxisMuted}" Width="15" Height="15"/></f:Input.Prefix>
               <f:Input.Suffix>
@@ -39,8 +44,14 @@
             <TextBlock Grid.Row="1" x:Name="NoMatch" Text="没有匹配项" Classes="axis-muted" Margin="12,10" IsVisible="False"/>
           </Grid>
         </Border>
-        <ScrollViewer Grid.Column="1" x:Name="Scroll" HorizontalScrollBarVisibility="Disabled">
-          <StackPanel Margin="28,24,28,28" MaxWidth="1190" Spacing="20">
+        <Grid Grid.Column="1" RowDefinitions="39,*">
+          <Border BorderBrush="{DynamicResource AxisStroke}" BorderThickness="0,0,0,1" Background="{DynamicResource AxisPanel}" Padding="14,0">
+            <ScrollViewer x:Name="TabScroll" VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Hidden">
+              <StackPanel x:Name="Tabs" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center"/>
+            </ScrollViewer>
+          </Border>
+        <ScrollViewer Grid.Row="1" x:Name="Scroll" HorizontalScrollBarVisibility="Disabled">
+          <StackPanel x:Name="PageBody" Margin="26,20,26,26" MaxWidth="1190" Spacing="20">
             <Grid ColumnDefinitions="*,Auto">
               <StackPanel Spacing="6">
                 <StackPanel Orientation="Horizontal" Spacing="12">
@@ -54,7 +65,10 @@
             <StackPanel x:Name="Examples" Spacing="16"/>
           </StackPanel>
         </ScrollViewer>
+        </Grid>
       </Grid>
+    </Grid>
+    <c:CommandPalette x:Name="Palette"/>
     </Grid>
   </o:FeedbackHost>
 </UserControl>

@@ -44,6 +44,16 @@ public class TraceDetailTests
             Assert.False(format.IsVisible);
             Assert.EndsWith("{broken", body.Text);
             Assert.Equal(Glyph.Copy, copy.Icon);
+            foreach (var malformed in new[] { """{"x":"\uD800"}""", """{"\uDC00":1}""", "{\"x\":\"\uD800\"}" })
+            {
+                journal.Add(new(DateTimeOffset.Now, "sample", "unicode", malformed));
+                viewer.Refresh();
+                window.UpdateLayout();
+                Assert.False(format.IsVisible);
+                Assert.EndsWith(malformed, body.Text);
+                copy.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                Assert.Equal(malformed, await window.Clipboard!.TryGetTextAsync());
+            }
         }
         finally { window.Close(); }
     }

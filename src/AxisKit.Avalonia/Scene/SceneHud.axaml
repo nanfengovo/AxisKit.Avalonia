@@ -1,0 +1,97 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:AxisKit.Avalonia.Controls" xmlns:s="using:AxisKit.Avalonia.Scene"
+             x:Class="AxisKit.Avalonia.Scene.SceneHud" ClipToBounds="True">
+  <UserControl.Styles>
+    <Style Selector="Border.hud">
+      <Setter Property="CornerRadius" Value="9"/>
+      <Setter Property="Background" Value="{DynamicResource AxisPanel}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource AxisStroke}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="BoxShadow" Value="0 2 8 0 #13000000"/>
+    </Style>
+    <Style Selector="ToggleButton.layer">
+      <Setter Property="MinHeight" Value="28"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Foreground" Value="{DynamicResource AxisMuted}"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="LayerPlate" Background="Transparent" CornerRadius="5" Padding="8,4">
+            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+              <Ellipse Name="State" Width="6" Height="6" Stroke="{DynamicResource AxisMuted}" StrokeThickness="1"/>
+              <ContentPresenter Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}"/>
+            </StackPanel>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+      <Style Selector="^:checked">
+        <Setter Property="Foreground" Value="{DynamicResource AxisText}"/>
+      </Style>
+      <Style Selector="^:checked /template/ Ellipse#State">
+        <Setter Property="Fill" Value="{DynamicResource AxisText}"/>
+        <Setter Property="Stroke" Value="{DynamicResource AxisText}"/>
+      </Style>
+      <Style Selector="^:checked /template/ Border#LayerPlate">
+        <Setter Property="Background" Value="{DynamicResource AxisSubtle}"/>
+      </Style>
+      <Style Selector="^:pointerover /template/ Border#LayerPlate">
+        <Setter Property="Background" Value="{DynamicResource AxisInfoFill}"/>
+      </Style>
+    </Style>
+    <Style Selector="ToggleButton#PredictionToggle:checked /template/ Ellipse#State">
+      <Setter Property="Stroke" Value="{DynamicResource AxisWarning}"/>
+      <Setter Property="Fill" Value="{DynamicResource AxisWarning}"/>
+    </Style>
+    <Style Selector="c|ActionButton.axis-end">
+      <Setter Property="Width" Value="24"/>
+      <Setter Property="Height" Value="24"/>
+      <Setter Property="MinHeight" Value="24"/>
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="CornerRadius" Value="12"/>
+      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+  </UserControl.Styles>
+  <Border CornerRadius="9" BorderThickness="1" BorderBrush="{DynamicResource AxisStroke}" ClipToBounds="True">
+    <Grid>
+      <s:SceneViewport x:Name="Surface" AutomationProperties.Name="三维场景，方向键旋转，翻页键选择"/>
+      <Canvas x:Name="AnchorCanvas" IsVisible="False">
+        <Line x:Name="Leader" Stroke="{DynamicResource AxisText}" StrokeThickness="1" Opacity="0.7" IsHitTestVisible="False"/>
+        <Ellipse x:Name="Pin" Fill="{DynamicResource AxisText}" Stroke="{DynamicResource AxisPanel}"
+                 StrokeThickness="1.5" Width="8" Height="8" IsHitTestVisible="False"/>
+        <s:SpatialAnchorPopover x:Name="Inspector" Width="200"/>
+      </Canvas>
+      <Border x:Name="LayersBar" Classes="hud" HorizontalAlignment="Left" VerticalAlignment="Top"
+              Padding="4" Margin="12">
+        <StackPanel Orientation="Horizontal" Spacing="3">
+          <c:LineIcon NameKey="Layers" Width="15" Height="15" Margin="6,0,7,0" VerticalAlignment="Center"/>
+          <ToggleButton x:Name="MarkersToggle" Classes="layer" Content="地标"/>
+          <ToggleButton x:Name="NetworkToggle" Classes="layer" Content="路网"/>
+          <ToggleButton x:Name="RouteToggle" Classes="layer" Content="路线"/>
+          <ToggleButton x:Name="PredictionToggle" Classes="layer" Content="预测"/>
+        </StackPanel>
+      </Border>
+      <Border x:Name="Gizmo" Classes="hud" Margin="12" HorizontalAlignment="Right" VerticalAlignment="Top">
+        <Canvas Width="88" Height="78">
+          <Path Data="M44 15V43L17 61 M44 43L71 61" Stroke="{DynamicResource AxisMuted}" StrokeThickness="1.5"/>
+          <c:ActionButton x:Name="AxisZ" Classes="axis-end" Content="Z" Canvas.Left="32" Canvas.Top="3"
+                          ToolTip.Tip="俯视 · T" AutomationProperties.Name="俯视"/>
+          <c:ActionButton x:Name="AxisY" Classes="axis-end" Content="Y" Canvas.Left="5" Canvas.Top="49"
+                          ToolTip.Tip="正视" AutomationProperties.Name="正视"/>
+          <c:ActionButton x:Name="AxisX" Classes="axis-end" Content="X" Canvas.Left="59" Canvas.Top="49"
+                          ToolTip.Tip="侧视" AutomationProperties.Name="侧视"/>
+          <c:ActionButton x:Name="Reset" Icon="Reset" Classes="axis-end icon-only" Kind="Subtle"
+                          Canvas.Left="32" Canvas.Top="31" ToolTip.Tip="复位 · Home" AutomationProperties.Name="复位"/>
+        </Canvas>
+      </Border>
+      <Border x:Name="Estimate" Classes="hud" HorizontalAlignment="Left" VerticalAlignment="Bottom"
+              Padding="10,7" Margin="12" IsHitTestVisible="False">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Line StartPoint="0,0" EndPoint="22,0" Stroke="{DynamicResource AxisWarning}" StrokeThickness="2.5"
+                VerticalAlignment="Center" StrokeDashArray="2,1.5"/>
+          <TextBlock x:Name="Duration" Foreground="{DynamicResource AxisText}" FontSize="12"/>
+          <TextBlock x:Name="Difference" Foreground="{DynamicResource AxisWarning}" FontWeight="SemiBold" FontSize="12"/>
+        </StackPanel>
+      </Border>
+    </Grid>
+  </Border>
+</UserControl>

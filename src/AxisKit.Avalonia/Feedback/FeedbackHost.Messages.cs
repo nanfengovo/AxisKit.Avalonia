@@ -1,6 +1,8 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Threading;
+using Avalonia.Media;
+using Avalonia.Media.Transformation;
 using AxisKit.Core;
 using AxisKit.Core.Feedback;
 
@@ -32,6 +34,22 @@ public sealed partial class FeedbackHost
         if (_queue.Dismiss(id)) UpdateMessages();
     }
 
+    public static readonly StyledProperty<Thickness> MessageInsetProperty =
+        AvaloniaProperty.Register<FeedbackHost, Thickness>(nameof(MessageInset), new Thickness(18, 18, 20, 12));
+
+    /// <summary>Reserved space around the notification stack, e.g. for a window toolbar.</summary>
+    public Thickness MessageInset
+    {
+        get => GetValue(MessageInsetProperty);
+        set => SetValue(MessageInsetProperty, value);
+    }
+
+    public void ClearMessages()
+    {
+        VerifyAccess();
+        ResetMessages();
+    }
+
     private void ResetMessages()
     {
         _wake?.Dispose();
@@ -55,6 +73,14 @@ public sealed partial class FeedbackHost
             foreach (var item in items)
                 if (!views.Any(view => Equals(view.Tag, item.Id))) _messages.Children.Add(CreateMessage(item));
 
+            // Keep every close control accessible when the stack contracts.
+            for (int i = 0; i < _messages.Children.Count; i++)
+            {
+                var view = _messages.Children[i];
+                int depth = _messages.IsPointerOver || _messages.IsKeyboardFocusWithin ? 0 : _messages.Children.Count - i - 1;
+                view.RenderTransform = TransformOperationsForDepth(depth);
+                view.Opacity = 1 - .07 * depth;
+            }
             _wake = next is TimeSpan delay
                 ? DispatcherTimer.RunOnce(UpdateMessages, TimeSpan.FromMilliseconds(
                     Math.Clamp(Math.Ceiling(delay.TotalMilliseconds), 1, int.MaxValue)))
@@ -63,9 +89,12 @@ public sealed partial class FeedbackHost
         finally { _rendering = false; }
     }
 
+    private static ITransform TransformOperationsForDepth(int depth) =>
+        TransformOperations.Parse(depth switch { 0 => "scale(1)", 1 => "scale(0.97)", _ => "scale(0.94)" });
+
     private Alert CreateMessage(Message message)
     {
-        var view = new Alert { Title = message.Text, Tone = message.Tone, IsClosable = true, Tag = message.Id };
+        var view = new Alert { Classes = { "toast" }, Title = message.Text, Tone = message.Tone, IsClosable = true, Tag = message.Id };
         view.Closed += (_, _) => DismissMessage(message.Id);
         view.PropertyChanged += (_, e) =>
         {

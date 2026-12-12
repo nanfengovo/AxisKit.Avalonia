@@ -32,7 +32,7 @@ public sealed class ActionButton : Button
         base.OnPropertyChanged(change);
         if (change.Property == IsBusyProperty) UpdateIsEffectivelyEnabled();
         if (change.Property == IconProperty || change.Property == IsBusyProperty)
-            PseudoClasses.Set(":glyph", Icon != Glyph.None && !IsBusy);
+            PseudoClasses.Set(":glyph", Icon != Glyph.None);
     }
 }
 

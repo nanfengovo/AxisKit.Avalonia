@@ -1,0 +1,23 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:AxisKit.Avalonia.Controls" x:Class="AxisKit.Avalonia.Scene.SpatialAnchorPopover"
+             ClipToBounds="False">
+  <Border CornerRadius="10" Padding="12,8,12,10" Background="{DynamicResource AxisPanel}"
+          BorderBrush="{DynamicResource AxisStroke}" BorderThickness="1" BoxShadow="0 4 15 0 #1A000000">
+    <StackPanel Spacing="5">
+      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+        <TextBlock x:Name="LabelText" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                   VerticalAlignment="Center" Foreground="{DynamicResource AxisText}"/>
+        <Border Grid.Column="1" Background="{DynamicResource AxisSubtle}" CornerRadius="4" Padding="6,2"
+                VerticalAlignment="Center">
+          <TextBlock x:Name="StatusText" FontSize="11" Foreground="{DynamicResource AxisMuted}"/>
+        </Border>
+        <c:ActionButton x:Name="Dismiss" Grid.Column="2" Icon="Close" Classes="icon-only" Width="24" Height="24"
+                        Padding="4" MinHeight="24" Kind="Text" AutomationProperties.Name="取消选择" ToolTip.Tip="取消选择"/>
+      </Grid>
+      <TextBlock x:Name="PositionText" FontSize="11.5" Foreground="{DynamicResource AxisMuted}"
+                 TextTrimming="CharacterEllipsis" Margin="0,0,0,3"/>
+      <c:ActionButton x:Name="Mention" Content="@ 加入对话" Kind="Subtle" Size="Small"
+                      HorizontalAlignment="Stretch" AutomationProperties.Name="将对象加入对话"/>
+    </StackPanel>
+  </Border>
+</UserControl>

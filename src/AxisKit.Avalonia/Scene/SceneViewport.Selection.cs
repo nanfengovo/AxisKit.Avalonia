@@ -50,13 +50,22 @@ public sealed partial class SceneViewport
         base.OnPropertyChanged(change);
         if (change.Property == SceneProperty)
         {
-            _hits = null;
-            _targets = Scene?.GetTargets().ToList() ?? [];
-            if (SelectedTarget is { } previous && !_targets.Contains(previous))
-                SetCurrentValue(SelectedTargetProperty, null);
+            if (Scene is { } frame)
+                (_min, _max) = SceneRenderer.WorldBounds(frame);
+            UpdateTargets();
+            UpdateCamera();
         }
         else if (change.Property == BoundsProperty)
-            _hits = null;
+            UpdateCamera();
+    }
+
+    private void UpdateTargets()
+    {
+        _hits = null;
+        VisibleFrame = Scene?.WithLayers(_layers);
+        _targets = VisibleFrame?.GetTargets().ToList() ?? [];
+        if (SelectedTarget is { } previous && !_targets.Contains(previous))
+            SetCurrentValue(SelectedTargetProperty, null);
     }
 
     private SceneTarget? Known(SceneTarget? target) =>

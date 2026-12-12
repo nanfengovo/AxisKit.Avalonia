@@ -2,7 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:f="using:AxisKit.Avalonia.Feedback">
   <Styles.Resources>
-    <SolidColorBrush x:Key="AxisScrim">#66091323</SolidColorBrush>
+    <SolidColorBrush x:Key="AxisScrim">#80000000</SolidColorBrush>
   </Styles.Resources>
   <Style Selector="f|Alert">
     <Setter Property="AutomationProperties.LiveSetting" Value="Polite"/>

@@ -64,11 +64,21 @@ public partial class CatalogWindow
     {
         var items = new[] {new Sample("图标资源","SVG",24,"已发布"),new("组件清单","JSON",9,"草稿"),new("布局规范","PDF",128,"已发布"),
             new("设计源文件","FIG",514,"审核中"),new("交互原型","HTML",75,"草稿"),new("变更说明","MD",10,"已发布"),new("共用样式","AXAML",18,"审核中")};
-        var data = new TableState<Sample>(items, [new("文件名", s => s.Name), new("类型", s => s.Type, 110), new("大小 (KB)", s => s.Size, 136), new("状态", s => s.State, 130)], 4);
-        var table = new DataTable { Height = 310, CellFactory = (row, col) => col == 3 && row.Item is Sample s ? Badge(s.State, s.State == "已发布" ? Tone.Success : s.State == "草稿" ? Tone.Neutral : Tone.Warning) : null, Source = data };
-        Example("排序、选择与自定义单元格", table, """
+        var data = new TableState<Sample>(items, [new("文件名", s => s.Name), new("类型", s => s.Type, 110), new("大小 (KB)", s => s.Size, 136), new("状态", s => s.State, 130)], 4, rowKey: s => s.Name);
+        var table = new DataTable { Height = 306, CellFactory = (row, col) => col == 3 && row.Item is Sample s ? Badge(s.State, s.State == "已发布" ? Tone.Success : s.State == "草稿" ? Tone.Neutral : Tone.Warning) : null, Source = data };
+        var states = new[] { "全部", "已发布", "审核中", "草稿" };
+        var filters = new Segmented { ItemsSource = states, Width = 274, SelectedIndex = 0 };
+        filters.SelectionChanged += (_, _) =>
+        {
+            data.Replace(filters.SelectedIndex <= 0 ? items : items.Where(s => s.State == states[filters.SelectedIndex]));
+            data.Pages.Current = 1;
+        };
+        table.Toolbar = filters;
+        Example("筛选、排序与自定义单元格", table, """
             var data = new TableState<string>(["A","B","C"], [new("名称", s => s)], pageSize: 2);
-            var table = new DataTable { Source = data };
+            var filters = new Segmented { ItemsSource = new[] { "全部", "A" }, SelectedIndex = 0 };
+            filters.SelectionChanged += (_, _) => data.Replace(filters.SelectedIndex == 1 ? ["A"] : ["A", "B"]);
+            var table = new DataTable { Source = data, Toolbar = filters };
             """);
         Example("独立翻页", new Pagination { Model = new PageState(86, 10) }, """var pager = new Pagination { Model = new PageState(86, 10) };""");
     }
@@ -124,13 +134,19 @@ public partial class CatalogWindow
 
     private void Scene()
     {
-        var scene = new SceneViewport { Scene = SceneSamples.Workshop(), Height = 386 };
-        Example("正交投影", Stack(false, scene, Stack(true, Action("俯视", scene.TopView), Action("复位", scene.ResetView))),
+        var scene = new SceneViewport { Scene = SceneSamples.Workshop(), Height = 386,
+            SuggestedTarget = new(SceneObjectKind.Vehicle, "V-01") };
+        var picked = Muted("建议 V-01，点击对象查看选择。按 Esc 清空。");
+        scene.TargetPicked += (_, e) => picked.Text = e.Target is { } target ? $"已选 {target.Kind}   /   {target.Id}" : "已清空选择";
+        Example("正交投影", Stack(false, scene, Stack(true, Action("俯视", scene.TopView), Action("复位", scene.ResetView), picked)),
             """var scene = new SceneViewport { Scene = SceneSamples.Workshop(0.35) };""");
     }
 
     private void Agents()
     {
+        Example("工具审批与执行结果", AgentDemo(), """
+            <a:AgentActivityView Session="{Binding Session}" Title="运行活动" />
+            """);
         var surface = new A2UiSurface();
         const string json = """
             {"version":"1.0","createSurface":{"surfaceId":"demo",

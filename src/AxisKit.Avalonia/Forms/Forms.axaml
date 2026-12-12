@@ -34,9 +34,9 @@
   </Style>
 
   <Style Selector="TextBox.axis-input, NumericUpDown.axis-number">
-    <Setter Property="Background" Value="{DynamicResource AxisPanel}"/>
+    <Setter Property="Background" Value="{DynamicResource AxisField}"/>
     <Setter Property="Foreground" Value="{DynamicResource AxisText}"/>
-    <Setter Property="BorderBrush" Value="{DynamicResource AxisStroke}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource AxisFieldStroke}"/>
     <Setter Property="BorderThickness" Value="1"/>
     <Setter Property="CornerRadius" Value="6"/>
     <Setter Property="MinHeight" Value="36"/>
@@ -48,13 +48,13 @@
   </Style>
   <Style Selector="TextBox.axis-input:pointerover /template/ Border#PART_BorderElement">
     <Setter Property="BorderBrush" Value="{DynamicResource AxisInfo}"/>
-    <Setter Property="Background" Value="{DynamicResource AxisPanel}"/>
+    <Setter Property="Background" Value="{DynamicResource AxisField}"/>
   </Style>
   <Style Selector="TextBox.axis-input:focus-within /template/ Border#PART_BorderElement">
-    <Setter Property="BorderThickness" Value="1.5"/>
-    <Setter Property="Background" Value="{DynamicResource AxisPanel}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="Background" Value="{DynamicResource AxisField}"/>
     <Setter Property="BorderBrush" Value="{DynamicResource AxisInfo}"/>
-    <Setter Property="BoxShadow" Value="0 0 0 2 #220EA5E9"/>
+    <Setter Property="BoxShadow" Value="0 0 0 2 #30808080"/>
   </Style>
   <Style Selector="ContentControl.axis-adornment">
     <Setter Property="Foreground" Value="{DynamicResource AxisMuted}"/>
@@ -155,7 +155,7 @@
   </Style>
   <Style Selector="f|Segmented ListBoxItem:selected /template/ Border#PART_Segment">
     <Setter Property="BorderBrush" Value="{DynamicResource AxisStroke}"/>
-    <Setter Property="BoxShadow" Value="0 1 3 0 #120B2137"/>
+    <Setter Property="BoxShadow" Value="0 1 3 0 #19000000"/>
   </Style>
   <Style Selector="f|Segmented ListBoxItem:focus-visible /template/ Border#PART_Segment">
     <Setter Property="BorderBrush" Value="{DynamicResource AxisInfo}"/>

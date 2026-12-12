@@ -30,7 +30,7 @@ internal static class AgentJson
             throw new JsonException("Expected a JSON object.");
         foreach (var field in item.EnumerateObject())
             if (!names.Contains(field.Name))
-                throw new JsonException("Unsupported A2UI field.");
+                throw new JsonException("Unsupported message field.");
     }
 
     public static string Key(this JsonElement item, string key) => item.Required(key).AsText(256, false);

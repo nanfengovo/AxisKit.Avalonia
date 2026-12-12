@@ -1,0 +1,86 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:AxisKit.Avalonia.Controls" xmlns:d="using:AxisKit.Avalonia.Data"
+             xmlns:s="using:AxisKit.Avalonia.Scene" xmlns:a="using:AxisKit.Avalonia.Agents" x:Class="Gallery.Workspace">
+  <UserControl.Styles>
+    <Style Selector="Grid.metric c|LineIcon">
+      <Setter Property="VerticalAlignment" Value="Top"/>
+      <Setter Property="HorizontalAlignment" Value="Right"/>
+      <Setter Property="Foreground" Value="{DynamicResource AxisMuted}"/>
+    </Style>
+  </UserControl.Styles>
+  <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="16">
+    <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="14">
+      <Border Classes="axis-panel">
+        <Grid Classes="metric">
+          <d:Statistic x:Name="Count" Title="场景对象" Description="可选中并查看"/>
+          <c:LineIcon NameKey="Cube"/>
+        </Grid>
+      </Border>
+      <Border Grid.Column="1" Classes="axis-panel">
+        <Grid Classes="metric">
+          <d:Statistic x:Name="DistanceStat" Title="路线进度" Suffix="%" Description="A · 01   →   B · 03"/>
+          <c:LineIcon NameKey="Route"/>
+        </Grid>
+      </Border>
+      <Border Grid.Column="2" Classes="axis-panel">
+        <Grid Classes="metric">
+          <d:Statistic x:Name="StepStat" Title="核对步骤" Suffix="/  3"/>
+          <c:LineIcon NameKey="List"/>
+        </Grid>
+      </Border>
+      <Border Grid.Column="3" Classes="axis-panel">
+        <Grid Classes="metric">
+          <d:Statistic x:Name="Events" Title="运行事件" Description="当前会话"/>
+          <c:LineIcon NameKey="Pulse"/>
+        </Grid>
+      </Border>
+    </Grid>
+    <Grid Grid.Row="1" ColumnSpacing="16">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="1.8*"/>
+        <ColumnDefinition Width="*" MinWidth="260"/>
+      </Grid.ColumnDefinitions>
+      <Border Classes="axis-panel">
+        <Grid RowDefinitions="Auto,*,Auto" RowSpacing="8">
+          <Grid ColumnDefinitions="*,Auto,Auto">
+            <TextBlock Classes="axis-heading" Text="空间视图" VerticalAlignment="Center"/>
+            <c:ActionButton x:Name="Plan" Grid.Column="1" Size="Small" Content="俯视" Icon="Grid"/>
+            <c:ActionButton x:Name="Fit" Grid.Column="2" Size="Small" Content="复位" Icon="Reset" Margin="6,0,0,0"/>
+          </Grid>
+          <Border Grid.Row="1" CornerRadius="8" ClipToBounds="True">
+            <s:SceneViewport x:Name="Viewport" MinHeight="226" AutomationProperties.Name="示例场景，方向键旋转，PageDown 切换对象，Esc 清空"/>
+          </Border>
+          <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto">
+            <TextBlock Classes="axis-muted" VerticalAlignment="Center" Text="路径回放"/>
+            <Slider x:Name="Distance" Grid.Column="1" Minimum="0" Maximum="100" Value="47" Margin="14,0" AutomationProperties.Name="沿路线移动"/>
+            <TextBlock Grid.Column="2" VerticalAlignment="Center" x:Name="Percent" MinWidth="38"/>
+          </Grid>
+        </Grid>
+      </Border>
+      <Border Grid.Column="1" Classes="axis-panel" Padding="18">
+        <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" RowSpacing="12">
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+            <c:LineIcon NameKey="Spark" Width="19" Height="19"/>
+            <TextBlock Grid.Column="1" Text="Agent 核对" Classes="axis-heading" VerticalAlignment="Center"/>
+            <c:StatusBadge Grid.Column="2" x:Name="State" Tone="Warning" Content="待核对"/>
+          </Grid>
+          <TextBlock Grid.Row="1" Classes="axis-muted" Text="本地演示    /    AG-UI  ·  A2UI"/>
+          <c:FlowTimeline Grid.Row="2" x:Name="Timeline"/>
+          <Border Grid.Row="3" Background="{DynamicResource AxisSubtle}" CornerRadius="8" Padding="12" MinHeight="70">
+            <StackPanel Spacing="6" VerticalAlignment="Center">
+              <TextBlock x:Name="Current" FontWeight="Medium" TextWrapping="Wrap"/>
+              <TextBlock x:Name="Hint" Classes="axis-muted" TextWrapping="Wrap" LineHeight="18" AutomationProperties.LiveSetting="Polite"/>
+            </StackPanel>
+          </Border>
+          <Grid Grid.Row="4" ColumnDefinitions="*,Auto">
+            <a:A2UiView x:Name="AgentView"/>
+            <c:ActionButton Grid.Column="1" x:Name="Cancel" Kind="Text" Content="取消"/>
+          </Grid>
+        </Grid>
+      </Border>
+    </Grid>
+    <Border Grid.Row="2" Classes="axis-panel">
+      <c:TraceViewer x:Name="Viewer" Height="164" FollowLatest="True"/>
+    </Border>
+  </Grid>
+</UserControl>

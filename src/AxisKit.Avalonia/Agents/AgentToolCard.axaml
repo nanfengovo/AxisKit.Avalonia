@@ -1,0 +1,50 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:AxisKit.Avalonia.Controls"
+             x:Class="AxisKit.Avalonia.Agents.AgentToolCard">
+  <Border CornerRadius="8" BorderThickness="1" BorderBrush="{DynamicResource AxisStroke}"
+          Background="{DynamicResource AxisPanel}" ClipToBounds="True">
+    <StackPanel>
+      <Grid Margin="12,9" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
+        <c:LineIcon NameKey="Code" Foreground="{DynamicResource AxisMuted}" Width="16" Height="16"/>
+        <TextBlock Grid.Column="1" x:Name="NameLabel" FontWeight="SemiBold" VerticalAlignment="Center"
+                   FontFamily="Menlo, Consolas, monospace" FontSize="13" TextTrimming="CharacterEllipsis"/>
+        <TextBlock Grid.Column="2" x:Name="ToolStatus" Classes="axis-muted" VerticalAlignment="Center"/>
+        <c:ActionButton Grid.Column="3" x:Name="Disclosure" Size="Small" Content="展开详情"
+                        Foreground="{DynamicResource AxisText}"/>
+      </Grid>
+      <Border x:Name="Details" Background="{DynamicResource AxisSubtle}" Padding="14,12"
+              BorderBrush="{DynamicResource AxisStroke}" BorderThickness="0,1,0,0">
+        <StackPanel Spacing="8">
+          <Grid ColumnDefinitions="Auto,*">
+            <TextBlock Text="调用参数" Classes="axis-muted"/>
+            <TextBlock Grid.Column="1" x:Name="CallId" Classes="axis-muted" HorizontalAlignment="Right"
+                       TextTrimming="CharacterEllipsis" Margin="12,0,0,0"/>
+          </Grid>
+          <ScrollViewer MaxHeight="140" HorizontalScrollBarVisibility="Disabled">
+            <SelectableTextBlock x:Name="Arguments" FontFamily="Menlo, Consolas, monospace" FontSize="12"
+                                 LineHeight="19" TextWrapping="Wrap" AutomationProperties.Name="调用参数"/>
+          </ScrollViewer>
+          <StackPanel x:Name="ResultPanel" Spacing="7" Margin="0,4,0,0">
+            <TextBlock Text="工具返回" Classes="axis-muted"/>
+            <ScrollViewer MaxHeight="140" HorizontalScrollBarVisibility="Disabled">
+              <SelectableTextBlock x:Name="Output" TextWrapping="Wrap" FontSize="13" AutomationProperties.Name="工具返回"/>
+            </ScrollViewer>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+      <Border x:Name="Review" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource AxisStroke}" Padding="14,13">
+        <StackPanel Spacing="10">
+          <TextBlock x:Name="Prompt" TextWrapping="Wrap" FontWeight="Medium"/>
+          <WrapPanel x:Name="Actions">
+            <c:ActionButton x:Name="Approve" Content="允许一次" Icon="Check" Margin="0,2,8,2"
+                            Kind="Primary"/>
+            <c:ActionButton x:Name="Deny" Content="拒绝" Margin="0,2,8,2"/>
+            <c:ActionButton x:Name="Cancel" Content="取消" Margin="0,2,0,2" Background="Transparent"
+                            BorderBrush="Transparent" Foreground="{DynamicResource AxisMuted}"/>
+          </WrapPanel>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </Border>
+</UserControl>

@@ -19,12 +19,17 @@ public partial class CatalogWindow
     private void Overview()
     {
         var grid = new UniformGrid { Columns = 3, Margin = new Thickness(-7) };
+        grid.SizeChanged += (_, args) => grid.Columns = args.NewSize.Width < 780 ? 2 : 3;
         void Tile(string key, Control specimen)
         {
             var page = _pages.Single(p => p.Key == key);
-            var open = Action("查看", () => Navigate(key), ButtonKind.Text, Glyph.ArrowRight);
+            var open = Action("", () => Navigate(key), ButtonKind.Text, Glyph.ArrowRight);
+            open.Classes.Add("icon-only");
+            global::Avalonia.Automation.AutomationProperties.SetName(open, "查看" + page.Name);
+            ToolTip.SetTip(open, "查看" + page.Name);
+            open.Padding = new Thickness(5);
             open.Size = ControlSize.Small;
-            var stage = new Border { Height = 102, CornerRadius = new CornerRadius(6), ClipToBounds = true, Child = specimen };
+            var stage = new Border { Height = 110, CornerRadius = new CornerRadius(6), ClipToBounds = true, Child = specimen };
             stage.Bind(Border.BackgroundProperty, stage.GetResourceObservable("AxisSubtle"));
             grid.Children.Add(new SurfaceCard
             {
@@ -118,7 +123,7 @@ public partial class CatalogWindow
         Example("语义色板", palette, """<Border Background="{DynamicResource AxisInfoFill}" />""");
         Example("文字层级与留白", Stack(false, new TextBlock { Text = "页面标题  26", FontSize = 26, FontWeight = FontWeight.SemiBold },
             new TextBlock { Text = "区域标题  15", Classes = { "axis-heading" } }, new TextBlock { Text = "正文  13    使用系统字体，保持清晰的文本层级。" },
-            Muted("辅助文字  12    基线 4  ·  控件间距 8  ·  组间距 12  ·  内边距 16  ·  面板圆角 8")),
+            Muted("辅助文字  12    基线 4  ·  控件间距 8  ·  组间距 12  ·  内边距 16  ·  面板圆角 12")),
             """<TextBlock Classes="axis-heading" Text="区域标题" />""");
     }
 

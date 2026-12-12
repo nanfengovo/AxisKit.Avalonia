@@ -23,7 +23,7 @@ run.Apply("""{"type":"RUN_FINISHED","threadId":"demo","runId":"r1"}""");
 | `RUN_FINISHED` | 要求相同 threadId 和 runId、所有步骤已关闭、outcome 省略或为 success |
 | `RUN_ERROR` | 保留已完成的步骤，标记其余活动步骤失败，保留 message，运行终止 |
 
-本实现覆盖 [AG-UI 生命周期事件](https://docs.ag-ui.com/concepts/events)。带 subagentRunId 的事件与其他类型返回 false，便于宿主交给另一处理器。未实现中断恢复、状态差量、消息拼接或工具调用。运行结束后需换新实例。单次运行最多 512 步。步骤事件可缺少运行标识，宿主必须先按传输通道隔离运行。
+本实现覆盖 [AG-UI 生命周期事件](https://docs.ag-ui.com/concepts/events)。带 subagentRunId 的事件与其他类型返回 false，便于宿主交给另一处理器。单独使用 AgUiRun 时不处理工具中断、状态差量、消息拼接或工具调用。需要工具审批时使用下文的 AgentSession。运行结束后需换新实例。单次运行最多 512 步。步骤事件可缺少运行标识，宿主必须先按传输通道隔离运行。
 
 ## A2UI 1.0 界面
 
@@ -78,3 +78,61 @@ dotnet test tests/AxisKit.Tests --filter FullyQualifiedName~Agents
 ```
 
 测试包含生命周期、运行隔离、增量装配、非法组件拒绝、快照保留、键盘激活、焦点恢复与过期按钮事件。
+
+## 工具活动与用户确认
+
+在展厅的智能界面示例中，先查看 `preview_table` 的参数，选择允许一次、拒绝或取消。界面保留决定及生成的 resume 片段。再选择接收模拟结果或模拟服务失败，观察工具结果与用户决定分别更新。重新演示会创建独立会话。所有数据在内存中生成。
+
+### 设计依据
+
+| 参考 | 对组件的具体影响 |
+| --- | --- |
+| [AG-UI 工具事件](https://docs.ag-ui.com/concepts/events) | 按 toolCallId 关联参数分片与结果。TOOL_CALL_END 仅关闭参数输入，收到 TOOL_CALL_RESULT 后才显示工具返回。 |
+| [AG-UI 中断与恢复](https://docs.ag-ui.com/concepts/interrupts) | 以 threadId、runId、interruptId 和 toolCallId 关联选择。决定与结果分开，恢复时沿用线程并开启新的运行。 |
+| [A2UI 事件与动作](https://a2ui.org/concepts/actions-and-functions/) | 声明式内容展示示例摘要。授权按钮来自宿主控制的本机组件，不能从远端 action 名称推断权限。 |
+| [AI Elements Tool](https://elements.ai-sdk.dev/components/tool) 与 [Confirmation](https://elements.ai-sdk.dev/components/confirmation) | 参数和结果可折叠，审批请求首次出现时展开。决定后收起操作区，保留用户选择，等待宿主回传服务结果。 |
+| [Ant Design X ThoughtChain](https://x.ant.design/components/thought-chain/) | 按运行步骤显示名称、状态与图标，只展示可观察到的操作，保留用户选择的展开状态。 |
+
+### 组合方式
+
+`AgentSession` 在同一线程内组合多次 `AgUiRun` 与工具调用。每个独立工作流创建一个实例。平台负责校验工具与用户权限、完成传输及执行。原生 `AgentActivityView` 使用 AxisTheme 的面板、文字、弱化文字与边框资源，深浅色模式下都会保留文字状态。控件挂载后应在 UI 线程顺序传入已脱敏的事件。
+
+```csharp
+using AxisKit.Core.Agents;
+using AxisKit.Avalonia.Agents;
+
+var session = new AgentSession();
+var activity = new AgentActivityView { Session = session, Title = "生成预览" };
+session.DecisionMade += (_, answer) =>
+{
+    // 在宿主验证会话、调用和用户权限。此处只生成本地数据。
+    string resume = answer.ToResumeJson();
+};
+
+session.Apply("""{"type":"RUN_STARTED","threadId":"t","runId":"draft"}""");
+session.Apply("""{"type":"TOOL_CALL_START","toolCallId":"c1","toolCallName":"preview_table"}""");
+session.Apply("""{"type":"TOOL_CALL_ARGS","toolCallId":"c1","delta":"{\"limit\":2}"}""");
+session.Apply("""{"type":"TOOL_CALL_END","toolCallId":"c1"}""");
+session.Apply("""
+    {"type":"RUN_FINISHED","threadId":"t","runId":"draft",
+     "outcome":{"type":"interrupt","interrupts":[
+       {"id":"i1","reason":"tool_call","toolCallId":"c1","message":"允许生成两行预览？"}
+     ]}}
+    """);
+```
+
+无头调用方可使用 `session.Decide("i1", AgentChoice.Deny)`。同一 interrupt 只接受一次回答，过期或重复的 ID 返回 false。组件不会主动调用服务端，也不会根据用户选择伪造结果。
+
+| 选择 | resume 中的 status | payload |
+| --- | --- | --- |
+| 允许一次 | resolved | `{"approved":true}` |
+| 拒绝 | resolved | `{"approved":false}` |
+| 取消 | cancelled | 省略 |
+
+宿主收到后续服务事件时，继续向同一实例传入新的 RUN_STARTED、原 toolCallId 的 TOOL_CALL_RESULT 及 RUN_FINISHED。失败传入 RUN_ERROR。结果以纯文本展示，收到结果不代表业务成功。可同时使用独立的 A2UiView 展示声明式摘要，完整示例见 [Catalog.Agent.cs](../samples/Gallery/Catalog.Agent.cs)。
+
+### 约束
+
+- 支持 START、ARGS、END、RESULT 四个明确的工具事件。单次会话最多 64 个调用和 512 个步骤，参数与结果各不超过 8192 个 UTF-16 码元。参数按顺序拼接，关闭时校验为 JSON 对象。未传参数按空对象处理。
+- 此子集仅支持已关闭步骤的单个 tool_call 中断，以及固定的 approved 布尔决定。包含 responseSchema、expiresAt、多个中断、自定义原因的消息会被拒绝，宿主应转交支持这些能力的处理器。未实现中断持久化、跨进程恢复、参数编辑或自动执行。不要把本地选择当作服务端权限凭证。
+- 上文单独使用的 AgUiRun 维持单运行语义。需要处理工具审批的宿主应把完整事件流交给 AgentSession，避免同时向多个处理器重复投递同一次审批。

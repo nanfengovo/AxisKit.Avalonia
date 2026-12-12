@@ -37,7 +37,7 @@
   <Style Selector="c|ActionButton[Kind=Primary]">
     <Setter Property="Background" Value="{DynamicResource AxisAction}"/>
     <Setter Property="BorderBrush" Value="Transparent"/>
-    <Setter Property="Foreground" Value="White"/>
+    <Setter Property="Foreground" Value="{DynamicResource AxisOnAction}"/>
   </Style>
   <Style Selector="c|ActionButton[Kind=Danger]">
     <Setter Property="Background" Value="{DynamicResource AxisErrorFill}"/>
@@ -62,8 +62,17 @@
   </Style>
   <Style Selector="c|ActionButton.icon-only"><Setter Property="Padding" Value="8"/></Style>
   <Style Selector="c|ActionButton.icon-only /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="IsVisible" Value="False"/></Style>
-  <Style Selector="c|ActionButton:pointerover /template/ Border#Hover"><Setter Property="Background" Value="#1A4193DE"/></Style>
-  <Style Selector="c|ActionButton:pressed /template/ Border#Hover"><Setter Property="Background" Value="#324881BE"/></Style>
+  <Style Selector="c|ActionButton:pointerover /template/ Border#Hover"><Setter Property="Background" Value="{DynamicResource AxisHover}"/></Style>
+  <Style Selector="c|ActionButton:pressed /template/ Border#Hover"><Setter Property="Background" Value="{DynamicResource AxisPressed}"/></Style>
+  <Style Selector="c|ActionButton[Kind=Primary]:pointerover">
+    <Setter Property="Background" Value="{DynamicResource AxisActionHover}"/>
+  </Style>
+  <Style Selector="c|ActionButton[Kind=Primary]:pressed">
+    <Setter Property="Background" Value="{DynamicResource AxisActionPressed}"/>
+  </Style>
+  <Style Selector="c|ActionButton[Kind=Primary]:pointerover /template/ Border#Hover">
+    <Setter Property="Background" Value="Transparent"/>
+  </Style>
   <Style Selector="c|ActionButton:disabled"><Setter Property="Opacity" Value="0.48"/></Style>
   <Style Selector="c|ActionButton[IsBusy=True]"><Setter Property="Opacity" Value="0.8"/></Style>
   <Style Selector="c|SurfaceCard">
@@ -116,10 +125,10 @@
     <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
     <Setter Property="ItemTemplate"><DataTemplate x:DataType="m:NavRow">
       <StackPanel>
-        <TextBlock Classes="axis-muted" Margin="12,16,0,6" Text="{Binding Group}" IsVisible="{Binding ShowGroup}"/>
-        <Border Classes="item" Padding="12,9" CornerRadius="6" Margin="0,1">
+        <TextBlock Classes="axis-muted" Margin="10,14,0,4" Text="{Binding Group}" IsVisible="{Binding ShowGroup}"/>
+        <Border Classes="item" Padding="10,7" CornerRadius="7" Margin="0,1">
           <Grid ColumnDefinitions="Auto,*">
-            <TextBlock Text="{Binding Title}" FontWeight="Medium"/>
+            <TextBlock Text="{Binding Title}"/>
             <TextBlock Grid.Column="1" Text="{Binding Alias}" Classes="axis-muted" Margin="10,0,0,0" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
           </Grid>
         </Border>
@@ -127,7 +136,7 @@
     </DataTemplate></Setter>
   </Style>
   <Style Selector="ListBox.axis-menu ListBoxItem">
-    <Setter Property="Padding" Value="0"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+    <Setter Property="MinHeight" Value="32"/><Setter Property="Padding" Value="0"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/>
     <Setter Property="Template">
       <ControlTemplate><ContentPresenter Name="PART_ContentPresenter" Background="Transparent" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"/></ControlTemplate>
     </Setter>

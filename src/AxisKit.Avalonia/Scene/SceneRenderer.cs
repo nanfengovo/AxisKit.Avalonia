@@ -13,14 +13,19 @@ internal sealed partial class SceneRenderer
     private readonly SceneCamera _camera;
     private readonly ScenePoint _min;
     private readonly ScenePoint _max;
+    private readonly SceneTarget? _selected;
+    private readonly SceneTarget? _suggested;
+    public SceneHitMap Hits { get; } = new();
 
     public SceneRenderer(DrawingContext context, Size size, ScenePalette palette,
-        double yaw, double pitch, double zoom, SceneFrame frame)
+        double yaw, double pitch, double zoom, SceneFrame frame, SceneTarget? selected, SceneTarget? suggested)
     {
         _context = context;
         _size = size;
         _palette = palette;
         _frame = frame;
+        _selected = selected;
+        _suggested = suggested;
         (_min, _max) = WorldBounds(frame);
         _camera = new SceneCamera(_min, _max, size.Width, size.Height, yaw, pitch, zoom * 0.88);
     }
@@ -75,6 +80,8 @@ internal sealed partial class SceneRenderer
         DrawFloor();
         DrawPaths();
         DrawSolids();
+        DrawFocus(_suggested, new Pen(_palette.Suggested, 2.25, DashStyle.Dash), 6);
+        DrawFocus(_selected, new Pen(_palette.Selection, 2), 2);
         DrawLabels();
     }
 
@@ -100,17 +107,19 @@ internal sealed partial class SceneRenderer
         var lineWidth = Math.Clamp(_camera.Scale * .27, 3, 16);
         var track = new Pen(_palette.Path, lineWidth, lineCap: PenLineCap.Round);
         var trace = new Pen(_palette.Track, 1, DashStyle.Dash);
-        var glow = new Pen(_palette.Halo, lineWidth + 2, lineCap: PenLineCap.Round);
         var active = new Pen(_palette.Highlight, Math.Clamp(lineWidth * .32, 2, 4), lineCap: PenLineCap.Round);
         foreach (var path in _frame.Paths.OrderBy(p => p.Highlighted))
         {
+            var target = path.Target;
             for (var i = 1; i < path.Points.Count; i++)
             {
                 if (!path.Points[i - 1].IsFinite || !path.Points[i].IsFinite)
                     continue;
                 var start = Project(path.Points[i - 1]);
                 var end = Project(path.Points[i]);
-                _context.DrawLine(path.Highlighted ? glow : track, start, end);
+                _context.DrawLine(track, start, end);
+                if (target is not null)
+                    Hits.Segment(target, start, end, Math.Max(7, lineWidth / 2));
                 _context.DrawLine(path.Highlighted ? active : trace, start, end);
                 if (path.Highlighted)
                     _context.DrawEllipse(_palette.Highlight, null, end, active.Thickness, active.Thickness);
@@ -122,6 +131,7 @@ internal sealed partial class SceneRenderer
             var color = marker.Highlighted ? _palette.Highlight : _palette.Track;
             var center = Project(marker.Position);
             var radius = marker.Highlighted ? 7 : 5;
+            Hits.Segment(marker.Target, center, center, 11);
             _context.DrawEllipse(_palette.Slab.Top, new Pen(color, 2), center, radius, radius);
             _context.DrawEllipse(color, null, center, radius - 3, radius - 3);
         }

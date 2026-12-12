@@ -2,27 +2,31 @@
         xmlns:c="using:AxisKit.Avalonia.Controls" xmlns:f="using:AxisKit.Avalonia.Forms" xmlns:o="using:AxisKit.Avalonia.Feedback"
         x:Class="Gallery.CatalogWindow" Classes="axis" Title="AxisKit · Avalonia 组件库" Width="1260" Height="884" MinWidth="950" MinHeight="640">
   <o:FeedbackHost x:Name="Feedback">
-    <Grid RowDefinitions="64,*">
-      <Border Background="{DynamicResource AxisPanel}" BorderBrush="{DynamicResource AxisStroke}" BorderThickness="0,0,0,1" Padding="22,0">
-        <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto,Auto">
-          <Border Background="{DynamicResource AxisAction}" Padding="6" CornerRadius="9" VerticalAlignment="Center">
-            <c:LineIcon NameKey="Layers" Foreground="White" Width="22" Height="22"/>
+    <Grid RowDefinitions="58,*">
+      <Border BorderBrush="{DynamicResource AxisStroke}" BorderThickness="0,0,0,1" Padding="20,0">
+        <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto">
+          <Border Background="{DynamicResource AxisAction}" Padding="5" CornerRadius="8" VerticalAlignment="Center">
+            <c:LineIcon NameKey="Layers" Foreground="{DynamicResource AxisOnAction}" Width="20" Height="20"/>
           </Border>
-          <TextBlock Grid.Column="1" Text="AxisKit" FontSize="21" FontWeight="Bold" VerticalAlignment="Center" Margin="10,0,12,0"/>
-          <TextBlock Grid.Column="2" Text="0.1.0" Classes="axis-muted" VerticalAlignment="Center"/>
-          <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="8" Margin="64,0,0,0">
-            <c:ActionButton x:Name="Home" Content="组件" Kind="Subtle" Icon="Grid"/>
-            <c:ActionButton x:Name="Rules" Content="设计规范" Kind="Text"/>
-            <c:ActionButton x:Name="Demo" Content="组合示例" Kind="Text" Icon="Cube"/>
+          <TextBlock Grid.Column="1" Text="AxisKit" FontSize="19" FontWeight="SemiBold" VerticalAlignment="Center" Margin="10,0,10,0"/>
+          <TextBlock Grid.Column="2" x:Name="Release" Classes="axis-muted" VerticalAlignment="Center"/>
+          <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="8" Margin="46,0,0,0">
+            <c:ActionButton x:Name="Collapse" Kind="Text" Classes="icon-only" Icon="Menu" ToolTip.Tip="切换目录" AutomationProperties.Name="切换目录"/>
+            <Border Width="1" Height="16" Background="{DynamicResource AxisStroke}" Margin="3,0,7,0"/>
+            <TextBlock x:Name="PathText" Classes="axis-muted" VerticalAlignment="Center"/>
           </StackPanel>
-          <TextBlock Grid.Column="4" Classes="axis-muted" Text="Avalonia  11.3" VerticalAlignment="Center" Margin="0,0,14,0"/>
-          <c:ActionButton Grid.Column="5" x:Name="ThemeSwitch" Classes="icon-only" Icon="Moon" ToolTip.Tip="切换明暗主题" AutomationProperties.Name="切换明暗主题"/>
+          <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="4" Margin="0,0,12,0">
+            <c:ActionButton x:Name="Home" Content="组件" Kind="Text"/>
+            <c:ActionButton x:Name="Rules" Content="设计规范" Kind="Text"/>
+            <c:ActionButton x:Name="Demo" Content="独立预览" Kind="Text" Icon="Expand"/>
+          </StackPanel>
+          <c:ActionButton Grid.Column="5" x:Name="ThemeSwitch" Classes="icon-only" Icon="Sun" ToolTip.Tip="切换明暗主题" AutomationProperties.Name="切换明暗主题"/>
         </Grid>
       </Border>
-      <Grid Grid.Row="1" ColumnDefinitions="232,*">
-        <Border Background="{DynamicResource AxisPanel}" BorderBrush="{DynamicResource AxisStroke}" BorderThickness="0,0,1,0" Padding="14,18,12,0">
+      <Grid Grid.Row="1" ColumnDefinitions="Auto,*">
+        <Border x:Name="Rail" Width="216" BorderBrush="{DynamicResource AxisStroke}" BorderThickness="0,0,1,0" Padding="14,18,14,0">
           <Grid RowDefinitions="Auto,*" RowSpacing="12">
-            <f:Input x:Name="Filter" Placeholder="搜索组件" AutomationProperties.Name="搜索组件">
+            <f:Input x:Name="Filter" Placeholder="搜索组件" AutomationProperties.Name="搜索组件" ToolTip.Tip="⌘ K / Ctrl K">
               <f:Input.Prefix><c:LineIcon NameKey="Search" Foreground="{DynamicResource AxisMuted}" Width="15" Height="15"/></f:Input.Prefix>
             </f:Input>
             <c:NavMenu x:Name="Navigation" Grid.Row="1" AutomationProperties.Name="组件目录"/>
@@ -30,15 +34,17 @@
           </Grid>
         </Border>
         <ScrollViewer Grid.Column="1" x:Name="Scroll" HorizontalScrollBarVisibility="Disabled">
-          <StackPanel Margin="28,24,28,32" MaxWidth="1190" Spacing="18">
-            <StackPanel Spacing="8">
-              <TextBlock x:Name="PathText" Classes="axis-muted"/>
-              <StackPanel Orientation="Horizontal" Spacing="12">
-                <TextBlock x:Name="PageTitle" FontSize="26" FontWeight="SemiBold"/>
-                <TextBlock x:Name="EnglishTitle" Foreground="{DynamicResource AxisMuted}" FontSize="17" VerticalAlignment="Bottom" Margin="0,0,0,2"/>
+          <StackPanel Margin="28,24,28,28" MaxWidth="1190" Spacing="20">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="6">
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                  <TextBlock x:Name="PageTitle" FontSize="26" FontWeight="SemiBold"/>
+                  <TextBlock x:Name="EnglishTitle" Foreground="{DynamicResource AxisMuted}" FontSize="14" VerticalAlignment="Bottom" Margin="0,0,0,3"/>
+                </StackPanel>
+                <TextBlock x:Name="Lead" Foreground="{DynamicResource AxisMuted}" TextWrapping="Wrap" LineHeight="20"/>
               </StackPanel>
-              <TextBlock x:Name="Lead" Foreground="{DynamicResource AxisMuted}" TextWrapping="Wrap" LineHeight="21"/>
-            </StackPanel>
+              <c:ActionButton Grid.Column="1" x:Name="Explore" Content="浏览组件" Icon="Grid" Kind="Default"/>
+            </Grid>
             <StackPanel x:Name="Examples" Spacing="16"/>
           </StackPanel>
         </ScrollViewer>

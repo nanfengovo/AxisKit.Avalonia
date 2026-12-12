@@ -16,10 +16,17 @@ public sealed class App : Application
 
     public override void Initialize()
     {
-        Styles.Add(new FluentTheme());
+        Styles.Add(new FluentTheme
+        {
+            Palettes =
+            {
+                [ThemeVariant.Light] = new ColorPaletteResources { Accent = Avalonia.Media.Color.Parse("#202020") },
+                [ThemeVariant.Dark] = new ColorPaletteResources { Accent = Avalonia.Media.Color.Parse("#E5E5E5") }
+            }
+        });
         var theme = new Uri("avares://AxisKit.Avalonia/Themes/AxisTheme.axaml");
         Styles.Add(new StyleInclude(theme) { Source = theme });
-        RequestedThemeVariant = ThemeVariant.Light;
+        RequestedThemeVariant = ThemeVariant.Dark;
     }
 
     public override void OnFrameworkInitializationCompleted()
@@ -34,6 +41,11 @@ public sealed class App : Application
                 window.Opened += (_, _) => DispatcherTimer.RunOnce(() =>
                 {
                     if (desktop.Args.Length > 3) window.Navigate(desktop.Args[3]);
+                    if (desktop.Args.Length > 4 && desktop.Args[4] == "compact")
+                    {
+                        window.Width = window.MinWidth;
+                        window.Height = window.MinHeight;
+                    }
                     window.UpdateLayout();
                     var size = PixelSize.FromSize(window.Bounds.Size, 1);
                     using var bitmap = new RenderTargetBitmap(size);

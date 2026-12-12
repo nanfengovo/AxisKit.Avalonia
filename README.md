@@ -4,18 +4,20 @@
 
 A native Avalonia component library with a headless .NET core, themeable primitives, forms, navigation, data tables and feedback. Optional controls add 3D views, traces and a focused subset of AG-UI and A2UI.
 
-[设计规范与参考源](docs/design.md) · [表单](docs/forms.md) · [数据展示](docs/data.md) · [反馈](docs/feedback.md) · [3D 与趋势图](docs/scene.md) · [AG-UI 与 A2UI](docs/agents.md) · [展厅源码](samples/Gallery) · [MIT](LICENSE)
+[设计规范](docs/design.md) · [产品调研与取舍](docs/research.md) · [表单](docs/forms.md) · [数据展示](docs/data.md) · [反馈](docs/feedback.md) · [3D 与趋势图](docs/scene.md) · [AG-UI 与 A2UI](docs/agents.md) · [展厅源码](samples/Gallery) · [MIT](LICENSE)
+
+![深色工作台，三维选择和人工核对](docs/dark.png)
+
+<details>
+<summary>组件索引、表格、Agent 工具与浅色工作台</summary>
 
 ![可交互的组件总览](docs/overview.png)
 
-<details>
-<summary>深色表格与组合示例</summary>
-
 ![深色表格](docs/table.png)
 
-![组合示例](docs/gallery.png)
+![Agent 工具](docs/agent.png)
 
-![深色主题](docs/dark.png)
+![浅色工作台](docs/gallery.png)
 
 </details>
 
@@ -27,7 +29,13 @@ A native Avalonia component library with a headless .NET core, themeable primiti
 dotnet run --project samples/Gallery
 ```
 
-在左侧搜索中英文组件名，选择示例可切换代码或复制片段。右上角切换主题。打开「组合示例」后拖动场景旋转视角，滚轮缩放，移动滑块观察路径进度。视口获得焦点后，可用方向键旋转、T 俯视、Home 复位。点击「确认并完成」触发一次本地操作，观察步骤变化，再选中日志行查看原始事件。示例使用合成数据，无需密钥或外部服务。
+展厅默认打开深色工作台。右上角可切换明暗。所有示例在本机使用合成数据，无需模型密钥或外部服务。
+
+1. **浏览组件**。点击「浏览组件」或按 ⌘ K / Ctrl K 搜索中英文名称，进入示例查看和复制用法。表格页可同时使用关键词、状态筛选和排序。
+2. **核对场景**。拖动旋转，滚轮缩放，滑块改变路径进度。点击车辆或按 PageDown 切换对象，Esc 清空。虚线表示建议，实线表示人工选择。先选择 V-01，再点击「确认核对」。选中日志行可查看事件原文。右上角「独立预览」打开另一个本地实例。
+3. **审核工具**。左栏打开「Agent 工具」。查看调用参数，允许一次、拒绝或取消。随后任选「接收模拟结果」或「模拟服务失败」，对照决定、返回与运行终态。
+
+在 macOS 图形会话中可执行 `./scripts/package-macos.sh --verify`，需要 Xcode 命令行工具与 .NET 10。脚本生成 `artifacts/AxisKit Gallery.app`，进行本机临时签名和启动验证。应用依赖本机运行时，未做公证。
 
 ## 分层与控件
 
@@ -42,6 +50,7 @@ dotnet run --project samples/Gallery
 | `TraceJournal`、`TraceEntry` | `TraceViewer` | 限量存储，按关键字和级别过滤，查看可复制的详情 |
 | `SceneFrame`、`SceneCamera` | `SceneViewport` | 将世界坐标投影到屏幕，叠加路径、标记和立体对象 |
 | 等间隔数值序列 | `TrendPlot` | 纵轴带单位，缺失值处断开，紧凑布局隐藏刻度 |
+| `AgentSession`、`AgentTool` | `AgentActivityView`、`AgentToolCard` | 展开工具参数、单次授权、区分用户决定与服务结果 |
 | `AgUiRun` | 映射到 `FlowTimeline` | 跟踪运行和步骤的开始、完成与错误 |
 | `A2UiSurface` | `A2UiView` | 将白名单组件树渲染为原生控件，向宿主请求动作 |
 
@@ -72,7 +81,7 @@ dotnet pack AxisKit.sln -c Release -o artifacts
   <RestoreAdditionalProjectSources>$(RestoreAdditionalProjectSources);$(MSBuildProjectDirectory)/../AxisKit.Avalonia/artifacts</RestoreAdditionalProjectSources>
 </PropertyGroup>
 <ItemGroup>
-  <PackageReference Include="AxisKit.Avalonia" Version="0.1.0" />
+  <PackageReference Include="AxisKit.Avalonia" Version="0.2.0" />
 </ItemGroup>
 ```
 
@@ -127,12 +136,12 @@ journal.Add(new TraceEntry(DateTimeOffset.Now, "Demo", "开始核对",
 Viewer.Refresh();
 ```
 
-多条日志可批量写入，再在 UI 线程调用一次 `Refresh()`。替换 `Scene` 和 `Values` 快照即可更新画面。已发布的集合应保持稳定。使用 MVVM 时，可以把相同属性绑定到视图模型。完整交互见 [GalleryWindow.axaml](samples/Gallery/GalleryWindow.axaml) 和 [窗口代码](samples/Gallery/GalleryWindow.axaml.cs)。
+多条日志可批量写入，再在 UI 线程调用一次 `Refresh()`。替换 `Scene` 和 `Values` 快照即可更新画面。已发布的集合应保持稳定。使用 MVVM 时，可以把相同属性绑定到视图模型。完整交互见 [Workspace.axaml](samples/Gallery/Workspace.axaml) 和 [工作台代码](samples/Gallery/Workspace.axaml.cs)。
 
 ## 适用范围
 
 - **场景**使用 CPU 正交投影和按深度排序的立体几何，适合小型交互示意图。相交物体没有逐像素深度测试。趋势图按样本索引等距绘制，长序列建议先聚合。
-- **协议**覆盖 AG-UI 运行与步骤生命周期，以及 A2UI 1.0 Basic Catalog 的受限子集。宿主需拆分传输帧、隔离运行、验证动作和处理重连。接入前请核对[消息类型、白名单及容量限制](docs/agents.md)。
+- **协议**覆盖 AG-UI 运行、步骤、工具调用和单个工具中断，以及 A2UI 1.0 Basic Catalog 的受限子集。宿主需拆分传输帧、隔离运行、验证动作和处理重连。接入前请核对[消息类型、白名单及容量限制](docs/agents.md)。
 - **日志**默认在内存保留最近 500 条记录，可调整容量。调用方负责脱敏和长期留存。自绘场景和图表应配有文字摘要，方便使用键盘和辅助技术的读者获取关键状态。
 
 ## 构建与验证
@@ -146,6 +155,6 @@ dotnet test AxisKit.sln -c Release --no-build
 
 ## 设计参考与许可
 
-主题与工作台信息层级参考 [SoybeanAdmin](https://github.com/soybeanjs/soybean-admin) 和 [Naive UI](https://www.naiveui.com/)。控件使用 [Avalonia](https://github.com/AvaloniaUI/Avalonia)，相机交互参考 [Three.js OrbitControls](https://threejs.org/docs/#examples/en/controls/OrbitControls)。消息模型参考 [AG-UI 事件](https://docs.ag-ui.com/concepts/events) 与 [A2UI 1.0 规范](https://a2ui.org/specification/v1.0-a2ui/)。
+深色灰阶与反色主操作参考 [ShadUI](https://github.com/accntech/shad-ui)，主题与工作台信息层级参考 [SoybeanAdmin](https://github.com/soybeanjs/soybean-admin) 和 [Naive UI](https://www.naiveui.com/)。控件使用 [Avalonia](https://github.com/AvaloniaUI/Avalonia)，相机交互参考 [Three.js OrbitControls](https://threejs.org/docs/#examples/en/controls/OrbitControls)。消息模型参考 [AG-UI 事件](https://docs.ag-ui.com/concepts/events) 与 [A2UI 1.0 规范](https://a2ui.org/specification/v1.0-a2ui/)。
 
 本项目采用 [MIT 许可证](LICENSE)。

@@ -6,8 +6,13 @@ namespace AxisKit.Avalonia.Scene;
 
 internal sealed partial class SceneRenderer
 {
+    private SceneTarget? _solid;
+    private bool _pickingSolids;
+
     private void Polygon(IBrush fill, ReadOnlySpan<Point> points)
     {
+        if (_pickingSolids)
+            Hits.Face(_solid, points);
         var geometry = new StreamGeometry();
         using (var path = geometry.Open())
         {
@@ -60,18 +65,20 @@ internal sealed partial class SceneRenderer
         {
             var center = Project(vehicle.Position);
             var radius = _camera.Scale * .98;
-            _context.DrawEllipse(_palette.Halo, null, center, radius, radius * _camera.Foreshortening);
             _context.DrawEllipse(_palette.Shadow, null, center, radius * .85, radius * _camera.Foreshortening * .85);
             objects.Add((_camera.Project(vehicle.Position).Depth, null, vehicle));
         }
 
+        _pickingSolids = true;
         foreach (var item in objects.OrderBy(x => x.Depth))
         {
+            _solid = item.Box?.Target ?? item.Vehicle?.Target;
             if (item.Box is { } box)
                 DrawBox(box);
             else if (item.Vehicle is { } vehicle)
                 DrawVehicle(vehicle);
         }
+        _pickingSolids = false;
     }
 
     private void DrawBox(SceneBox box)

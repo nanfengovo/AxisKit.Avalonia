@@ -8,7 +8,7 @@ using AxisKit.Core.Scene;
 namespace AxisKit.Avalonia.Scene;
 
 /// <summary>Orbit by dragging or with arrow keys. Use the wheel or +/- to zoom, Home to fit and T for plan view.</summary>
-public sealed class SceneViewport : Control
+public sealed partial class SceneViewport : Control
 {
     public static readonly StyledProperty<SceneFrame?> SceneProperty =
         AvaloniaProperty.Register<SceneViewport, SceneFrame?>(nameof(Scene));
@@ -20,7 +20,7 @@ public sealed class SceneViewport : Control
 
     static SceneViewport()
     {
-        AffectsRender<SceneViewport>(SceneProperty);
+        AffectsRender<SceneViewport>(SceneProperty, SelectedTargetProperty, SuggestedTargetProperty);
         FocusableProperty.OverrideDefaultValue<SceneViewport>(true);
         ClipToBoundsProperty.OverrideDefaultValue<SceneViewport>(true);
     }
@@ -46,6 +46,7 @@ public sealed class SceneViewport : Control
 
     private void SetView(double yaw, double pitch, double zoom)
     {
+        _hits = null;
         _yaw = yaw % Math.Tau;
         _pitch = Math.Clamp(pitch, Math.PI / 12, Math.PI / 2);
         _zoom = Math.Clamp(zoom, 0.45, 5);
@@ -60,7 +61,12 @@ public sealed class SceneViewport : Control
         var palette = ActualThemeVariant == ThemeVariant.Dark ? ScenePalette.Dark : ScenePalette.Light;
         context.FillRectangle(palette.Canvas, new Rect(Bounds.Size));
         if (Scene is { } frame)
-            new SceneRenderer(context, Bounds.Size, palette, _yaw, _pitch, _zoom, frame).Draw();
+        {
+            var renderer = new SceneRenderer(context, Bounds.Size, palette, _yaw, _pitch, _zoom,
+                frame, Known(SelectedTarget), Known(SuggestedTarget));
+            renderer.Draw();
+            _hits = renderer.Hits;
+        }
     }
 
     protected override void OnPointerPressed(PointerPressedEventArgs e)
@@ -70,7 +76,7 @@ public sealed class SceneViewport : Control
             return;
         Focus();
         e.Pointer.Capture(this);
-        _previous = e.GetPosition(this);
+        _press = _previous = e.GetPosition(this);
         e.Handled = true;
     }
 
@@ -80,6 +86,9 @@ public sealed class SceneViewport : Control
         if (e.Pointer.Captured != this || _previous is not { } last)
             return;
         var position = e.GetPosition(this);
+        if (_press is { } origin && ((Vector)(position - origin)).Length < 5)
+            return;
+        _press = null;
         var delta = position - last;
         _previous = position;
         SetView(_yaw + delta.X * 0.008, _pitch - delta.Y * 0.008, _zoom);
@@ -91,13 +100,17 @@ public sealed class SceneViewport : Control
         base.OnPointerReleased(e);
         if (e.Pointer.Captured != this)
             return;
+        var position = e.GetPosition(this);
+        var clicked = _press is { } origin && ((Vector)(position - origin)).Length < 5;
         e.Pointer.Capture(null);
+        if (clicked && _hits is not null)
+            Pick(PickAt(position));
         e.Handled = true;
     }
 
     protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
     {
-        _previous = null;
+        _press = _previous = null;
         base.OnPointerCaptureLost(e);
     }
 
@@ -120,6 +133,10 @@ public sealed class SceneViewport : Control
             case Key.Right: SetView(_yaw + step, _pitch, _zoom); break;
             case Key.Up: SetView(_yaw, _pitch + step, _zoom); break;
             case Key.Down: SetView(_yaw, _pitch - step, _zoom); break;
+            case Key.PageUp: Cycle(-1); break;
+            case Key.PageDown: Cycle(1); break;
+            case Key.Enter: Activate(); break;
+            case Key.Escape: Pick(null); break;
             case Key.Home: ResetView(); break;
             case Key.T: TopView(); break;
             case Key.Add:

@@ -15,12 +15,15 @@ public static class SceneSamples
         [
             new([new(-7, 3), new(7, 3), new(7, -3), new(-7, -3), new(-7, 3)]),
             new([new(-7, 0), new(7, 0)]), new([new(-4, -3), new(-4, 3)]),
-            new([new(4, -3), new(4, 3)]), new([new(0, -3), new(0, 3)]), new(Route, true)
+            new([new(4, -3), new(4, 3)]), new([new(0, -3), new(0, 3)]), new(Route, true) { Id = "route" }
         ],
         [
-            new(new(-5.5, 1.5), 1.45, 1.35, 1), new(new(-2, 1.5), 2.5, 1.2, 1.65, true),
-            new(new(2, 1.5), 2.5, 1.2, 1.65, true), new(new(5.5, 1.5), 1.45, 1.35, 1),
-            new(new(-2, -1.5), 2.5, 1.2, 1.2, true), new(new(2, -1.5), 2.5, 1.2, 1.2, true)
+            new(new(-5.5, 1.5), 1.45, 1.35, 1) { Id = "pod-01" },
+            new(new(-2, 1.5), 2.5, 1.2, 1.65, true) { Id = "rack-01" },
+            new(new(2, 1.5), 2.5, 1.2, 1.65, true) { Id = "rack-02" },
+            new(new(5.5, 1.5), 1.45, 1.35, 1) { Id = "pod-02" },
+            new(new(-2, -1.5), 2.5, 1.2, 1.2, true) { Id = "rack-03" },
+            new(new(2, -1.5), 2.5, 1.2, 1.2, true) { Id = "rack-04" }
         ], []);
 
     /// <summary>Progress from 0 through 1 moves the vehicle at constant speed along the path.</summary>

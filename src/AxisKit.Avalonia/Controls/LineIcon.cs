@@ -7,7 +7,7 @@ namespace AxisKit.Avalonia.Controls;
 public enum Glyph
 {
     None, Plus, Close, Check, ArrowRight, Search, Refresh, Edit, Save, Sun, Moon, Code,
-    Copy, Grid, Play, Stop, Cube, Pulse, Settings, Download, Menu, Send, Reset, Layers
+    Copy, Grid, Play, Stop, Cube, Pulse, Settings, Download, Menu, Send, Reset, Layers, Expand, Cursor, Table, Input, Chat, Compass, Panel, Spark, Bars, Clock, Bell, Route, List
 }
 
 /// <summary>Original 24-unit line glyphs. A local geometry may replace the built-in glyph.</summary>
@@ -36,7 +36,20 @@ public sealed class LineIcon : Control
         "M2 12H6L10 3L14 21L18 12H22", "M4 6H9M13 6H20M4 12H14M18 12H20M4 18H6M10 18H20M9 4V8M16 10V14M8 16V20",
         "M12 3V16M7 11L12 16L17 11M3 16V21H21V16", "M3 6H21M3 12H21M3 18H21",
         "M3 4L22 12L3 20L6 12ZM6 12H22", "M3 3V9H9M3 9A9 9 0 1 1 4 17",
-        "M12 2L22 7L12 12L2 7ZM2 12L12 17L22 12M2 17L12 22L22 17"
+        "M12 2L22 7L12 12L2 7ZM2 12L12 17L22 12M2 17L12 22L22 17",
+        "M14 3H21V10M21 3L12 12M10 5H4V20H19V14",
+        "M4 3L20 10L13 13L10 20ZM13 13L21 21",
+        "M3 4H21V20H3ZM3 9H21M3 14H21M11 9V20",
+        "M9 4H15M12 4V20M9 20H15M8 7H3V17H8M16 7H21V17H16",
+        "M4 4H20Q21 4 21 5V16Q21 17 20 17H10L4 21V17H3V5Q3 4 4 4ZM8 9H16M8 13H13",
+        "M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M8 16L10 10L16 8L14 14Z",
+        "M3 4H21V20H3ZM9 4V20M12 8H18",
+        "M10 3Q11 11 18 12Q11 13 10 21Q9 13 2 12Q9 11 10 3ZM19 2V8M16 5H22",
+        "M3 3V21H21M8 16V10M13 16V5M18 16V8",
+        "M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M12 6V12L16 14",
+        "M3 17Q6 14 6 9A6 6 0 0 1 18 9Q18 14 21 17ZM10 20Q12 23 14 20",
+        "M7 5A2 2 0 1 1 3 5A2 2 0 1 1 7 5M7 5H16A3.5 3.5 0 0 1 16 12H8A3.5 3.5 0 0 0 8 19H17M21 19A2 2 0 1 1 17 19A2 2 0 1 1 21 19",
+        "M3 5H5M9 5H21M3 12H5M9 12H21M3 19H5M9 19H21"
     ];
     private static readonly Geometry?[] Shapes = Paths.Select(p => p.Length == 0 ? null : StreamGeometry.Parse(p)).ToArray();
 

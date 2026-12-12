@@ -12,6 +12,12 @@ namespace AxisKit.Avalonia.Data;
 /// <summary>A local, single-selection table. The source owns search, sorting, pagination and selection.</summary>
 public partial class DataTable : UserControl
 {
+    public static readonly StyledProperty<object?> ToolbarProperty =
+        AvaloniaProperty.Register<DataTable, object?>(nameof(Toolbar));
+
+    /// <summary>Optional host controls to the right of search, for example filters or export.</summary>
+    public object? Toolbar { get => GetValue(ToolbarProperty); set => SetValue(ToolbarProperty, value); }
+
     public static readonly StyledProperty<ITableState?> SourceProperty =
         AvaloniaProperty.Register<DataTable, ITableState?>(nameof(Source));
     public static readonly StyledProperty<bool> ShowSearchProperty =
@@ -64,6 +70,11 @@ public partial class DataTable : UserControl
         base.OnPropertyChanged(change);
         if (Body is null)
             return;
+        if (change.Property == ToolbarProperty)
+        {
+            Actions.Content = Toolbar;
+            Actions.IsVisible = Toolbar != null;
+        }
         if (change.Property == SourceProperty)
         {
             if (this.IsAttachedToVisualTree())
@@ -102,6 +113,8 @@ public partial class DataTable : UserControl
 
     private void Configure()
     {
+        Actions.Content = Toolbar;
+        Actions.IsVisible = Toolbar != null;
         Pager.Model = Source?.Pages;
         SearchBox.IsVisible = ShowSearch;
         Pager.IsVisible = ShowPagination;
@@ -209,7 +222,8 @@ public partial class DataTable : UserControl
         for (var i = 0; i < columns.Count; i++)
         {
             var value = CellFactory?.Invoke(row, i) ?? Text(row.Cells[i]);
-            var cell = new Border { Padding = new Thickness(12, 5), Child = value };
+            var cell = new Border { Padding = new Thickness(12, 9), Child = value, BorderThickness = new Thickness(0, 1, 0, 0) };
+            cell.Bind(Border.BorderBrushProperty, cell.GetResourceObservable("AxisStroke"));
             AutomationProperties.SetName(cell, $"{columns[i].Title} {row.Cells[i]}");
             Grid.SetColumn(cell, i);
             grid.Children.Add(cell);

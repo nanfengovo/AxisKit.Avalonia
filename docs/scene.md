@@ -21,17 +21,45 @@ var a = new ScenePoint(-4, 0);
 var b = new ScenePoint(4, 0);
 var scene = new SceneFrame(
     Markers: [new("A", a), new("B", b, true)],
-    Paths: [new([a, b], true)],
-    Boxes: [new(new(0, 2), 3, 1, 1.6, IsRack: true)],
+    Paths: [new([a, b], true) { Id = "route" }],
+    Boxes: [new(new(0, 2), 3, 1, 1.6, IsRack: true) { Id = "rack-01" }],
     Vehicles: [new("V-01", new(-2, 0), Loaded: true)]);
 viewport.Scene = scene;
 viewport.Scene = scene with { Vehicles = [new("V-01", new(1, 0), Loaded: true)] };
 ```
 
 - 用鼠标左键拖动或方向键旋转。滚轮和加减键缩放到适配比例的 0.45–5 倍。T 切换到俯视，Home 恢复默认相机。
-- 相机按场景包围盒适配。提供完整路径和固定地标可避免移动过程中构图变化。地面上叠加路径，随后按距观察者的深度绘制立体对象，最后绘制标签。标签优先保留车辆和高亮点，遇到冲突换边或隐藏，最多同时显示 64 个。
+- 相机按场景包围盒适配。提供完整路径和固定地标可避免移动过程中构图变化。地面上叠加路径，随后按距观察者的深度绘制立体对象，最后绘制标签。标签按选中对象、建议对象、车辆、高亮点的顺序分配，遇到冲突换边或隐藏，最多同时显示 64 个。
 - 适合小型示意场景。渲染器在 CPU 上投影立方体、裁掉背面并按面着色。相交物体没有逐像素深度测试，路径不做遮挡计算。需要海量实例、真实光照或网格模型时，可保留同一份无头数据，接入独立渲染器。
 - 宿主应为视口提供 `AutomationProperties.Name` 和可读的文字信息，例如当前位置、目标和运行状态。按实际采样率更新场景，渲染器不推算移动速度，也不会自行启动计时器。
+
+## 对象拾取与 Agent 建议
+
+底图、物体和路线使用黑白与石墨灰。推荐对象带暖棕色虚线，已选对象带高对比实线。两种轮廓可以同时出现，用户可对照推荐与实际选择。宿主应在视口旁同时写出目标名称和理由。
+
+| 输入 | 显示与事件 |
+| --- | --- |
+| 宿主设置 `SuggestedTarget` | 只标记建议，不改变选择、焦点或相机 |
+| 宿主设置 `SelectedTarget` | 更新选中轮廓，不触发用户事件。该属性支持双向绑定 |
+| 点击标签、立体物体、标记或路径 | 按绘制顺序从最上层拾取，更新选择并触发 `TargetPicked`。移动达到 5 DIP 即进入旋转，不触发点击 |
+| PageDown 或 PageUp | 按车辆、标记、路径、盒体的顺序循环选择，下标符合场景集合顺序 |
+| 点击空白或 Esc | 清除选择，`TargetPicked` 的 Target 为 null。建议仍保留 |
+| Enter | 若当前选择仍有效，触发 `TargetActivated`，可由宿主打开详情 |
+
+```csharp
+var suggested = new SceneTarget(SceneObjectKind.Vehicle, "V-01");
+if (viewport.Scene?.GetTargets().Contains(suggested) == true)
+    viewport.SuggestedTarget = suggested;
+
+viewport.TargetPicked += (_, e) =>
+    Console.WriteLine(e.Target is null ? "已取消选择" : $"选中 {e.Target.Kind} · {e.Target.Id}");
+viewport.TargetActivated += (_, e) =>
+    Console.WriteLine(e.Target == viewport.SuggestedTarget ? "打开建议对象详情" : "打开其他对象详情");
+```
+
+`SceneTarget` 由类别与区分大小写的 ID 组成。建议为每个对象设置长期稳定的 `Id`。车辆和标记缺少 ID 时使用标签。未命名的路径和盒体仅用于展示。空白 ID、同类重复 ID 和无效几何不参与选择。更新快照后，选择随同一 ID 移动，失效的选择自动清除，不产生用户事件。`PickAt(Point)` 查询最后一帧中本地 DIP 坐标对应的对象，尚未渲染时返回 null。
+
+从 Agent 消息提取候选目标后，宿主要先核对当前会话、场景和允许的 ID。切换场景时清空过期建议，避免同名对象误关联。将用户选择与 [AG-UI 步骤及 A2UI 界面](agents.md) 关联时，保留建议来源、用户所选对象和运行标识。激活事件仅表示用户希望查看对象，后续业务操作需要宿主另行校验和确认。
 
 ## TrendPlot
 

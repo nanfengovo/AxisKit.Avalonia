@@ -54,9 +54,9 @@ public sealed class TrendPlot : Control
             return;
 
         var data = Values ?? Array.Empty<double>();
-        var accent = Resolve("AxisInfo", Brushes.SteelBlue, Brushes.LightSkyBlue);
-        var muted = Resolve("AxisMuted", Brushes.SlateGray, Brushes.LightGray);
-        var grid = new Pen(Resolve("AxisStroke", Brushes.Gainsboro, Brushes.DarkSlateGray));
+        var accent = Resolve("AxisInfo", Brushes.Black, Brushes.White);
+        var muted = Resolve("AxisMuted", Brushes.DimGray, Brushes.LightGray);
+        var grid = new Pen(Resolve("AxisStroke", Brushes.Gainsboro, Brushes.DimGray));
         FormattedText Label(string text) => new(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
             Typeface.Default, 11, muted);
 

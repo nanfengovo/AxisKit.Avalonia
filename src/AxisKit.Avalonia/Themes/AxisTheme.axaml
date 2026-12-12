@@ -6,41 +6,57 @@
     <ResourceDictionary>
       <ResourceDictionary.ThemeDictionaries>
         <ResourceDictionary x:Key="Light">
-          <SolidColorBrush x:Key="AxisCanvas">#F2F6FA</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisCanvas">#FAFAFA</SolidColorBrush>
           <SolidColorBrush x:Key="AxisPanel">#FFFFFF</SolidColorBrush>
-          <SolidColorBrush x:Key="AxisSubtle">#F6F8FC</SolidColorBrush>
-          <SolidColorBrush x:Key="AxisStroke">#DCE4ED</SolidColorBrush>
-          <SolidColorBrush x:Key="AxisText">#122238</SolidColorBrush>
-          <SolidColorBrush x:Key="AxisMuted">#516479</SolidColorBrush>
-          <SolidColorBrush x:Key="AxisInfo">#0265A6</SolidColorBrush>
-          <SolidColorBrush x:Key="AxisInfoFill">#E4F3FF</SolidColorBrush>
-          <SolidColorBrush x:Key="AxisSuccess">#087052</SolidColorBrush>
-          <SolidColorBrush x:Key="AxisSuccessFill">#DFF8EF</SolidColorBrush>
-          <SolidColorBrush x:Key="AxisWarning">#904800</SolidColorBrush>
-          <SolidColorBrush x:Key="AxisWarningFill">#FFF0D8</SolidColorBrush>
-          <SolidColorBrush x:Key="AxisError">#B4223A</SolidColorBrush>
-          <SolidColorBrush x:Key="AxisErrorFill">#FDE9ED</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisSubtle">#F5F5F5</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisStroke">#E2E2E2</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisField">#FFFFFF</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisFieldStroke">#D4D4D4</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisText">#171717</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisMuted">#646464</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisBrand">#262626</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisAction">#171717</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisOnAction">#FAFAFA</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisActionHover">#303030</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisActionPressed">#434343</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisHover">#0C000000</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisPressed">#19000000</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisInfo">#333333</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisInfoFill">#EDEDED</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisSuccess">#146545</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisSuccessFill">#E8F5EE</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisWarning">#8C4E10</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisWarningFill">#FFF4E1</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisError">#AD293A</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisErrorFill">#FCECEE</SolidColorBrush>
         </ResourceDictionary>
         <ResourceDictionary x:Key="Dark">
-          <SolidColorBrush x:Key="AxisCanvas">#0B111C</SolidColorBrush>
-          <SolidColorBrush x:Key="AxisPanel">#121E2D</SolidColorBrush>
-          <SolidColorBrush x:Key="AxisSubtle">#19283A</SolidColorBrush>
-          <SolidColorBrush x:Key="AxisStroke">#293C52</SolidColorBrush>
-          <SolidColorBrush x:Key="AxisText">#EDF4FD</SolidColorBrush>
-          <SolidColorBrush x:Key="AxisMuted">#ACC0D7</SolidColorBrush>
-          <SolidColorBrush x:Key="AxisInfo">#8DD2FF</SolidColorBrush>
-          <SolidColorBrush x:Key="AxisInfoFill">#173955</SolidColorBrush>
-          <SolidColorBrush x:Key="AxisSuccess">#68EABC</SolidColorBrush>
-          <SolidColorBrush x:Key="AxisSuccessFill">#103B38</SolidColorBrush>
-          <SolidColorBrush x:Key="AxisWarning">#FFD18B</SolidColorBrush>
-          <SolidColorBrush x:Key="AxisWarningFill">#482F19</SolidColorBrush>
-          <SolidColorBrush x:Key="AxisError">#FFA3B1</SolidColorBrush>
-          <SolidColorBrush x:Key="AxisErrorFill">#502231</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisCanvas">#0A0A0A</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisPanel">#171717</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisSubtle">#232323</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisStroke">#323232</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisField">#1D1D1D</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisFieldStroke">#414141</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisText">#FAFAFA</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisMuted">#ACACAC</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisBrand">#E5E5E5</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisAction">#EDEDED</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisOnAction">#151515</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisActionHover">#DADADA</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisActionPressed">#C4C4C4</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisHover">#0FFFFFFF</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisPressed">#1FFFFFFF</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisInfo">#EEEEEE</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisInfoFill">#303030</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisSuccess">#8BDBB6</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisSuccessFill">#172F25</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisWarning">#F0BD82</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisWarningFill">#392B1A</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisError">#F59A9E</SolidColorBrush>
+          <SolidColorBrush x:Key="AxisErrorFill">#3C2023</SolidColorBrush>
         </ResourceDictionary>
       </ResourceDictionary.ThemeDictionaries>
-      <SolidColorBrush x:Key="AxisBrand">#0EA5E9</SolidColorBrush>
-      <SolidColorBrush x:Key="AxisAction">#036BB6</SolidColorBrush>
-      <CornerRadius x:Key="AxisRadius">8</CornerRadius>
+      <CornerRadius x:Key="AxisRadius">12</CornerRadius>
       <Thickness x:Key="AxisInset">16</Thickness>
     </ResourceDictionary>
   </Styles.Resources>
@@ -74,9 +90,23 @@
     <Setter Property="MinHeight" Value="32"/>
   </Style>
   <Style Selector="Window.axis TextBox, Window.axis ComboBox">
-    <Setter Property="Background" Value="{DynamicResource AxisPanel}"/>
-    <Setter Property="BorderBrush" Value="{DynamicResource AxisStroke}"/>
+    <Setter Property="Foreground" Value="{DynamicResource AxisText}"/>
+    <Setter Property="Background" Value="{DynamicResource AxisField}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource AxisFieldStroke}"/>
     <Setter Property="CornerRadius" Value="6"/>
+  </Style>
+  <!-- Fluent's default check foreground is white in both themes. Pair it with the local action. -->
+  <Style Selector="Window.axis CheckBox:checked /template/ Border#NormalRectangle, Window.axis CheckBox:indeterminate /template/ Border#NormalRectangle, Window.axis ToggleSwitch:checked /template/ Border#SwitchKnobBounds">
+    <Setter Property="Background" Value="{DynamicResource AxisAction}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource AxisAction}"/>
+  </Style>
+  <Style Selector="Window.axis RadioButton:checked /template/ Ellipse#CheckOuterEllipse">
+    <Setter Property="Fill" Value="{DynamicResource AxisAction}"/>
+    <Setter Property="Stroke" Value="{DynamicResource AxisAction}"/>
+  </Style>
+  <Style Selector="Window.axis CheckBox:checked /template/ Path#CheckGlyph, Window.axis CheckBox:indeterminate /template/ Path#CheckGlyph,
+                   Window.axis RadioButton:checked /template/ Ellipse#CheckGlyph, Window.axis ToggleSwitch:checked /template/ Ellipse#SwitchKnobOn">
+    <Setter Property="Fill" Value="{DynamicResource AxisOnAction}"/>
   </Style>
   <Style Selector="Window.axis ListBoxItem:selected /template/ ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource AxisInfoFill}"/>
@@ -85,19 +115,19 @@
   </Style>
   <Style Selector="Button.axis-primary">
     <Setter Property="Background" Value="{DynamicResource AxisAction}"/>
-    <Setter Property="Foreground" Value="White"/>
+    <Setter Property="Foreground" Value="{DynamicResource AxisOnAction}"/>
     <Setter Property="FontWeight" Value="SemiBold"/>
     <Setter Property="HorizontalContentAlignment" Value="Center"/>
     <Setter Property="MinHeight" Value="38"/>
     <Setter Property="CornerRadius" Value="6"/>
   </Style>
   <Style Selector="Button.axis-primary:pointerover /template/ ContentPresenter">
-    <Setter Property="Background" Value="#075997"/>
-    <Setter Property="Foreground" Value="White"/>
+    <Setter Property="Background" Value="{DynamicResource AxisActionHover}"/>
+    <Setter Property="Foreground" Value="{DynamicResource AxisOnAction}"/>
   </Style>
   <Style Selector="Button.axis-primary:pressed /template/ ContentPresenter">
-    <Setter Property="Background" Value="#034878"/>
-    <Setter Property="Foreground" Value="White"/>
+    <Setter Property="Background" Value="{DynamicResource AxisActionPressed}"/>
+    <Setter Property="Foreground" Value="{DynamicResource AxisOnAction}"/>
   </Style>
   <Style Selector="c|StatusBadge">
     <Setter Property="Foreground" Value="{DynamicResource AxisMuted}"/>
@@ -108,9 +138,9 @@
     <Setter Property="FontWeight" Value="Medium"/>
     <Setter Property="Template">
       <ControlTemplate>
-        <Border Background="{TemplateBinding Background}" Padding="8,4" CornerRadius="5">
+        <Border Background="{TemplateBinding Background}" Padding="8,3" CornerRadius="7">
           <Grid ColumnDefinitions="Auto,*">
-            <Ellipse Fill="{TemplateBinding Foreground}" Width="6" Height="6" Margin="0,0,6,0"/>
+            <Ellipse Fill="{TemplateBinding Foreground}" Width="5" Height="5" Margin="0,0,6,0"/>
             <ContentPresenter Grid.Column="1" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"/>
           </Grid>
         </Border>

@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Controls.Templates;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Styling;
@@ -19,7 +20,9 @@ public partial class CatalogWindow : Window
     public CatalogWindow()
     {
         InitializeComponent();
+        Release.Text = "v" + typeof(ActionButton).Assembly.GetName().Version?.ToString(3);
         _pages = [
+            new("home","工作台","Dashboard","","在场景里核对 Agent 建议的对象，查看每次选择产生的事件。",Dashboard),
             new("all","组件总览","Overview","","按使用场景浏览控件。选择分类即可试用组件、查看用法与复制代码。",Overview),
             new("button","按钮","Button","通用","将同一组操作按优先级排列。忙碌时保留原始文字，阻止重复触发。",Buttons),
             new("icon","图标","Icon","通用","以 24 单位网格绘制的矢量线条，支持自定义路径。点击图标复制用法。",Icons),
@@ -35,10 +38,21 @@ public partial class CatalogWindow : Window
             new("message","提示与空态","Feedback","反馈","短提示用于告知操作结果。需要用户持续关注的内容请保留在页面内。",Messages),
             new("overlay","对话框与抽屉","Overlay","反馈","在当前窗口中确认决定或编辑少量信息。按 Esc 取消。",Overlays),
             new("scene","三维视口","3D","扩展","拖动旋转，滚轮缩放，Home 复位。合成几何数据使用正交投影。",Scene),
-            new("agent","智能界面","AG-UI · A2UI","扩展","事件驱动运行步骤，声明式组件树生成原生控件。只处理示例明确允许的动作。",Agents)
+            new("agent","Agent 工具","AG-UI · A2UI","扩展","核对工具参数，决定是否授权，再查看工具返回的结果。",Agents)
         ];
-        _state = new(_pages.Select(p => new NavItem(p.Key, p.Name, p.Group, p.Alias)), "all");
+        _state = new(_pages.Select(p => new NavItem(p.Key, p.Name, p.Group, p.Alias)), "home");
+        Navigation.ItemTemplate = new FuncDataTemplate<NavRow>((row, _) => row == null ? null : MenuRow(row));
         Navigation.Model = _state;
+        Collapse.Click += (_, _) => Rail.IsVisible = !Rail.IsVisible;
+        Explore.Click += (_, _) => Navigate("all");
+        KeyDown += (_, e) =>
+        {
+            if (e.Key != Key.K || e.KeyModifiers is not (KeyModifiers.Meta or KeyModifiers.Control)) return;
+            Rail.IsVisible = true;
+            Filter.Focus();
+            Filter.SelectAll();
+            e.Handled = true;
+        };
         _state.Changed += (_, _) => ShowPage(_state.SelectedKey!);
         Filter.TextChanged += (_, _) =>
         {
@@ -57,7 +71,31 @@ public partial class CatalogWindow : Window
         ThemeSwitch.Click += (_, _) => Application.Current!.RequestedThemeVariant =
             ActualThemeVariant == ThemeVariant.Dark ? ThemeVariant.Light : ThemeVariant.Dark;
         ActualThemeVariantChanged += (_, _) => ThemeSwitch.Icon = ActualThemeVariant == ThemeVariant.Dark ? Glyph.Sun : Glyph.Moon;
-        ShowPage("all");
+        ShowPage("home");
+    }
+
+    private static StackPanel MenuRow(NavRow row)
+    {
+        var glyph = row.Item.Key switch
+        {
+            "home" => Glyph.Panel, "all" => Glyph.Grid, "button" => Glyph.Cursor,
+            "icon" => Glyph.Sun, "design" => Glyph.Layers, "layout" => Glyph.Panel,
+            "nav" => Glyph.Compass, "input" => Glyph.Input, "select" => Glyph.List,
+            "form" => Glyph.Edit, "table" => Glyph.Table, "status" => Glyph.Bars,
+            "flow" => Glyph.Pulse, "message" => Glyph.Bell, "overlay" => Glyph.Chat,
+            "scene" => Glyph.Cube, "agent" => Glyph.Spark, _ => Glyph.Grid
+        };
+        var label = new TextBlock { Text = row.Title, VerticalAlignment = VerticalAlignment.Center };
+        var icon = new LineIcon { NameKey = glyph, Width = 16, Height = 16 };
+        icon.Bind(LineIcon.ForegroundProperty, icon.GetResourceObservable("AxisMuted"));
+        var body = Stack(true, icon, label);
+        body.Spacing = 10;
+        var item = new Border { Classes = { "item" }, Padding = new Thickness(10, 6), CornerRadius = new CornerRadius(7), Child = body };
+        var panel = new StackPanel();
+        if (row.ShowGroup)
+            panel.Children.Add(new TextBlock { Classes = { "axis-muted" }, Text = row.Group, Margin = new Thickness(10, 9, 0, 3) });
+        panel.Children.Add(item);
+        return panel;
     }
 
     public void Navigate(string page)
@@ -72,11 +110,12 @@ public partial class CatalogWindow : Window
         _shown = key;
         var page = _pages.Single(p => p.Key == key);
         PageTitle.Text = page.Name;
+        Explore.IsVisible = key == "home";
         EnglishTitle.Text = page.Alias;
-        PathText.Text = page.Group.Length == 0 ? "组件库   /   全部组件" : $"组件库   /   {page.Group}   /   {page.Alias}";
+        PathText.Text = page.Group.Length == 0 ? $"展厅    /    {page.Name}" : $"组件库    /    {page.Group}    /    {page.Name}";
         Lead.Text = page.Description;
         Rules.Kind = key == "design" ? ButtonKind.Subtle : ButtonKind.Text;
-        Home.Kind = key == "design" ? ButtonKind.Text : ButtonKind.Subtle;
+        Home.Kind = key is "design" or "home" ? ButtonKind.Text : ButtonKind.Subtle;
         Examples.Children.Clear();
         page.Render();
         Scroll.ScrollToHome();

@@ -21,3 +21,11 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory artifacts/browser/wwwro
 ## 字体
 
 Axis Gallery Sans 由 [Noto Sans SC](https://github.com/google/fonts/tree/main/ofl/notosanssc) 的可变字体经 fontTools 子集化、固定 400 和 600 两档字重并重命名而成。字形覆盖展厅及控件所用中文、基本拉丁文和常用标点，任意外部输入可能遇到缺字。更换示例文案后请检查字形。版权及许可见 [SIL OFL 1.1](wwwroot/OFL.txt)，字体仅用于浏览器展厅，不进入组件 NuGet 包。
+
+发布前运行 `python3 samples/Gallery.Browser/fonts.py`，检查桌面示例、浏览器宿主与组件源码中直接书写的可打印字符。工作流也会核对两档字重。该检查不覆盖动态输入、转义生成的字符或排版效果。
+
+如果有缺字，在独立 Python 环境安装 `fonttools`，从上述来源下载可变字体，执行以下命令并提交重新生成的两个 TTF。脚本保留原始许可证信息并重命名子集。
+
+```sh
+python3 samples/Gallery.Browser/fonts.py --build 'NotoSansSC[wght].ttf'
+```

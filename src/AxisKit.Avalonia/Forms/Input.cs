@@ -78,7 +78,7 @@ public sealed class Input : TextBox
             SetCurrentValue(PasswordCharProperty, IsPassword ? '●' : '\0');
         if (property == PrefixProperty || property == SuffixProperty || property == AllowClearProperty ||
             property == AllowRevealProperty || property == IsPasswordProperty || property == RevealPasswordProperty ||
-            property == TextProperty || property == IsReadOnlyProperty || property == IsKeyboardFocusWithinProperty)
+            property == IsEffectivelyEnabledProperty || property == TextProperty || property == IsReadOnlyProperty || property == IsKeyboardFocusWithinProperty)
             Refresh();
     }
 
@@ -87,7 +87,7 @@ public sealed class Input : TextBox
         _prefix.IsVisible = (_prefix.Content = Prefix) != null;
         _suffix.IsVisible = (_suffix.Content = Suffix) != null;
         var hasText = !string.IsNullOrEmpty(Text);
-        _clear.IsVisible = AllowClear && !IsReadOnly && hasText;
+        _clear.IsVisible = AllowClear && !IsReadOnly && IsEffectivelyEnabled && hasText;
         _reveal.IsVisible = IsPassword && AllowReveal;
         _reveal.IsEnabled = hasText;
         if (RevealPassword && (!hasText || !_reveal.IsVisible || !IsKeyboardFocusWithin))

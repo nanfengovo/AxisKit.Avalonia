@@ -62,7 +62,19 @@ public sealed partial class SceneHud : UserControl
         };
         AttachedToVisualTree += (_, _) => UpdateLayers();
         DetachedFromVisualTree += (_, _) => StopAnimation();
+        LayoutUpdated += (_, _) => ReserveOverlays();
         UpdateLayers();
+    }
+
+    // Use the arranged rectangles, including the actual width of translated strings.
+    // The inspector is a canvas child, so its origin also needs converting.
+    private void ReserveOverlays()
+    {
+        Rect BoundsInView(Control item) =>
+            item.IsEffectivelyVisible && item.TranslatePoint(default, Surface) is { } p
+                ? new Rect(p, item.Bounds.Size) : default;
+        Surface.SetOverlays([BoundsInView(LayersBar), BoundsInView(Gizmo),
+            BoundsInView(Estimate), BoundsInView(Inspector)]);
     }
 
     private void SetLayerButton(ToggleButton button, SceneLayers layer)

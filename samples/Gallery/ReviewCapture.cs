@@ -41,7 +41,7 @@ internal static class ReviewCapture
         var feedback = view.FindControl<FeedbackHost>("Feedback")!;
         var states = new (string Route, string State)[]
         {
-            ("home", ""), ("all", ""), ("agent", ""), ("agent", "stream"), ("agent", "review"), ("scene", ""), ("table", ""), ("table", "filter"),
+            ("home", ""), ("all", ""), ("agent", ""), ("agent", "stream"), ("agent", "review"), ("scene", ""), ("scene", "top"), ("table", ""), ("table", "filter"),
             ("button", ""), ("button", "busy"), ("button", "code"), ("icon", ""), ("design", ""),
             ("layout", ""), ("nav", ""), ("input", ""), ("select", ""), ("form", ""), ("form", "error"),
             ("status", ""), ("flow", ""), ("message", ""), ("message", "toast"), ("overlay", ""),
@@ -67,6 +67,7 @@ internal static class ReviewCapture
                 await Task.Delay(120);
                 switch (state)
                 {
+                    case "top": Click(name: "AxisZ"); break;
                     case "filter": Click("筛选"); break;
                     case "stream":
                         var composer = view.GetVisualDescendants().OfType<AxisKit.Avalonia.Agents.AgentComposer>().Single();
@@ -123,6 +124,7 @@ internal static class ReviewCapture
                 view.Height = original.Height;
                 window.UpdateLayout();
                 if (state == "palette") view.FindControl<CommandPalette>("Palette")!.Close();
+                if (state == "top") Click(name: "Reset");
                 if (state == "filter") Click("收起");
                 if (state == "rail") Click(name: "Collapse");
                 if (state == "code") Click("收起");

@@ -75,8 +75,10 @@ internal sealed partial class SceneRenderer
         return new(p.X, p.Y);
     }
 
-    public void Draw(GhostPathLayer? prediction, double phase)
+    public void Draw(GhostPathLayer? prediction, double phase, ReadOnlySpan<Rect> overlays)
     {
+        foreach (var area in overlays)
+            if (area.Width > 0 && area.Height > 0) _occupied.Add(area.Inflate(4));
         DrawFloor();
         DrawPaths();
         if (prediction is not null)

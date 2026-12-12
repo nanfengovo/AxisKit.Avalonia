@@ -267,7 +267,8 @@ public sealed class IntelligenceTests
         window.Show();
         try
         {
-            Assert.IsType<Skeleton>(renderer.Child);
+            Assert.NotEmpty(renderer.GetVisualDescendants().OfType<Skeleton>());
+            Assert.Empty(renderer.GetVisualDescendants().OfType<Button>());
             surface.Apply(Update);
             window.UpdateLayout();
             var cards = renderer.GetVisualDescendants().OfType<ReviewCard>().ToArray();

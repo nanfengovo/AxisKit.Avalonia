@@ -88,6 +88,13 @@
     <Setter Property="BorderBrush" Value="{DynamicResource AxisInfo}"/>
     <Setter Property="Background" Value="{DynamicResource AxisField}"/>
   </Style>
+  <Style Selector="TextBox.axis-input:disabled /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="{DynamicResource AxisSubtle}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource AxisStroke}"/>
+  </Style>
+  <Style Selector="TextBox.axis-input:disabled">
+    <Setter Property="Foreground" Value="{DynamicResource AxisMuted}"/>
+  </Style>
   <Style Selector="TextBox.axis-input:focus-within /template/ Border#PART_BorderElement">
     <Setter Property="BorderThickness" Value="1"/>
     <Setter Property="Background" Value="{DynamicResource AxisField}"/>

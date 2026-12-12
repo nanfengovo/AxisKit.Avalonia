@@ -23,6 +23,15 @@ public sealed partial class SceneViewport : Control
     private SceneLayers _layers = SceneLayers.All;
     private GhostPathLayer? _prediction;
     private double _phase;
+    private Rect[] _overlays = [];
+
+    internal void SetOverlays(ReadOnlySpan<Rect> areas)
+    {
+        if (areas.SequenceEqual(_overlays)) return;
+        _overlays = areas.ToArray();
+        _hits = null;
+        InvalidateVisual();
+    }
     internal SceneFrame? VisibleFrame { get; private set; }
     public event EventHandler? ViewChanged;
 
@@ -114,7 +123,7 @@ public sealed partial class SceneViewport : Control
         {
             var renderer = new SceneRenderer(context, Bounds.Size, palette, camera, _min, _max,
                 frame, Known(SelectedTarget), Known(SuggestedTarget));
-            renderer.Draw(_prediction, _phase);
+            renderer.Draw(_prediction, _phase, _overlays);
             _hits = renderer.Hits;
         }
     }

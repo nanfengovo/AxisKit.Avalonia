@@ -92,10 +92,29 @@ public sealed class A2UiView : Decorator
         A2UiNode.Card card => new Border { Classes = { "axis-panel" }, Child = Build(card.Child) },
         A2UiNode.Divider => new Separator(),
         A2UiNode.Button button => ActionButton(button),
-        A2UiNode.Pending => new Skeleton { Height = Surface?.CatalogId == A2UiSurface.LocalCatalog ? 126 : 22 },
+        A2UiNode.Pending => Surface?.CatalogId == A2UiSurface.LocalCatalog ? PendingCard() : new Skeleton { Height = 22 },
         ReviewNode review => Review(review),
         _ => throw new InvalidOperationException("Missing native renderer.")
     };
+
+    private static Border PendingCard()
+    {
+        var placeholder = new StackPanel
+        {
+            Spacing = 14, VerticalAlignment = VerticalAlignment.Center,
+            Children =
+            {
+                AgentLayout.Row("18,1.6*,*,.8*", new Skeleton { Height = 18, CornerRadius = new CornerRadius(9) },
+                    new Skeleton { Height = 13 }, new Border(), new Skeleton { Height = 12 }),
+                AgentLayout.Row("*,2*", new Skeleton { Height = 20 }, new Skeleton { Height = 20 }),
+                AgentLayout.Row("*,2*", new Skeleton { Height = 14 }, new Border())
+            }
+        };
+        var panel = AgentLayout.Panel(placeholder);
+        panel.MinHeight = 126;
+        AutomationProperties.SetName(panel, "正在加载卡片");
+        return panel;
+    }
 
     private Control Review(ReviewNode node)
     {

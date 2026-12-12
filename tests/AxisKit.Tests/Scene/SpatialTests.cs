@@ -89,6 +89,34 @@ public sealed class SpatialTests
     }
 
     [AvaloniaFact]
+    public void TopViewRelocatesGroundLabelsAwayFromTheTimeEstimate()
+    {
+        WithHud((hud, window) =>
+        {
+            var view = hud.Viewport;
+            view.TopView();
+            var marker = hud.Scene!.Markers[0];
+            var anchor = view.Project(marker.Position)!.Value;
+            var badge = hud.FindControl<Border>("Estimate")!;
+            badge.Width = anchor.X + 42;
+            badge.Height = view.Bounds.Height - anchor.Y - 21;
+            window.UpdateLayout();
+            using (var context = new DrawingGroup().Open()) view.Render(context);
+            var covered = anchor + new Vector(0, 17);
+            Assert.True(badge.Bounds.Contains(covered));
+            Assert.Null(view.PickAt(covered));
+            // Depending on the font metrics the text fits on the left or above the marker.
+            Assert.Contains(Enumerable.Range(16, 32), d =>
+                view.PickAt(anchor - new Vector(d, 0)) == marker.Target ||
+                view.PickAt(anchor - new Vector(0, d)) == marker.Target);
+            hud.Layers &= ~SceneLayers.Prediction;
+            window.UpdateLayout();
+            using (var context = new DrawingGroup().Open()) view.Render(context);
+            Assert.Equal(marker.Target, view.PickAt(covered));
+        });
+    }
+
+    [AvaloniaFact]
     public void AnchorTracksMotionAndCameraAndOnlyExplicitMentionsAreForwarded()
     {
         WithHud((hud, window) =>

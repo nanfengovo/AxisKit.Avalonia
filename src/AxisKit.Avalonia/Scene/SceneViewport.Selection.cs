@@ -72,8 +72,13 @@ public sealed partial class SceneViewport
         target is not null && _targets.Contains(target) ? target : null;
 
     /// <summary>Look up a point in local DIPs on the last rendered frame without changing selection.</summary>
-    public SceneTarget? PickAt(Point position) => new Rect(Bounds.Size).Contains(position)
-        ? Known(_hits?.Find(position)) : null;
+    public SceneTarget? PickAt(Point position)
+    {
+        if (!new Rect(Bounds.Size).Contains(position)) return null;
+        foreach (var overlay in _overlays)
+            if (overlay.Width > 0 && overlay.Contains(position)) return null;
+        return Known(_hits?.Find(position));
+    }
 
     private void Pick(SceneTarget? target)
     {

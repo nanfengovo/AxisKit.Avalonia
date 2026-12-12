@@ -4,27 +4,42 @@
   <Style Selector="f|FormField">
     <Setter Property="Template">
       <ControlTemplate>
-        <Grid RowDefinitions="Auto,Auto,Auto">
-          <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,0,0,6"
-                      IsVisible="{TemplateBinding Label, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-            <Label x:Name="PART_Label" Padding="0" FontWeight="Medium" Content="{TemplateBinding Label}"
-                   Foreground="{DynamicResource AxisText}"/>
-            <TextBlock Text="*" Foreground="{DynamicResource AxisError}" FontWeight="SemiBold"
-                       VerticalAlignment="Center" IsVisible="{TemplateBinding IsRequired}"/>
-          </StackPanel>
-          <Grid Grid.Row="1">
+        <Grid RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="Auto,*">
+          <Grid x:Name="PART_Caption" VerticalAlignment="Top"
+                IsVisible="{TemplateBinding Label, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4" HorizontalAlignment="Left" VerticalAlignment="Center">
+              <Label x:Name="PART_Label" Padding="0" FontWeight="Medium" Foreground="{DynamicResource AxisText}">
+                <TextBlock Text="{TemplateBinding Label}" TextWrapping="Wrap"/>
+              </Label>
+              <TextBlock Grid.Column="1" Text="*" Foreground="{DynamicResource AxisError}" FontWeight="SemiBold"
+                         VerticalAlignment="Center" IsVisible="{TemplateBinding IsRequired}"/>
+            </Grid>
+          </Grid>
+          <Grid Grid.Column="1" Grid.Row="1">
             <ContentPresenter x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
                               ContentTemplate="{TemplateBinding ContentTemplate}" HorizontalContentAlignment="Stretch"/>
             <Border x:Name="PART_Invalid" IsVisible="False" IsHitTestVisible="False"
                     BorderThickness="1" BorderBrush="{DynamicResource AxisError}" CornerRadius="6"/>
           </Grid>
-          <TextBlock x:Name="PART_Feedback" Grid.Row="2" Margin="0,5,0,0" FontSize="12" TextWrapping="Wrap"
+          <TextBlock x:Name="PART_Feedback" Grid.Column="1" Grid.Row="2" Margin="0,5,0,0" FontSize="12" TextWrapping="Wrap"
                      Foreground="{DynamicResource AxisMuted}" AutomationProperties.LiveSetting="Polite"
                      IsVisible="{TemplateBinding Feedback, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                      Text="{TemplateBinding Feedback}"/>
         </Grid>
       </ControlTemplate>
     </Setter>
+  </Style>
+  <Style Selector="f|FormField[LabelPlacement=Top] /template/ Grid#PART_Caption">
+    <Setter Property="Grid.Column" Value="1"/>
+    <Setter Property="Margin" Value="0,0,0,6"/>
+  </Style>
+  <Style Selector="f|FormField[LabelPlacement=Left] /template/ Grid#PART_Caption">
+    <Setter Property="Grid.Row" Value="1"/>
+    <Setter Property="MinHeight" Value="34"/>
+    <Setter Property="Width" Value="{Binding LabelWidth, RelativeSource={RelativeSource TemplatedParent}, x:DataType=f:FormField}"/>
+  </Style>
+  <Style Selector="f|FormField[LabelPlacement=Left] /template/ Grid#PART_Caption > Grid">
+    <Setter Property="Margin" Value="0,0,8,0"/>
   </Style>
   <Style Selector="f|FormField:invalid /template/ Border#PART_Invalid">
     <Setter Property="IsVisible" Value="True"/>

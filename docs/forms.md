@@ -1,6 +1,12 @@
 # 表单与选择
 
-表单按人实际输入的顺序排列，标签放在编辑器上方。提示说明格式，错误说明可采取的修正。沿用 [SoybeanAdmin](https://github.com/soybeanjs/soybean-admin) 的紧凑间距和 [Naive UI](https://www.naiveui.com/) 的字段组合方式，控件使用 Avalonia 的原生焦点、文本编辑和选择行为。
+表单按现有前端的录入顺序排列。提示说明格式，错误说明可采取的修正。沿用 [SoybeanAdmin](https://github.com/soybeanjs/soybean-admin) 的紧凑间距和 [Naive UI](https://www.naiveui.com/) 的字段组合方式，控件使用 Avalonia 的原生焦点、文本编辑和选择行为。
+
+## 标签与宽度
+
+默认 `LabelPlacement="Top"`，适合窄面板。紧凑的多字段编辑区使用 `LabelPlacement="Left"`，`LabelWidth` 默认 84 DIP，包含与编辑器之间的间距。较长的标签可以加宽。未设置标签时不保留空列。
+
+展厅的「新建项目」以表单实际可用宽度 750 DIP 为切换点，折叠侧栏也会触发布局更新。此值只适用于该示例。切换时复用原编辑器，帮助和错误始终在编辑器下方。底部右对齐排列「重置」「创建项目」。
 
 ## 从一个表单开始
 

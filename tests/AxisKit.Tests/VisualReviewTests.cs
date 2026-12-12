@@ -11,6 +11,7 @@ using Avalonia.VisualTree;
 using AxisKit.Avalonia.Agents;
 using AxisKit.Avalonia.Controls;
 using AxisKit.Avalonia.Feedback;
+using AxisKit.Avalonia.Forms;
 using AxisKit.Avalonia.Scene;
 using AxisKit.Core.Agents;
 using AxisKit.Core.Scene;
@@ -21,6 +22,41 @@ namespace AxisKit.Tests;
 public sealed class VisualReviewTests
 {
     private static void Click(Button button) => button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+    [AvaloniaFact]
+    public void GalleryResizesFieldsToTheAvailableWorkspaceAndRetainsDrafts()
+    {
+        var window = new CatalogWindow { Width = 1260, Height = 900 };
+        window.Show();
+        try
+        {
+            window.Navigate("form");
+            window.UpdateLayout();
+            var rail = window.Catalog.FindControl<Border>("Rail")!;
+            var scroll = window.Catalog.FindControl<ScrollViewer>("Scroll")!;
+            var collapse = window.Catalog.FindControl<ActionButton>("Collapse")!;
+            var field = window.GetVisualDescendants().OfType<FormField>().First(f => f.Label == "项目名称");
+            var editor = Assert.IsType<Input>(field.Content);
+            editor.Text = "draft";
+            Assert.Equal(220, rail.Bounds.Width);
+            Assert.Equal(100, scroll.TranslatePoint(default, window.Catalog)!.Value.Y);
+            Assert.Equal(FormLabelPlacement.Left, field.LabelPlacement);
+            window.Catalog.Width = 950;
+            window.UpdateLayout();
+            Assert.Equal(FormLabelPlacement.Top, field.LabelPlacement);
+            Click(collapse);
+            window.UpdateLayout();
+            Assert.Equal(64, rail.Bounds.Width);
+            Assert.Equal(FormLabelPlacement.Left, field.LabelPlacement);
+            Click(collapse);
+            window.UpdateLayout();
+            Assert.Equal(220, rail.Bounds.Width);
+            Assert.Equal(FormLabelPlacement.Top, field.LabelPlacement);
+            Assert.Same(editor, field.Content);
+            Assert.Equal("draft", editor.Text);
+        }
+        finally { window.Close(); }
+    }
 
     [AvaloniaFact]
     public void SpinnerKeepsTheSameButtonAndNeighborBounds()

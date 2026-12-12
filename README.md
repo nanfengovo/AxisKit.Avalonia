@@ -165,6 +165,6 @@ dotnet run --project samples/Gallery -c Release --no-build -- --review "$PWD/art
 
 ## 设计参考与许可
 
-深色灰阶与反色主操作参考 [ShadUI](https://github.com/accntech/shad-ui)，主题与工作台信息层级参考 [SoybeanAdmin](https://github.com/soybeanjs/soybean-admin) 和 [Naive UI](https://www.naiveui.com/)。控件使用 [Avalonia](https://github.com/AvaloniaUI/Avalonia)，相机交互参考 [Three.js OrbitControls](https://threejs.org/docs/#examples/en/controls/OrbitControls)。消息模型参考 [AG-UI 事件](https://docs.ag-ui.com/concepts/events) 与 [A2UI 1.0 规范](https://a2ui.org/specification/v1.0-a2ui/)。
+工作区、表单和列表沿用现有管理前端的操作顺序，页签、主题与表格交互参考 [SoybeanAdmin 的 Naive UI 版本](https://naive.soybeanjs.cn/home)。深色灰阶与反色主操作参考 [ShadUI](https://github.com/accntech/shad-ui)。控件使用 [Avalonia](https://github.com/AvaloniaUI/Avalonia)，相机交互参考 [Three.js OrbitControls](https://threejs.org/docs/#examples/en/controls/OrbitControls)。消息模型参考 [AG-UI 事件](https://docs.ag-ui.com/concepts/events) 与 [A2UI 1.0 规范](https://a2ui.org/specification/v1.0-a2ui/)。
 
 代码采用 [MIT 许可证](LICENSE)。网页展厅内嵌的 Axis Gallery Sans 是 [Noto Sans SC](https://github.com/google/fonts/tree/main/ofl/notosanssc) 的重命名字形子集，遵循 [SIL OFL 1.1](samples/Gallery.Browser/wwwroot/OFL.txt)。

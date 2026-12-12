@@ -68,7 +68,19 @@ internal static class ReviewCapture
                 switch (state)
                 {
                     case "top": Click(name: "AxisZ"); break;
-                    case "filter": Click("筛选"); break;
+                    case "filter":
+                        Click("筛选");
+                        var filters = view.GetVisualDescendants().OfType<RevealPanel>().Single(p => p.Name == "FilterReveal");
+                        // An occluded window may get fewer frames than the transition duration suggests.
+                        for (var attempt = 0; ; attempt++)
+                        {
+                            window.UpdateLayout();
+                            if (filters.Child is { } child && child.DesiredSize.Height > 0 &&
+                                filters.Bounds.Height >= child.DesiredSize.Height - 1) break;
+                            if (attempt == 100) throw new TimeoutException("Table filters did not finish expanding.");
+                            await Task.Delay(50);
+                        }
+                        break;
                     case "stream":
                         var composer = view.GetVisualDescendants().OfType<AxisKit.Avalonia.Agents.AgentComposer>().Single();
                         composer.Text = "/调整采样 22";

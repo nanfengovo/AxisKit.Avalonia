@@ -1,10 +1,10 @@
 <UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:c="using:AxisKit.Avalonia.Controls" xmlns:f="using:AxisKit.Avalonia.Forms" xmlns:o="using:AxisKit.Avalonia.Feedback"
         x:Class="Gallery.CatalogView">
-  <o:FeedbackHost x:Name="Feedback" MessageInset="18,106,22,12">
+  <o:FeedbackHost x:Name="Feedback" MessageInset="18,112,22,12">
     <Grid>
     <Grid x:Name="Shell" Background="{DynamicResource AxisCanvas}" RowDefinitions="56,*">
-      <Border BorderBrush="{DynamicResource AxisStroke}" BorderThickness="0,0,0,1" Padding="20,0" Background="{DynamicResource AxisPanel}">
+      <Border ZIndex="2" BoxShadow="{DynamicResource AxisSurfaceShadow}" BorderBrush="{DynamicResource AxisStroke}" BorderThickness="0,0,0,1" Padding="20,0" Background="{DynamicResource AxisPanel}">
         <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto">
           <Border Background="{DynamicResource AxisAction}" Padding="5" CornerRadius="8" VerticalAlignment="Center">
             <c:LineIcon NameKey="Layers" Foreground="{DynamicResource AxisOnAction}" Width="20" Height="20"/>
@@ -28,7 +28,7 @@
         </Grid>
       </Border>
       <Grid Grid.Row="1" ColumnDefinitions="Auto,*">
-        <Border x:Name="Rail" Width="216" Background="{DynamicResource AxisPanel}" BorderBrush="{DynamicResource AxisStroke}" BorderThickness="0,0,1,0" Padding="14,18,14,0">
+        <Border x:Name="Rail" Width="220" Background="{DynamicResource AxisPanel}" BorderBrush="{DynamicResource AxisStroke}" BorderThickness="0,0,1,0" Padding="14,18,14,0">
           <Grid RowDefinitions="Auto,*" RowSpacing="12">
             <c:ActionButton x:Name="QuickFind" Classes="icon-only" Icon="Search" IsVisible="False" ToolTip.Tip="命令搜索" AutomationProperties.Name="命令搜索"/>
             <f:Input x:Name="Filter" Placeholder="搜索组件" AutomationProperties.Name="搜索组件" ToolTip.Tip="⌘ K / Ctrl K">
@@ -44,8 +44,8 @@
             <TextBlock Grid.Row="1" x:Name="NoMatch" Text="没有匹配项" Classes="axis-muted" Margin="12,10" IsVisible="False"/>
           </Grid>
         </Border>
-        <Grid Grid.Column="1" RowDefinitions="39,*">
-          <Border BorderBrush="{DynamicResource AxisStroke}" BorderThickness="0,0,0,1" Background="{DynamicResource AxisPanel}" Padding="14,0">
+        <Grid Grid.Column="1" RowDefinitions="44,*">
+          <Border ZIndex="1" BoxShadow="{DynamicResource AxisSurfaceShadow}" BorderBrush="{DynamicResource AxisStroke}" BorderThickness="0,0,0,1" Background="{DynamicResource AxisPanel}" Padding="14,0">
             <ScrollViewer x:Name="TabScroll" VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Hidden">
               <StackPanel x:Name="Tabs" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center"/>
             </ScrollViewer>

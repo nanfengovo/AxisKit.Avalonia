@@ -25,10 +25,11 @@ public partial class CatalogView
 
     private void SetupShell()
     {
+        var expandedWidth = Rail.Width;
         Collapse.Click += (_, _) =>
         {
             _collapsed = !_collapsed;
-            Rail.Width = _collapsed ? 64 : 216;
+            Rail.Width = _collapsed ? 64 : expandedWidth;
             Rail.Padding = _collapsed ? new Thickness(9, 14, 9, 0) : new Thickness(14, 18, 14, 0);
             Filter.Text = null;
             Filter.IsVisible = !_collapsed;

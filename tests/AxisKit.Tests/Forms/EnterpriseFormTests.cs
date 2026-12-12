@@ -13,6 +13,37 @@ namespace AxisKit.Tests.Forms;
 public sealed class EnterpriseFormTests
 {
     [AvaloniaFact]
+    public void LeftCaptionAndFeedbackFollowTheEditorWithoutReplacingIt()
+    {
+        var input = new Input { Text = "draft" };
+        var field = new FormField { Label = "项目", Content = input, Error = "请输入其他名称", IsRequired = true };
+        var window = new Window { Content = field, Width = 400, Height = 160, Classes = { "axis" } };
+        window.Show();
+        try
+        {
+            var feedback = field.GetVisualDescendants().OfType<TextBlock>().Single(b => b.Name == "PART_Feedback");
+            Point Offset(Control control) => control.TranslatePoint(default, field)!.Value;
+            Assert.True(Offset(input).Y > 0);
+            field.LabelPlacement = FormLabelPlacement.Left;
+            window.UpdateLayout();
+            Assert.Equal(84, Offset(input).X);
+            var caption = field.GetVisualDescendants().OfType<Grid>().Single(b => b.Name == "PART_Caption");
+            var center = Offset(caption).Y + caption.Bounds.Height / 2;
+            Assert.InRange(Offset(input).Y + input.Bounds.Height / 2, center - 2, center + 2);
+            Assert.Equal(Offset(input).X, Offset(feedback).X);
+            field.LabelWidth = 104;
+            window.UpdateLayout();
+            Assert.Equal(104, Offset(input).X);
+            Assert.Equal(104, Offset(feedback).X);
+            field.Label = null;
+            window.UpdateLayout();
+            Assert.Equal(0, Offset(input).X);
+            Assert.Equal("draft", input.Text);
+        }
+        finally { window.Close(); }
+    }
+
+    [AvaloniaFact]
     public async Task EditsResetAndNewValidationInvalidatePendingResponses()
     {
         var input = new Input { Text = "first" };

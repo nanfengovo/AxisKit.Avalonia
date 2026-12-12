@@ -39,8 +39,8 @@ public partial class CatalogView
         var category = new Segmented { ItemsSource = states, SelectedIndex = 0, Width = 268 };
         var kind = new SearchSelect { ItemsSource = types, Placeholder = "全部类型" };
         var owner = new SearchSelect { ItemsSource = authors, Placeholder = "全部人员" };
-        var filters = Pair(new FormField { Label = "文件类型", Content = kind },
-            new FormField { Label = "负责人", Content = owner });
+        var filters = Pair(new FormField { Label = "文件类型", LabelPlacement = FormLabelPlacement.Left, Content = kind },
+            new FormField { Label = "负责人", LabelPlacement = FormLabelPlacement.Left, Content = owner });
         var table = new ProTable
         {
             Height = 678, Toolbar = category, Filters = filters,
@@ -151,8 +151,8 @@ public partial class CatalogView
     {
         var name = new Input { Placeholder = "输入项目名称", MaxLength = 40 };
         var code = new Input { Text = "axis", Prefix = "@", MaxLength = 24 };
-        var group = new SearchSelect { ItemsSource = ["设计", "研发", "产品"], Placeholder = "选择所属团队" };
-        var owner = new SearchSelect { ItemsSource = ["林晓", "顾辰", "叶青"], Placeholder = "选择负责人" };
+        var group = new SearchSelect { AllowClear = false, ItemsSource = ["设计", "研发", "产品"], Placeholder = "选择所属团队" };
+        var owner = new SearchSelect { AllowClear = false, ItemsSource = ["林晓", "顾辰", "叶青"], Placeholder = "选择负责人" };
         var quota = new NumberInput { Minimum = 1, Maximum = 1_000, Value = 50, Unit = "GB" };
         var visible = new Segmented { ItemsSource = new[] { "私有", "团队", "公开" }, SelectedIndex = 1 };
         var note = new TextBox { Watermark = "说明项目用途，便于协作成员了解背景", AcceptsReturn = true, Height = 80, MaxLength = 200 };
@@ -191,12 +191,24 @@ public partial class CatalogView
             }
             finally { submit.IsBusy = false; }
         };
-        var form = Stack(false, Pair(title, handle), Pair(team, lead),
-            Pair(new FormField { Label = "存储容量", Content = quota }, new FormField { Label = "可见范围", Content = visible }),
-            new FormField { Label = "项目说明", Content = note }, Stack(true, submit, reset));
-        form.Spacing = 18;
+        var storage = new FormField { Label = "存储容量", Content = quota };
+        var access = new FormField { Label = "可见范围", Content = visible };
+        var description = new FormField { Label = "项目说明", Content = note };
+        var actions = Stack(true, reset, submit);
+        actions.HorizontalAlignment = HorizontalAlignment.Right;
+        actions.Spacing = 8;
+        var form = Stack(false, Pair(title, handle), Pair(team, lead), Pair(storage, access), description, actions);
+        FormField[] fields = [title, handle, team, lead, storage, access, description];
+        form.SizeChanged += (_, e) =>
+        {
+            var wide = e.NewSize.Width >= 750;
+            foreach (var field in fields)
+                field.LabelPlacement = wide ? FormLabelPlacement.Left : FormLabelPlacement.Top;
+            form.Spacing = wide ? 12 : 16;
+        };
         Example("新建项目", form, """
-            var field = new FormField { IsRequired = true, Content = new Input() };
+            var field = new FormField { Label = "项目标识", LabelPlacement = FormLabelPlacement.Left,
+                LabelWidth = 84, IsRequired = true, Content = new Input() };
             field.AsyncValidator = async (value, token) =>
             {
                 await Task.Delay(420, token);

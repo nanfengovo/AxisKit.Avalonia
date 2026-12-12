@@ -4,12 +4,15 @@
 
 ## 参考产品与取舍
 
+布局与交互以现有前端和 SoybeanAdmin 为准。下表中的 Agent 产品只供比较输入、取消和步骤反馈等单项交互。
+
 | 参考 | 观察 | AxisKit 的取舍及检验方法 |
 | --- | --- | --- |
+| 现有管理前端的工作区、表单和列表 | 页头与页签常驻，紧凑表单按列对齐，查询条件和批量操作分区。 | 在展厅编辑草稿，调整宽度、收起侧栏并切换页签，核对输入内容及反馈位置。公开示例只使用合成数据。 |
+| [SoybeanAdmin 首页](https://naive.soybeanjs.cn/home) 与 [主题配置](https://docs.soybeanjs.cn/zh/guide/theme/config.html) | 实际浏览了首页与 Pro Naive UI 的[远程加载表格](https://naive.soybeanjs.cn/pro-naive/table/remote)。固定页头和侧栏，概况四列、主体主次分栏。暗色表格分离筛选区、表头、数据行和底部分页。 | 保留稳定导航、快捷操作与扫描顺序。桌面使用可折叠的目录和键盘搜索。小型本地表只显示即时过滤，大型查询由宿主组合表单；远程请求不进入表格组件。 |
 | [ShadUI 示例图](https://raw.githubusercontent.com/accntech/shad-ui/main/docs/hero.png) 与 [Avalonia 实现说明](https://github.com/accntech/shad-ui) | 近黑背景、略亮的卡片、细边框、反色主要动作。图表靠明度区分层级。 | 主操作单独配前景色。对照同一页明暗截图，确认图标与文字随按钮反色、表面没有蓝色叠层。用内嵌侧栏承载可检索的中文组件目录。 |
 | [shadcn/ui Theming](https://ui.shadcn.com/docs/theming) | 前景与背景成对，暗色复用相同语义名。 | 定义 AxisAction / AxisOnAction 等成对资源。悬停、按下和输入焦点分别定义，动态切换不重新创建控件。 |
-| [SoybeanAdmin 首页](https://naive.soybeanjs.cn/home) 与 [主题配置](https://docs.soybeanjs.cn/zh/guide/theme/config.html) | 实际浏览了首页与 Pro Naive UI 的[远程加载表格](https://naive.soybeanjs.cn/pro-naive/table/remote)。固定页头和侧栏，概况四列、主体主次分栏。暗色表格分离筛选区、表头、数据行和底部分页。 | 保留稳定导航、快捷操作与扫描顺序。桌面使用可折叠的目录和键盘搜索。小型本地表只显示即时过滤，大型查询由宿主组合表单；远程请求不进入表格组件。 |
-| [Ant Design](https://ant.design/components/overview/) 与 [Avalonia 控件主题](https://docs.avaloniaui.net/docs/basics/user-interface/styling/control-themes) | 使用者按任务找到控件，模板和行为可分开演进。 | 分类索引、同页交互与可复制代码。状态对象独立于 Avalonia，原生输入保留输入法、焦点和键盘行为。 |
+| [Avalonia 控件主题](https://docs.avaloniaui.net/docs/basics/user-interface/styling/control-themes) | 使用者按任务找到控件，模板和行为可分开演进。 | 分类索引、同页交互与可复制代码。状态对象独立于 Avalonia，原生输入保留输入法、焦点和键盘行为。 |
 | [Ant Design X ThoughtChain](https://x.ant.design/components/thought-chain/) | 用带状态的节点表达运行过程，详细信息可以收起。 | 只呈现可观察的步骤和工具入参、结果。长参数默认折叠，错误和待决定事项保持可见。 |
 | [AI Elements Tool](https://elements.ai-sdk.dev/components/tool) 与 [Confirmation](https://elements.ai-sdk.dev/components/confirmation) | 工具运行与答复请求分别建模，输入、输出和失败信息分开展示。 | 工具参数完结时等待明确的授权请求。测试同意后还未收到结果、拒绝、取消和重复点击。 |
 | [assistant-ui Tool approvals](https://www.assistant-ui.com/docs/tools/tool-approvals) | 运行端提出授权请求，前端提交决定。决定和后续工具结果独立。 | 组件只发本地事件。传输、授权策略、过期、持久化和去重由宿主实现。离线样例明确标记，避免授权产生真实操作。 |

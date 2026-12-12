@@ -6,9 +6,15 @@ using AxisKit.Core.Forms;
 
 namespace AxisKit.Avalonia.Forms;
 
+public enum FormLabelPlacement { Top, Left }
+
 /// <summary>Label, validation and help for one editor. A bound Error takes precedence over local validation.</summary>
 public sealed class FormField : ContentControl
 {
+    public static readonly StyledProperty<FormLabelPlacement> LabelPlacementProperty =
+        AvaloniaProperty.Register<FormField, FormLabelPlacement>(nameof(LabelPlacement), FormLabelPlacement.Top);
+    public static readonly StyledProperty<double> LabelWidthProperty =
+        AvaloniaProperty.Register<FormField, double>(nameof(LabelWidth), 84, validate: width => double.IsFinite(width) && width > 0);
     public static readonly StyledProperty<string?> LabelProperty =
         AvaloniaProperty.Register<FormField, string?>(nameof(Label));
     public static readonly StyledProperty<string?> ErrorProperty =
@@ -28,6 +34,9 @@ public sealed class FormField : ContentControl
     public static readonly DirectProperty<FormField, string?> FeedbackProperty =
         AvaloniaProperty.RegisterDirect<FormField, string?>(nameof(Feedback), field => field.Feedback);
 
+    public FormLabelPlacement LabelPlacement { get => GetValue(LabelPlacementProperty); set => SetValue(LabelPlacementProperty, value); }
+    /// <summary>Width in DIPs of the left caption column, including the gap before the editor.</summary>
+    public double LabelWidth { get => GetValue(LabelWidthProperty); set => SetValue(LabelWidthProperty, value); }
     public string? Label { get => GetValue(LabelProperty); set => SetValue(LabelProperty, value); }
     public string? Error { get => GetValue(ErrorProperty); set => SetValue(ErrorProperty, value); }
     public string? Help { get => GetValue(HelpProperty); set => SetValue(HelpProperty, value); }

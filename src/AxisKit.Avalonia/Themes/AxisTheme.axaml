@@ -143,6 +143,13 @@
                    .axis RadioButton:checked /template/ Ellipse#CheckGlyph, .axis ToggleSwitch:checked /template/ Ellipse#SwitchKnobOn">
     <Setter Property="Fill" Value="{DynamicResource AxisOnAction}"/>
   </Style>
+  <Style Selector=".axis TreeViewItem:selected /template/ Border#PART_LayoutRoot">
+    <Setter Property="Background" Value="{DynamicResource AxisInfoFill}"/>
+    <Setter Property="CornerRadius" Value="4"/>
+  </Style>
+  <Style Selector=".axis TreeViewItem:selected /template/ ContentPresenter#PART_HeaderPresenter">
+    <Setter Property="Foreground" Value="{DynamicResource AxisText}"/>
+  </Style>
   <Style Selector=".axis ListBoxItem:selected /template/ ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource AxisInfoFill}"/>
     <Setter Property="Foreground" Value="{DynamicResource AxisText}"/>

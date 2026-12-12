@@ -52,6 +52,30 @@ public class ThemeTests
         finally { window.Close(); }
     }
 
+    [AvaloniaFact]
+    public void ContextSelectionRemainsLegibleAcrossThemes()
+    {
+        var viewer = new AxisKit.Avalonia.Agents.ContextViewer { Root = new("Selected", "Sample") };
+        var window = new Window { Classes = { "axis" }, Content = viewer, Width = 720, Height = 340 };
+        window.Show();
+        try
+        {
+            foreach (var variant in new[] { ThemeVariant.Dark, ThemeVariant.Light, ThemeVariant.Dark })
+            {
+                window.RequestedThemeVariant = variant;
+                window.UpdateLayout();
+                var item = viewer.GetVisualDescendants().OfType<TreeViewItem>().Single();
+                Assert.True(item.IsSelected);
+                var header = Assert.IsType<TextBlock>(item.Header);
+                var background = item.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "PART_LayoutRoot");
+                Assert.True(window.TryFindResource("AxisInfoFill", variant, out var fill));
+                Assert.Equal(Brush(fill), Brush(background.Background));
+                CheckContrast(Brush(header.Foreground), Brush(background.Background));
+            }
+        }
+        finally { window.Close(); }
+    }
+
     private static Color Brush(object? value) => Assert.IsAssignableFrom<ISolidColorBrush>(value).Color;
 
     private static void CheckContrast(Color foreground, Color background)

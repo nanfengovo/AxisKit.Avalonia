@@ -22,6 +22,14 @@ public partial class TraceViewer : UserControl
         set => SearchBox.Text = value;
     }
 
+    public bool FollowLatest
+    {
+        get => Follow.IsChecked == true;
+        set => Follow.IsChecked = value;
+    }
+
+    private bool _refreshing;
+
     public TraceEntry? SelectedEntry => Rows.SelectedItem as TraceEntry;
 
     public TraceViewer()
@@ -29,7 +37,13 @@ public partial class TraceViewer : UserControl
         InitializeComponent();
         SearchBox.TextChanged += (_, _) => Refresh();
         LevelBox.SelectionChanged += (_, _) => Refresh();
-        Rows.SelectionChanged += (_, _) => UpdateDetail();
+        Follow.IsCheckedChanged += (_, _) => { if (FollowLatest) Refresh(); };
+        Rows.SelectionChanged += (_, _) =>
+        {
+            if (_refreshing) return;
+            if (Rows.SelectedIndex > 0) FollowLatest = false;
+            UpdateDetail();
+        };
         Refresh();
     }
 
@@ -54,8 +68,15 @@ public partial class TraceViewer : UserControl
         var previous = SelectedEntry;
         var entries = Journal?.Snapshot(SearchBox.Text, tone) ?? [];
         var scroll = BodyScroll.Offset;
-        Rows.ItemsSource = entries;
-        Rows.SelectedItem = previous is not null && entries.Contains(previous) ? previous : entries.FirstOrDefault();
+        _refreshing = true;
+        try
+        {
+            Rows.ItemsSource = entries;
+            Rows.SelectedItem = !FollowLatest && previous is not null && entries.Contains(previous)
+                ? previous : entries.FirstOrDefault();
+            if (FollowLatest && entries.Count > 0) Rows.ScrollIntoView(0);
+        }
+        finally { _refreshing = false; }
         Empty.IsVisible = entries.Count == 0;
         Empty.Text = tone != null || !string.IsNullOrWhiteSpace(SearchBox.Text) ? "没有匹配的记录" : "暂无记录";
         CountText.Text = $"{entries.Count} 条";

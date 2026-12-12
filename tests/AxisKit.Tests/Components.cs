@@ -64,6 +64,10 @@ public class Components
         journal.Add(Entry("3"));
         viewer.Refresh();
         Assert.Equal("3", viewer.SelectedEntry?.Correlation);
+        viewer.FollowLatest = true;
+        journal.Add(Entry("4"));
+        viewer.Refresh();
+        Assert.Equal("4", viewer.SelectedEntry?.Correlation);
         window.Close();
     }
 }

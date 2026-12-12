@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.VisualTree;
 using AxisKit.Avalonia.Controls;
 using AxisKit.Core;
 
@@ -36,6 +37,19 @@ public class NavigationTests
         Assert.Equal(1, menu.SelectedIndex);
         menu.SelectedIndex = 0;
         Assert.Equal("a", model.SelectedKey);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void BreadcrumbSeparatesAdjacentItemsOnly()
+    {
+        var trail = new Breadcrumb { ItemsSource = new[] { "Home", "Settings", "Theme" } };
+        var window = new Window { Content = trail, Width = 360, Height = 80 };
+        window.Show();
+        var marks = trail.GetVisualDescendants().OfType<TextBlock>().Where(t => t.Text == "/").ToArray();
+        Assert.Equal(3, marks.Length);
+        Assert.False(marks[0].IsVisible);
+        Assert.True(marks[1].IsVisible && marks[2].IsVisible);
         window.Close();
     }
 }

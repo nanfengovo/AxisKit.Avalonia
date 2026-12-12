@@ -63,6 +63,8 @@ public sealed class Breadcrumb : ItemsControl
 
     public Breadcrumb()
     {
+        ContainerPrepared += (_, e) => e.Container.Classes.Set("axis-first", e.Index == 0);
+        ContainerIndexChanged += (_, e) => e.Container.Classes.Set("axis-first", e.NewIndex == 0);
         AddHandler(Button.ClickEvent, (_, e) =>
         {
             if (e.Source is not Button { Content: string segment }) return;

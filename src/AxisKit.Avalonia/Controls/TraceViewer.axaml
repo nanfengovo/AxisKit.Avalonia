@@ -4,7 +4,10 @@
   <Grid RowDefinitions="Auto,*">
     <Grid ColumnDefinitions="Auto,*,Auto,Auto" Margin="0,0,0,8">
       <TextBlock x:Name="Heading" VerticalAlignment="Center" Classes="axis-heading" Text="事件日志"/>
-      <TextBlock x:Name="CountText" Grid.Column="1" Classes="axis-muted" VerticalAlignment="Center" Margin="12,0"/>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" ClipToBounds="True">
+        <TextBlock x:Name="CountText" Classes="axis-muted" VerticalAlignment="Center" Margin="12,0"/>
+        <CheckBox x:Name="Follow" Content="跟随最新" FontSize="12" VerticalAlignment="Center"/>
+      </StackPanel>
       <TextBox x:Name="SearchBox" Grid.Column="2" Width="206" Watermark="筛选来源、内容、流水号" AutomationProperties.Name="搜索日志"/>
       <ComboBox x:Name="LevelBox" Grid.Column="3" Width="100" SelectedIndex="0" Margin="8,0,0,0" AutomationProperties.Name="日志等级">
         <ComboBoxItem>全部等级</ComboBoxItem>
